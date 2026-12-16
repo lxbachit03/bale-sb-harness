@@ -17,6 +17,18 @@ Mở [sáu quy trình](obsidian://open?vault=harness-vault&file=09%20-%20System%
 
 Dùng PowerShell trong `D:\repos\harness-repos\bale-sb-harness` với Python 3.12 trở lên. Chỉ dùng thư viện chuẩn. Các lệnh dưới đây chạy độc lập.
 
+Khi tra cứu bằng Codex, ưu tiên kết quả ngắn. Nếu biết sẵn tệp và đề mục, đọc thẳng đoạn đó. Những lệnh sau không cần mở Obsidian hay khởi động dịch vụ.
+
+```powershell
+python -X utf8 brain.py find "RabbitMQ" --brief
+python -X utf8 brain.py context morning --guide
+python -X utf8 brain.py check --brief
+```
+
+`find --brief` trả tối đa 3 kết quả mặc định, mỗi kết quả kèm đường dẫn, số dòng và trích đoạn tối đa 120 ký tự. Dùng `--limit` để chọn số kết quả hoặc bỏ `--brief` để xem thêm liên kết. Với `check` và `gaps`, `--brief` chỉ in 5 mục đầu cùng số mục còn lại. `context --guide` kèm hướng dẫn của đúng quy trình trong `09 - System/Chạy thủ công.md`. Bỏ `--guide` khi đã có hướng dẫn.
+
+Các ví dụ với đầu ra đầy đủ
+
 ```powershell
 python -X utf8 brain.py find "tinh luy dang"
 python -X utf8 brain.py find "RabbitMQ" --archive --limit 3

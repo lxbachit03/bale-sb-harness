@@ -1,6 +1,8 @@
 """Run against an isolated vault. No personal note is read or written by these tests."""
+import io
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from datetime import date
 from pathlib import Path
 
@@ -96,6 +98,46 @@ class VaultTest(unittest.TestCase):
         self.assertEqual(found[0][-1], ["Sample"])
         self.assertEqual(len(b.find(self.root, "tính lũy đẳng", archive=True)), 2)
         self.assertEqual(b.find(self.root, "xyzunknown"), [])
+
+    def test_brief_keeps_rank_and_source_line(self):
+        for i in range(6):
+            b.create(self.root / b.KNOWLEDGE / f"Note{i}.md",
+                     "---\nsource: https://example.org/rabbitmq\n---\n\n"
+                     + "a " * 90 + ". RabbitMQ có thể giao lại. " + "b " * 90 + "[[Other]]")
+        full = b.find(self.root, "RabbitMQ")
+        brief = b.find(self.root, "RabbitMQ", brief=True)
+        self.assertEqual((len(full), len(brief)), (5, 3))
+        self.assertEqual([row[:2] for row in brief], [row[:2] for row in full[:3]])
+        self.assertEqual(brief[0][2:], (5, "RabbitMQ có thể giao lại.", []))
+        self.assertEqual(full[0][-1], ["Other"])
+        self.assertEqual(len(b.find(self.root, "RabbitMQ", brief=True, limit=4)), 4)
+        with self.assertRaises(ValueError):
+            b.find(self.root, "RabbitMQ", limit=-1)
+
+    def test_brief_long_line_and_alias(self):
+        b.create(self.root / "Note.md", "---\naliases: [Chống trùng]\n---\n"
+                 + "ví dụ " * 80 + "Lũy đẳng " + "phần sau " * 80)
+        match = b.find(self.root, "luy dang", brief=True)[0]
+        self.assertEqual(match[2], 4)
+        self.assertIn("Lũy đẳng", match[3])
+        self.assertLessEqual(len(match[3]), 120)
+        self.assertEqual(b.find(self.root, "chong trung", brief=True)[0][2], 2)
+
+    def test_guide_only_selected_workflow(self):
+        manual = self.root / "09 - System/Chạy thủ công.md"
+        part = "## 02 · Xử lý Inbox\n\nĐọc ghi chú."
+        b.create(manual, "Mở đầu\n## 01 · Sáng\nLịch\n" + part + "\n\n## Chung\nKhác")
+        self.assertEqual(b.workflow_guide(self.root, "inbox"), part)
+        with self.assertRaises(ValueError):
+            b.workflow_guide(self.root, "week")
+
+    def test_brief_reports_omitted_items(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            b.print_items([f"item-{i}" for i in range(8)], brief=True)
+        self.assertIn("item-4", out.getvalue())
+        self.assertNotIn("item-5", out.getvalue())
+        self.assertIn("còn 3 mục", out.getvalue())
 
     def test_check_headings_views_missing_and_duplicates(self):
         b.create(self.root / "Home.md", "[[Note#Thử|alias]]\n![[Table.base#View]]\n`[[No]]`\n[[#Mục]]\n## Mục\n")

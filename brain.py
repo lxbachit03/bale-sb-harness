@@ -72,7 +72,33 @@ def notes(root: Path, archive=False):
         yield rel, (root / rel).read_text(encoding="utf-8-sig")
 
 
-def find(root: Path, query: str, archive=False, limit=5):
+def excerpt(line: str, terms: set[str], width=120) -> str:
+    """Keep a hit visible even when it occurs at the end of a long line."""
+    line = LINK.sub(lambda m: m[1] if terms.intersection(norm(m[1]).split())
+                    else m[0][2:-2].rsplit("|", 1)[-1], line.strip())
+    if len(line) <= width:
+        return line
+    # Prefer a whole sentence with the most distinct query terms.
+    line = max(re.split(r"(?<=[.!?])\s+", line),
+               key=lambda sentence: len(terms.intersection(norm(sentence).split())))
+    if len(line) <= width:
+        return line
+    hit = next((m.start() for m in re.finditer(r"\w+", line) if norm(m[0]) in terms), 0)
+    size = width - 2
+    start = min(max(0, hit - size // 3), len(line) - size)
+    end = start + size
+    if start and not line[start-1].isspace() and " " in line[start:hit]:
+        start = line.index(" ", start, hit) + 1
+    if end < len(line) and not line[end].isspace() and " " in line[hit:end]:
+        end = line.rindex(" ", hit, end)
+    return ("…" if start else "") + line[start:end] + ("…" if end < len(line) else "")
+
+
+def find(root: Path, query: str, archive=False, limit=None, *, brief=False):
+    if limit is None:
+        limit = 3 if brief else 5
+    if limit < 1:
+        raise ValueError("--limit phải lớn hơn 0.")
     phrase = norm(query)
     terms = set(phrase.split())
     # "khó" (hard) and "kho" (stock) fold to the same token. Prefer exact marks.
@@ -96,8 +122,19 @@ def find(root: Path, query: str, archive=False, limit=5):
         def relevance(pair):
             s = norm(pair[1])
             return (phrase in s, len(terms.intersection(s.split())), not pair[1].startswith(("aliases:", "tags:")))
-        number, line = max(enumerate(text.splitlines() or [""], 1), key=relevance)
+        lines = text.splitlines() or [""]
+        number, line = max(enumerate(lines, 1), key=relevance)
         score += 2 * relevance((number, line))[1]
+        if brief:
+            # Prefer matching prose over YAML when both match, without changing rank.
+            if lines[0] == "---" and "---" in lines[1:]:
+                first = lines.index("---", 1) + 1
+                if number <= first and first < len(lines):
+                    candidate = max(enumerate(lines[first:], first + 1), key=relevance)
+                    if relevance(candidate)[:2] >= relevance((number, line))[:2]:
+                        number, line = candidate
+            results.append((-score, rel, number, excerpt(line, terms), []))
+            continue
         related = list(dict.fromkeys(m[1] for m in LINK.finditer(CODE.sub("", text))))
         results.append((-score, rel, number, line.strip()[:220], related[:5]))
     return sorted(results)[:limit]
@@ -175,6 +212,17 @@ def capture(root: Path, title: str, body: str, day: date):
             raise ValueError(f"Đã có ghi chú cùng tên tại {rel}. Mở để đối chiếu.")
     create(path, text)
     return path
+
+
+def workflow_guide(root: Path, workflow: str) -> str:
+    """Read only the requested procedure from the vault's manual."""
+    ids = {"morning": "01", "inbox": "02", "evening": "03", "learn": "04", "week": "05", "month": "06"}
+    manual = local(root, "09 - System/Chạy thủ công.md").read_text(encoding="utf-8-sig")
+    sections = re.split(r"(?m)(?=^## )", manual)
+    matches = [s.strip() for s in sections if s.startswith(f"## {ids[workflow]} · ")]
+    if len(matches) != 1:
+        raise ValueError(f"Kiểm tra mục {ids[workflow]} trong Chạy thủ công.md.")
+    return matches[0]
 
 
 def context(root: Path, workflow: str, day: date):
@@ -301,6 +349,14 @@ def check(root: Path):
                 yield f"Thiếu mục · {rel} → {m[1]}"
 
 
+def print_items(items, brief):
+    shown = items[:5] if brief else items
+    for item in shown:
+        print(item)
+    if len(items) > len(shown):
+        print(f"… còn {len(items) - len(shown)} mục. Bỏ --brief để xem hết.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--vault", type=Path, default=DEFAULT)
@@ -315,12 +371,15 @@ def main():
             cmd.add_argument("period", choices=PERIODS)
         else:
             cmd.add_argument("workflow", choices=list(REPORTS) + (["inbox"] if name == "context" else []))
+            if name == "context":
+                cmd.add_argument("--guide", action="store_true", help="Kèm hướng dẫn riêng cho quy trình này.")
     search = sub.add_parser("find")
     search.add_argument("query")
     search.add_argument("--archive", action="store_true")
-    search.add_argument("--limit", type=int, default=5)
-    sub.add_parser("check")
-    sub.add_parser("gaps")
+    search.add_argument("--limit", type=int, help="Số kết quả, mặc định 5 hoặc 3 với --brief.")
+    search.add_argument("--brief", action="store_true", help="Trích ngắn có đường dẫn và dòng, bỏ danh sách liên kết.")
+    for name in ("check", "gaps"):
+        sub.add_parser(name).add_argument("--brief", action="store_true", help="In 5 mục đầu và số còn lại.")
     args = parser.parse_args()
     root = args.vault.resolve(strict=True)
     if not (root / TEMPLATES / "Daily.md").is_file():
@@ -330,13 +389,15 @@ def main():
     elif args.command == "journal":
         print(journal(root, args.period, args.date))
     elif args.command == "context":
+        if args.guide:
+            print(workflow_guide(root, args.workflow), end="\n\n")
         print(*context(root, args.workflow, args.date), sep="\n")
     elif args.command == "record":
         print(record(root, args.workflow, args.date, sys.stdin.read()))
     elif args.command == "gaps":
-        print(*(list(gaps(root)) or ["Không có mục cần xem theo các tiêu chí hiện tại."]), sep="\n")
+        print_items(list(gaps(root)) or ["Không có mục cần xem theo các tiêu chí hiện tại."], args.brief)
     elif args.command == "find":
-        results = find(root, args.query, archive=args.archive, limit=args.limit)
+        results = find(root, args.query, archive=args.archive, limit=args.limit, brief=args.brief)
         if not results:
             print("Chưa tìm thấy. Thử một từ đồng nghĩa hoặc thêm --archive.")
         for _, rel, n, line, links in results:
@@ -347,8 +408,7 @@ def main():
         issues = list(check(root))
         count = sum(p.endswith(".md") for p in visible_files(root))
         print(f"{count} Markdown · {len(issues)} cảnh báo")
-        for issue in issues:
-            print(issue)
+        print_items(issues, args.brief)
         return int(bool(issues))
     return 0
 
