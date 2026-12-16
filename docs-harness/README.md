@@ -1,6 +1,6 @@
 # Tài liệu bale-sb-harness
 
-Repo này chứa công cụ cho Second Brain. Vault Obsidian nằm riêng trên máy. Khi clone repo, bạn nhận được mã nguồn và hướng dẫn vận hành. Ghi chú, cấu hình Obsidian và bản sao lưu vẫn nằm ở máy gốc.
+Repo này chứa công cụ cho Second Brain. Vault Obsidian là submodule riêng tư tại `harness-vault/`. Xem [hướng dẫn lấy bản đầu tiên](../README.md#dùng-trên-máy-mới). Các ghi chú và cấu hình Obsidian được lưu trong repo riêng. Bản sao lưu trong `.local/` chỉ nằm trên máy.
 
 ## Thành phần
 
@@ -39,10 +39,50 @@ Dùng Python 3.12 trở lên. Các bài kiểm thử chỉ dùng thư viện chu
 python -X utf8 -B -m unittest -v
 ```
 
-Khi đã có Vault theo cấu trúc Second Brain với mẫu `07 - Templates/Daily.md`, có thể kiểm tra liên kết bằng lệnh chỉ đọc sau. Thay đường dẫn nếu Vault nằm ở vị trí khác.
+Khi có quyền truy cập Vault, kiểm tra nhánh và liên kết từ thư mục cha.
 
 ```powershell
-python -X utf8 brain.py --vault "D:\obsidian-vaults\harness-vault" check
+git submodule status
+git -C harness-vault status -sb
+python -X utf8 brain.py check --brief
 ```
 
-Trước khi đẩy thay đổi, xem `git diff --cached --name-only` để xác nhận danh sách tệp. Chỉ đưa dữ liệu giả lập vào ví dụ và kiểm thử.
+## Làm việc trên hai máy
+
+Git chỉ đồng bộ khi bạn chạy lệnh. Trước khi chuyển máy, lưu thay đổi trong Vault và đẩy con trỏ mới ở repo cha. Khi mới clone, submodule thường ở trạng thái `detached HEAD`. Chuyển sang nhánh `main` trước khi sửa. Nếu đã có commit riêng ngoài nhánh, tạo nhánh giữ commit đó trước khi chuyển.
+
+### Lấy bản mới
+
+Chạy từ gốc harness sau khi đã khởi tạo submodule. Kiểm tra hai thư mục làm việc trước. Nếu còn thay đổi chưa lưu hoặc Git báo hai nhánh đã phân kỳ, dừng để đối chiếu.
+
+```sh
+git status -sb
+git -C harness-vault status -sb
+git pull --ff-only --no-recurse-submodules
+git -C harness-vault switch main
+git -C harness-vault pull --ff-only origin main
+python -X utf8 brain.py check --brief
+```
+
+### Lưu thay đổi
+
+Trước hết, kiểm tra `git -C harness-vault remote -v` trỏ tới repo riêng tư. Thay đường dẫn ví dụ bằng tệp cần lưu. Chỉ commit các thay đổi đã kiểm tra.
+
+```sh
+git -C harness-vault add -- "đường-dẫn-tương-đối-trong-vault.md"
+git -C harness-vault diff --cached --stat
+git -C harness-vault commit -m "Update notes"
+git -C harness-vault push origin main
+```
+
+Sau khi push thành công, cập nhật con trỏ công khai. Dòng `git ls-files` chỉ được hiện **một mục có mode 160000** cho Vault. Nếu có tên tệp con, dừng trước khi commit. Tránh ghi chi tiết cá nhân vào thông điệp commit của repo cha.
+
+```sh
+git add -- harness-vault
+git ls-files --stage -- harness-vault
+git diff --cached --stat
+git commit -m "Update vault reference"
+git push origin main
+```
+
+Để kiểm tra lại phiên bản chính xác được ghi ở repo cha, dùng `git submodule update --init --recursive` trên bản làm việc sạch. Lệnh này có thể đưa Vault về một commit cũ hơn nhánh `main`.

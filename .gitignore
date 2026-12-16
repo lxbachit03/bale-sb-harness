@@ -5,3 +5,5 @@ __pycache__/
 .venv/
 !/AGENTS.md
 !/docs-harness/
+# Keep loose Vault files out of the public repo if its Git metadata is missing.
+/harness-vault/*

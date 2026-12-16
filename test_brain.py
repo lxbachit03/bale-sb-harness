@@ -1,5 +1,8 @@
 """Run against an isolated vault. No personal note is read or written by these tests."""
 import io
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -20,6 +23,22 @@ class VaultTest(unittest.TestCase):
             sections = "".join(f"\n## {h}\n" for p, h in b.REPORTS.values() if p == period)
             b.create(self.root / b.TEMPLATES / f"{period.title()}.md",
                      "---\ntype: " + period + '\ncreated: "{{date:YYYY-MM-DD}}"\n---\n{{title}}\n' + sections)
+
+    def test_portable_clone_and_explicit_vault(self):
+        project = self.root / "Bản sao Second Brain"
+        project.mkdir()
+        script = project / "brain.py"
+        shutil.copyfile(b.__file__, script)
+        sibling = project / "harness-vault"
+        shutil.copytree(self.root / b.TEMPLATES, sibling / b.TEMPLATES)
+        cmd = [sys.executable, "-X", "utf8", "-B", str(script)]
+        args = ["journal", "daily", "--date", DAY.isoformat()]
+        subprocess.run(cmd + args, cwd=self.root, check=True, capture_output=True)
+        self.assertTrue(b.journal_path(sibling, "daily", DAY).exists())
+        self.assertFalse(b.journal_path(self.root, "daily", DAY).exists())
+        subprocess.run(cmd + ["--vault", str(self.root)] + args,
+                       cwd=project, check=True, capture_output=True)
+        self.assertTrue(b.journal_path(self.root, "daily", DAY).exists())
 
     def test_capture_idempotent(self):
         path = b.capture(self.root, "Chủ đề", "Lần đầu", DAY)

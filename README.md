@@ -1,8 +1,27 @@
 # bale-sb-harness
 
-Công cụ Python và hướng dẫn cho Codex để tổ chức Second Brain trong Obsidian. Mặc định công cụ đọc Vault tại `D:\obsidian-vaults\harness-vault`. Có thể chọn thư mục khác bằng `--vault`. Repo này không chứa dữ liệu Vault và không tự chạy tác vụ định kỳ.
+Công cụ Python và hướng dẫn cho Codex để tổ chức Second Brain trong Obsidian. Mã nguồn công khai, ghi chú nằm trong submodule riêng tư [harness-vault](https://github.com/lxbachit03/harness-vault). Repo cha lưu URL và mã commit của Vault. Các quy trình chạy thủ công.
 
 [Tài liệu harness](docs-harness/README.md) · [Hướng dẫn cho Codex](AGENTS.md)
+
+## Dùng trên máy mới
+
+Cài Git, Python 3.12 trở lên và Obsidian. Dùng tài khoản GitHub có quyền đọc repo riêng tư khi Git yêu cầu xác thực.
+
+```sh
+git clone --recurse-submodules https://github.com/lxbachit03/bale-sb-harness.git
+cd bale-sb-harness
+git -C harness-vault switch main
+python -X utf8 brain.py check --brief
+```
+
+Trong Obsidian, chọn **Open folder as vault** rồi chọn đúng thư mục con `bale-sb-harness/harness-vault`. Mở `Home.md`. Giữ tên `harness-vault` để các nút mở nhật ký hoạt động. Trong Codex, mở thư mục cha `bale-sb-harness`. Đăng nhập các kết nối ngoài khi cần. Git không chuyển phiên đăng nhập giữa hai máy.
+
+- Nếu đã clone thiếu submodule, chạy `git submodule update --init --recursive` ở repo cha rồi thực hiện bước `switch main` ở trên.
+- Nếu chỉ dùng mã nguồn, clone bình thường, bỏ `--recurse-submodules`. Có thể chạy kiểm thử độc lập hoặc chọn Vault tương thích bằng `python -X utf8 brain.py --vault "đường-dẫn-Vault" check`.
+- Nếu máy dùng lệnh `python3`, thay `python` trong các ví dụ. `brain.py` mặc định tìm thư mục `harness-vault` cạnh chính tệp script.
+
+Xem [cách chuyển giữa hai máy](docs-harness/README.md#làm-việc-trên-hai-máy) để cập nhật ghi chú và con trỏ submodule.
 
 ## Dùng trong Codex
 
@@ -15,7 +34,7 @@ Mở [sáu quy trình](obsidian://open?vault=harness-vault&file=09%20-%20System%
 
 ## Công cụ dòng lệnh
 
-Dùng PowerShell trong `D:\repos\harness-repos\bale-sb-harness` với Python 3.12 trở lên. Chỉ dùng thư viện chuẩn. Các lệnh dưới đây chạy độc lập.
+Chạy lệnh sau từ thư mục chứa `brain.py`. Công cụ chỉ dùng thư viện chuẩn của Python.
 
 Khi tra cứu bằng Codex, ưu tiên kết quả ngắn. Nếu biết sẵn tệp và đề mục, đọc thẳng đoạn đó. Những lệnh sau không cần mở Obsidian hay khởi động dịch vụ.
 
@@ -69,10 +88,10 @@ Gửi phần tổng hợp qua stdin đến `python -X utf8 brain.py record morni
 
 ```powershell
 python -X utf8 -B -m unittest -v
-git -C D:\obsidian-vaults\harness-vault status --short
-git -C D:\obsidian-vaults\harness-vault log -1 --oneline
+git submodule status
+git -C harness-vault status --short --branch
 ```
 
-Vault có thể dùng Git riêng trên máy. Lịch sử Git không thay thế bản sao của toàn bộ Vault. Giữ bản sao lưu ngoài repo hoặc trong `.local/` đã được Git bỏ qua. Để khôi phục, giải nén ra thư mục mới và so sánh trước khi chép lại tệp cần dùng.
+Git chỉ chuyển tệp đã commit và push. Bố cục cửa sổ, dữ liệu plugin và tệp cục bộ bị bỏ qua. Giữ bản sao lưu ngoài repo hoặc trong `.local/`. Khi cần khôi phục, so sánh bản sao với thư mục hiện tại trước khi chép lại.
 
-Màu và bố cục riêng cho Home ở `.obsidian/snippets/second-brain.css`. Có thể tắt ở Appearance → CSS snippets. Nếu đổi tên Vault, cập nhật tham số `vault=harness-vault` trong các liên kết Obsidian. Nếu di chuyển Vault, cập nhật `DEFAULT` trong `brain.py` và đường dẫn trong hướng dẫn cho Codex.
+Màu và bố cục riêng cho Home ở `harness-vault/.obsidian/snippets/second-brain.css`. Có thể tắt ở Appearance → CSS snippets. Nếu đổi tên Vault, cập nhật tham số `vault=harness-vault` trong các liên kết Obsidian và dùng `--vault` khi gọi công cụ.

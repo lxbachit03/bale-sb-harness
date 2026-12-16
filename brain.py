@@ -11,7 +11,7 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-DEFAULT = Path("D:/obsidian-vaults/harness-vault")
+DEFAULT = Path(__file__).resolve().parent / "harness-vault"
 LOCAL = timezone(timedelta(hours=7))
 INBOX, PROJECTS, AREAS, ARCHIVE = "00 - Inbox", "01 - Projects", "02 - Areas", "04 - Archives"
 KNOWLEDGE, JOURNAL, TEMPLATES = "05 - Knowledge", "06 - Journal", "07 - Templates"
@@ -359,7 +359,8 @@ def print_items(items, brief):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--vault", type=Path, default=DEFAULT)
+    parser.add_argument("--vault", type=Path, default=DEFAULT,
+                        help="Thư mục Vault. Mặc định là harness-vault cạnh brain.py.")
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("capture", "journal", "context", "record"):
         cmd = sub.add_parser(name)
@@ -381,9 +382,9 @@ def main():
     for name in ("check", "gaps"):
         sub.add_parser(name).add_argument("--brief", action="store_true", help="In 5 mục đầu và số còn lại.")
     args = parser.parse_args()
-    root = args.vault.resolve(strict=True)
+    root = args.vault.expanduser().resolve()
     if not (root / TEMPLATES / "Daily.md").is_file():
-        raise ValueError("Không tìm thấy mẫu Daily của Second Brain.")
+        raise ValueError(f"Thiếu {TEMPLATES}/Daily.md tại {root}. Kiểm tra Vault hoặc dùng --vault.")
     if args.command == "capture":
         print(capture(root, args.title, args.body if args.body is not None else sys.stdin.read(), args.date))
     elif args.command == "journal":

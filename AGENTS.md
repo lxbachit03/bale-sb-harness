@@ -1,6 +1,8 @@
 # Second Brain
 
-Dùng tiếng Việt. Mã và kiểm thử ở đây, tài liệu ở `docs-harness/` và `README.md`. Ghi chú ở `D:\obsidian-vaults\harness-vault`. Khi làm việc với Vault, áp dụng `AGENTS.md` của Vault, đọc một lần nếu chưa có trong ngữ cảnh. Giữ Vault, `.local/` và bí mật ngoài GitHub.
+Dùng tiếng Việt. Mã và kiểm thử ở đây, tài liệu ở `docs-harness/` và `README.md`. Ghi chú ở submodule riêng tư `harness-vault/`. Đọc `harness-vault/AGENTS.md` khi làm việc với Vault nếu chưa có trong ngữ cảnh. Nếu thiếu Vault, xem hướng dẫn clone trong README.
+
+Repo cha công khai chỉ lưu con trỏ Git (mode 160000). Giữ nội dung Vault, `.local/` và bí mật ngoài repo cha. Khi được yêu cầu đồng bộ, kiểm tra remote và nhánh trước khi ghi. Đẩy commit Vault lên repo riêng trước rồi mới cập nhật con trỏ ở repo cha. Không đưa tên ghi chú hay nội dung riêng tư vào thông điệp commit công khai.
 
 ## Tiết kiệm token
 

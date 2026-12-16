@@ -1,0 +1,4 @@
+[submodule "harness-vault"]
+	path = harness-vault
+	url = https://github.com/lxbachit03/harness-vault.git
+	branch = main
