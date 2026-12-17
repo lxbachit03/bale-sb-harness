@@ -77,12 +77,14 @@ def plan(request, *, level=None, topic=None, income=None, expenses=None,
         if budget is None and income is None:
             budget = supplied
     if saas:
-        routes = list(DOMAINS) if budget is not None or "finance" in routes else ["business"]
+        if budget is not None or "finance" in routes or re.search(r"\b(?:vnd|trieu|million|usd)\b", q):
+            routes = list(DOMAINS)
+        elif "business" not in routes:
+            routes.insert(0, "business")
     require(routes, "No supported route. Clarify the requested outcome.")
-    if "development" in routes and not level:
-        levels = set(re.findall(r"\b[abc][12]\b", q))
-        if len(levels) == 1:
-            level = levels.pop().upper()
+    levels = set(re.findall(r"\b[abc][12]\b", q))
+    if "development" in routes and not level and len(levels) == 1:
+        level = next(iter(levels)).upper()
     if topic is not None:
         topic = plain(topic)
         require(len(topic) <= 120, "Shorten the topic.")
@@ -99,7 +101,7 @@ def plan(request, *, level=None, topic=None, income=None, expenses=None,
     missing = []
     if "finance" in routes and budget is None and income is None:
         missing.append("--budget in VND" if "business" in routes else "--income and --expenses in VND")
-    if "development" in routes and not level and "business" not in routes:
+    if "development" in routes and not level and ("business" not in routes or len(levels) > 1):
         missing.append("--level A1–C2")
     if "live" in routes and mentions(q, "codex dot") and mentions(q, "claude duet") and not provider:
         missing.append("--provider codex-dot or claude-duet")
@@ -183,8 +185,6 @@ def execute(domain, p, c, prior, task_id):
         result = {"unit": "VND", "checks": c["checks"], "simulation": True}
         if p["budget"]:
             shares = prior["business"]["allocation_percent"]
-            require("reserve" in shares and sum(shares.values()) == 100 and
-                    all(type(n) is int and n >= 0 for n in shares.values()), "Invalid allocation.")
             amounts = {k: p["budget"] * n // 100 for k, n in shares.items()}
             amounts["reserve"] += p["budget"] - sum(amounts.values())
             result.update(cap=p["budget"], allocation=amounts, committed=p["budget"]-amounts["reserve"])
@@ -210,11 +210,18 @@ def verify(domain, result, p, prior, task_id):
         require(isinstance(result["experiment"], list) and len(result["experiment"]) >= 3
                 and all(plain(x) for x in result["experiment"]) and plain(result["decision"]),
                 "Incomplete experiment.")
+        shares = result["allocation_percent"]
+        require(isinstance(shares, dict) and set(shares) == {"discovery", "prototype", "pilot", "reserve"}
+                and all(type(v) is int and v >= 0 for v in shares.values()) and sum(shares.values()) == 100,
+                "Invalid allocation.")
     elif domain == "development":
         require(result["level"] == (p["level"] or "B1") and plain(result["practice"]) and
                 isinstance(result["rubric"], list) and result["rubric"] and all(plain(x) for x in result["rubric"]),
                 "Incomplete learning task.")
     elif domain == "finance":
+        require(result["unit"] == "VND" and result["simulation"] is True and
+                isinstance(result["checks"], list) and result["checks"] and all(plain(x) for x in result["checks"]),
+                "Missing finance checks.")
         if p["budget"]:
             a = result["allocation"]
             require(sum(a.values()) == p["budget"] and min(a.values()) >= 0 and

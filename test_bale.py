@@ -166,6 +166,24 @@ class Guard(unittest.TestCase):
             self.assertTrue(b.plan("SaaS plan with budget " + text)["missing"])
         with self.assertRaises(b.Pause):
             b.plan("SaaS plan 20 million VND", budget=21)
+        self.assertTrue(b.plan("SaaS plan 10–20 million VND")["missing"])
+        self.assertTrue(b.plan("SaaS plan for A2 and B2", budget=100)["missing"])
+
+    def test_receipt_and_checkpoint_integrity(self):
+        request = b.plan("Cloud agent")
+        contract = dict(mode="simulation", providers=["codex-dot"], protocol="bale.task.v1")
+        result = b.handoff("codex-dot", "test", {}, contract)
+        result["packet"]["operation"] = "unexpected"
+        with self.assertRaises(b.Pause):
+            b.verify("live", result, request, {}, "test")
+
+    def test_previews_and_restricted_routes(self):
+        for text in ("Send email business", "Deploy SaaS", "Publish English", "Install cloud agent",
+                     "Finance buy stock", "Finance token=example", "activate schedule business"):
+            with self.subTest(text=text), self.assertRaises(b.Pause):
+                b.plan(text)
+        self.assertEqual([s["domain"] for s in b.plan("Giao việc cho Cloud Agent")["steps"]], ["live"])
+        self.assertTrue(b.plan("Phân tích kế hoạch tiết kiệm")["missing"])
 
     def test_gate(self):
         for task in ("send email business", "finance transfer money", "xóa English", "deploy SaaS",
