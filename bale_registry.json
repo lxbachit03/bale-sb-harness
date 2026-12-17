@@ -1,0 +1,54 @@
+{
+  "business": {
+    "repo": "self-business-harness",
+    "terms": [
+      "business",
+      "startup",
+      "kinh doanh",
+      "doanh nghiep",
+      "customer discovery",
+      "pilot launch",
+      "go to market",
+      "mo cua hang"
+    ]
+  },
+  "development": {
+    "repo": "self-development-harness",
+    "terms": [
+      "english",
+      "tieng anh",
+      "ielts",
+      "learn english",
+      "grammar",
+      "speaking"
+    ]
+  },
+  "finance": {
+    "repo": "self-finance-harness",
+    "terms": [
+      "finance",
+      "tai chinh",
+      "chi tieu",
+      "tiet kiem",
+      "luong",
+      "income",
+      "expenses",
+      "savings",
+      "budget",
+      "ngan sach",
+      "cash flow"
+    ]
+  },
+  "live": {
+    "repo": "live-agent-harness",
+    "terms": [
+      "codex dot",
+      "claude duet",
+      "cloud agent",
+      "agent bot",
+      "giao viec cho agent",
+      "delegate",
+      "cloud handoff"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "manual": [
+    "plan",
+    "run",
+    "brief", "show",
+    "resume",
+    "recall",
+    "save"
+  ],
+  "schedules": [
+    {
+      "name": "Weekly study rehearsal",
+      "enabled": false,
+      "local_time": "Sunday 19:00 UTC+7",
+      "preview": [
+        "plan",
+        "English practice",
+        "--level",
+        "B1"
+      ]
+    },
+    {
+      "name": "Monthly cash flow check",
+      "enabled": false,
+      "local_time": "First day 09:00 UTC+7",
+      "preview": [
+        "plan",
+        "Personal finance review"
+      ]
+    }
+  ]
+}
