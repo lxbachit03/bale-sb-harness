@@ -57,16 +57,18 @@ Chạy từ gốc harness. Kiểm tra repo cha và cả 5 submodule trước. N�
 
 ```sh
 git status -sb
-git submodule foreach "git status -sb"
+git -C harness-vault submodule foreach "git status -sb"
 git pull --ff-only --no-recurse-submodules
-git submodule update --init --recursive
+git submodule update --init --recursive -- harness-vault
 python -X utf8 brain.py check --brief
 python -X utf8 evaluate_bale.py
 ```
 
 ### Lưu thay đổi
 
-Trước khi sửa, chuyển riêng repo con cần làm việc sang nhánh `main` và cập nhật nhánh đó. Ví dụ dưới dùng Vault. Với harness khác, thay `harness-vault` bằng tên thư mục con tương ứng. Kiểm tra `git -C harness-vault remote -v` trỏ tới repo riêng tư. Chỉ commit các thay đổi đã kiểm tra.
+Chỉ sửa repo lĩnh vực tại `harness-vault/10 - Harnesses/<alias>`. Ví dụ với SBH, kiểm tra `git -C "harness-vault/10 - Harnesses/SBH" status -sb` và remote trước khi chuyển nhánh. Nếu đang ở detached HEAD và đã có thay đổi, giữ lại công việc trước khi chuyển nhánh. Đẩy commit của SBH trước, rồi ghi nhận con trỏ `10 - Harnesses/SBH` trong Vault. Chủ repo tự đồng bộ bản ngoài Vault.
+
+Ví dụ dưới dùng Vault. Kiểm tra `git -C harness-vault remote -v` trỏ tới repo riêng tư. Chỉ commit các thay đổi đã kiểm tra.
 
 ```sh
 git -C harness-vault switch main
@@ -88,4 +90,4 @@ git commit -m "Update vault reference"
 git push origin main
 ```
 
-Để kiểm tra lại phiên bản chính xác được ghi ở repo cha, dùng `git submodule update --init --recursive` trên bản làm việc sạch. Lệnh này có thể đưa Vault về một commit cũ hơn nhánh `main`.
+Để lấy lại phiên bản Vault đã ghim, dùng `git submodule update --init --recursive -- harness-vault` trên bản làm việc sạch. Lệnh này có thể đưa Vault về một commit cũ hơn nhánh `main`.

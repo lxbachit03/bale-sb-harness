@@ -12,6 +12,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 DEFAULT = Path(__file__).resolve().parent / "harness-vault"
+HARNESSES = "10 - Harnesses"
 LOCAL = timezone(timedelta(hours=7))
 INBOX, PROJECTS, AREAS, ARCHIVE = "00 - Inbox", "01 - Projects", "02 - Areas", "04 - Archives"
 KNOWLEDGE, JOURNAL, TEMPLATES = "05 - Knowledge", "06 - Journal", "07 - Templates"
@@ -37,6 +38,7 @@ def local(root: Path, rel: str) -> Path:
 def visible_files(root: Path):
     for folder, dirs, files in root.walk():
         dirs[:] = sorted(d for d in dirs if not d.startswith(".")
+                         and not (folder == root and d == HARNESSES)
                          and not (folder / d).is_symlink() and not (folder / d).is_junction())
         for name in sorted(files):
             path = folder / name
@@ -318,6 +320,13 @@ def check(root: Path):
     """Check local wikilinks, including heading and Base view anchors."""
     index = defaultdict(list)
     docs, anchors = {}, {}
+    # Domain repos have their own indexes, repeated basenames and template rules.
+    # Resolve qualified vault links without importing domain notes into personal search.
+    domains = root / HARNESSES
+    if domains.is_dir() and not domains.is_symlink() and not domains.is_junction():
+        for rel in visible_files(domains):
+            path = f"{HARNESSES}/{rel}"
+            index[path.removesuffix(".md").casefold()].append(path)
     for rel in visible_files(root):
         path = Path(rel)
         for name in {rel, path.name}:

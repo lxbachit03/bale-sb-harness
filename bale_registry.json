@@ -1,6 +1,7 @@
 {
   "business": {
     "repo": "self-business-harness",
+    "alias": "SBH",
     "terms": [
       "business",
       "startup",
@@ -14,6 +15,7 @@
   },
   "development": {
     "repo": "self-development-harness",
+    "alias": "SDH",
     "terms": [
       "english",
       "tieng anh",
@@ -25,6 +27,7 @@
   },
   "finance": {
     "repo": "self-finance-harness",
+    "alias": "SFH",
     "terms": [
       "finance",
       "tai chinh",
@@ -41,6 +44,7 @@
   },
   "live": {
     "repo": "live-agent-harness",
+    "alias": "LAH",
     "terms": [
       "codex dot",
       "claude duet",

@@ -15,9 +15,11 @@ The four domain repos own their instructions, indexes and `docs-harness/BALE.jso
 
 ## Set up or migrate
 
-Use Python 3.12+ and Git. Run `git clone --recurse-submodules https://github.com/lxbachit03/bale-sb-harness.git` with access to all five submodules. The four domain directories and the private vault live directly under the coordinator. To upgrade a clean existing checkout, pull the parent and run `git submodule update --init --recursive`. Old sibling paths are never consulted. The coordinator can have any folder name. No package installation is required.
+Use Python 3.12+ and Git. Run `git clone --recurse-submodules https://github.com/lxbachit03/bale-sb-harness.git` with access to the vault and domain repositories. On a clean existing checkout, pull the parent and run `git submodule update --init --recursive -- harness-vault`. No package installation is required.
 
-For a machine without access to unpublished commits, create one Git bundle per repo on the source machine. Run `git bundle create ../name.bundle --all` inside each repo with a different filename. Transfer the bundles privately and clone each with `git clone name.bundle name`. Bundles contain committed history only. Keep uncommitted changes separately. Restore the four domain bundles and the vault bundle directly under the coordinator at their registered paths. Verify each HEAD against the parent gitlink before using it. Do not publish domain bundles, journals or databases. Verify remotes after migration. No cloud login is required for local planning.
+Only `harness-vault/10 - Harnesses/<alias>/` is authoritative. Resolve SBH, SDH, SFH and LAH via the registry. Never edit or refresh outer copies. The owner syncs those independently. Stop on a missing inner contract. Domain files have their own Git visibility. Personal search skips these trees and the link checker resolves qualified paths into them.
+
+For offline migration, create Git bundles outside all repositories. Transfer them privately and clone the coordinator, vault and inner domain checkouts at their registered paths. Bundles contain committed history only. Keep uncommitted changes separately. Verify each HEAD against its parent gitlink and check remotes before use. No cloud login is required for local planning.
 
 Close active CLI sessions before copying private `.local/bale.sqlite` to the same relative location on a trusted machine. Use an empty destination. Jobs are local plaintext and are excluded from Git. The public repo does not back up the database. To carry selected results in the vault, use explicit save and the normal private sync procedure.
 

@@ -22,8 +22,8 @@ def evaluate(count=None):
         for name in ("bale.py", "brain.py", "bale_registry.json", "bale_workflows.json"):
             shutil.copyfile(b.HERE / name, app / name)
         for key, entry in b.REGISTRY.items():
-            src = b.HERE / entry["repo"]
-            dst = app / src.name / "docs-harness"
+            src = b.domain_path(b.HERE, key)
+            dst = b.domain_path(app, key) / "docs-harness"
             dst.mkdir(parents=True)
             check((src / "AGENTS.md").is_file(), f"Initialize the {src.name} submodule first")
             # Never copy real notes, agent instructions, index bodies or history.

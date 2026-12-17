@@ -22,8 +22,8 @@ class Flow(unittest.TestCase):
             shutil.copyfile(b.HERE / name, self.app / name)
         self.files = {}
         for key, entry in b.REGISTRY.items():
-            source = b.HERE / entry["repo"] / "docs-harness" / "BALE.json"
-            dest = self.app / entry["repo"] / "docs-harness"
+            source = b.domain_path(b.HERE, key) / "docs-harness" / "BALE.json"
+            dest = b.domain_path(self.app, key) / "docs-harness"
             dest.mkdir(parents=True)
             (dest / "INDEX.md").write_text("# Synthetic domain\nSECRET_CANARY", encoding="utf8")
             self.files[key] = dest / source.name
@@ -147,11 +147,11 @@ class Flow(unittest.TestCase):
 
     def test_missing_submodule_never_uses_old_sibling(self):
         name = b.REGISTRY["business"]["repo"]
-        nested = self.app / name
-        sibling = self.root / name
+        nested = b.domain_path(self.app, "business")
+        sibling = self.app / name
         nested.rename(sibling)
         job = json.loads(self.cli("run", "Business plan", code=2))
-        self.assertIn("git submodule update --init -- " + name, job["reason"])
+        self.assertIn("git submodule update --init --recursive -- harness-vault", job["reason"])
         shutil.copytree(sibling, nested)
         (sibling / "docs-harness" / "BALE.json").write_text("{}")
         self.assertEqual(json.loads(self.cli("resume", job["id"]))["status"], "done")
@@ -165,6 +165,23 @@ class Flow(unittest.TestCase):
         self.files["live"].write_text('{"domain":"live", "role":"api_key=test"}')
         self.assertIn("Secret-like", self.cli("run", "Cloud agent", code=2))
         self.assertNotIn("api_key", self.cli("recall", "test"))
+
+    def test_vault_aliases_and_search_boundary(self):
+        for alias, key in (("SBH", "business"), ("SDH", "development"),
+                           ("SFH", "finance"), ("LAH", "live")):
+            self.assertEqual([s["domain"] for s in b.plan(alias)["steps"]], [key])
+            self.assertEqual(self.files[key].parents[1], self.vault / "10 - Harnesses" / alias)
+        with self.assertRaises(b.Pause):
+            b.plan("BaleSBH")
+        with patch.dict(b.REGISTRY["business"], alias="../SBH"):
+            with self.assertRaises(b.Pause):
+                b.domain_path(self.app, "business")
+        home = self.vault / "Home.md"
+        home.write_text("[[10 - Harnesses/SBH/docs-harness/INDEX|SBH]]", encoding="utf8")
+        self.assertFalse(b.brain.find(self.vault, "SECRET_CANARY"))
+        self.assertEqual(list(b.brain.check(self.vault)), [])
+        self.files["business"].with_name("INDEX.md").unlink()
+        self.assertTrue(any("SBH" in s for s in b.brain.check(self.vault)))
 
 
 class Guard(unittest.TestCase):

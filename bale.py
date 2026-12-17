@@ -69,7 +69,8 @@ def plan(request, *, level=None, topic=None, income=None, expenses=None,
     require(not any(mentions(q, t) for t in blocked), "Outside local planning scope. Pause for human review.")
     require(800 <= cap <= 12000, "Choose a context cap of 800–12000 UTF-8 bytes.")
     require(tuple(REGISTRY) == DOMAINS, "Invalid route registry.")
-    routes = [key for key, d in REGISTRY.items() if any(mentions(q, t) for t in d["terms"])]
+    routes = [key for key, d in REGISTRY.items()
+              if mentions(q, d["alias"].lower()) or any(mentions(q, t) for t in d["terms"])]
     saas = mentions(q, "saas") and any(mentions(q, t) for t in ("plan", "planning", "ke hoach", "launch", "xay dung"))
     if saas or "business" in routes and "finance" in routes:
         supplied = stated_cap(request)
@@ -124,14 +125,22 @@ def file_at(root, name):
     return path
 
 
-def read_context(workspace, domain, remaining):
-    name = REGISTRY[domain]["repo"]
+def domain_path(workspace, domain):
+    """Only the checkout in the vault is authoritative, even if an outer copy exists."""
+    entry = REGISTRY[domain]
+    name, alias = entry["repo"], entry["alias"]
     require(re.fullmatch(r"[a-z-]+-harness", name), "Invalid repository name.")
-    repo = file_at(workspace, name)
+    require(re.fullmatch(r"[A-Z]{3}", alias), "Invalid harness alias.")
+    return file_at(workspace, Path("harness-vault") / brain.HARNESSES / alias)
+
+
+def read_context(workspace, domain, remaining):
+    repo = domain_path(workspace, domain)
+    name = REGISTRY[domain]["repo"]
     pieces = {}
     for rel in ("docs-harness/INDEX.md", "docs-harness/BALE.json"):
         path = file_at(repo, rel)
-        require(path.is_file(), f"Missing {domain} {rel}. Check {name} or run git submodule update --init -- {name} from the coordinator, then resume.")
+        require(path.is_file(), f"Missing {domain} {rel} in {repo.name}. Check the vault checkout or run git submodule update --init --recursive -- harness-vault on a clean checkout, then resume.")
         with path.open("rb") as f:
             data = f.read(512 if rel.endswith(".md") else 4097)
         require(len(data) <= 4096 and data.strip(), "Invalid context size.")
