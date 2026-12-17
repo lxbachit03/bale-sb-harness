@@ -25,12 +25,14 @@ Xem [cách chuyển giữa hai máy](docs-harness/README.md#làm-việc-trên-ha
 
 ## Dùng trong Codex
 
+Bạn có thể trò chuyện bằng tiếng Việt. Codex tìm từ khóa tiếng Anh và soạn ghi chú trong Vault bằng tiếng Anh. Khi dùng trực tiếp `capture` hoặc `record`, hãy nhập nội dung tiếng Anh vì công cụ lưu nguyên văn.
+
 - “Ghi nhanh vào Second Brain một ý về …”
 - “Xử lý Inbox của Second Brain. Chỉ xem trước.”
 - “Dựa vào Vault, vì sao một message đã xử lý có thể quay lại? Dẫn nguồn.”
 - “Tổng kết ngày trong Second Brain. Chỉ dùng Vault.”
 
-Mở [sáu quy trình](obsidian://open?vault=harness-vault&file=09%20-%20System%2FCh%E1%BA%A1y%20th%E1%BB%A7%20c%C3%B4ng) để xem phạm vi dữ liệu của mỗi câu lệnh. Khi bạn gọi quy trình cần dữ liệu ngoài, Codex dùng các kết nối Gmail, Calendar hoặc GitHub ở chế độ đọc. Mở Vault hay chạy riêng Python đều không truy cập các dịch vụ đó.
+Mở [sáu quy trình](obsidian://open?vault=harness-vault&file=09%20-%20System%2FWorkflows) để xem phạm vi dữ liệu của mỗi câu lệnh. Khi bạn gọi quy trình cần dữ liệu ngoài, Codex dùng các kết nối Gmail, Calendar hoặc GitHub ở chế độ đọc. Mở Vault hay chạy riêng Python đều không truy cập các dịch vụ đó.
 
 ## Công cụ dòng lệnh
 
@@ -44,12 +46,12 @@ python -X utf8 brain.py context morning --guide
 python -X utf8 brain.py check --brief
 ```
 
-`find --brief` trả tối đa 3 kết quả mặc định, mỗi kết quả kèm đường dẫn, số dòng và trích đoạn tối đa 120 ký tự. Dùng `--limit` để chọn số kết quả hoặc bỏ `--brief` để xem thêm liên kết. Với `check` và `gaps`, `--brief` chỉ in 5 mục đầu cùng số mục còn lại. `context --guide` kèm hướng dẫn của đúng quy trình trong `09 - System/Chạy thủ công.md`. Bỏ `--guide` khi đã có hướng dẫn.
+`find --brief` trả tối đa 3 kết quả mặc định, mỗi kết quả kèm đường dẫn, số dòng và trích đoạn tối đa 120 ký tự. Dùng `--limit` để chọn số kết quả hoặc bỏ `--brief` để xem thêm liên kết. Với `check` và `gaps`, `--brief` chỉ in 5 mục đầu cùng số mục còn lại. `context --guide` kèm hướng dẫn của đúng quy trình trong `09 - System/Workflows.md`. Bỏ `--guide` khi đã có hướng dẫn.
 
 Các ví dụ với đầu ra đầy đủ
 
 ```powershell
-python -X utf8 brain.py find "tinh luy dang"
+python -X utf8 brain.py find "idempotency"
 python -X utf8 brain.py find "RabbitMQ" --archive --limit 3
 python -X utf8 brain.py check
 python -X utf8 brain.py gaps
@@ -66,7 +68,7 @@ python -X utf8 brain.py journal daily
 python -X utf8 brain.py journal weekly
 python -X utf8 brain.py journal monthly
 python -X utf8 brain.py journal yearly
-python -X utf8 brain.py capture "Câu hỏi về retry" "Điều gì xảy ra khi commit xong nhưng chưa ACK?"
+python -X utf8 brain.py capture "Retry after commit" "What if a worker commits before sending the ACK?"
 ```
 
 ## Tổng hợp theo yêu cầu
@@ -75,14 +77,14 @@ python -X utf8 brain.py capture "Câu hỏi về retry" "Điều gì xảy ra kh
 
 | Mã | Đầu vào bổ sung | Vị trí ghi |
 | --- | --- | --- |
-| morning | Gmail, Calendar | Daily → Buổi sáng |
-| inbox | Ghi nhanh, Inbox của Vault | Phân loại từng ghi chú trong Codex |
-| evening | GitHub | Daily → Cuối ngày |
-| learn | Bài đến hạn | Daily → Câu hỏi ôn tập |
-| week | Nhật ký ngày từ thứ Hai | Weekly → Tổng kết tuần |
-| month | Nhật ký và lĩnh vực | Monthly → Tổng kết tháng |
+| morning | Gmail, Calendar | Daily → Morning brief |
+| inbox | Quick Capture, Inbox của Vault | Phân loại từng ghi chú trong Codex |
+| evening | GitHub | Daily → Daily review |
+| learn | Bài đến hạn | Daily → Review questions |
+| week | Nhật ký ngày từ thứ Hai | Weekly → Weekly review |
+| month | Nhật ký và lĩnh vực | Monthly → Monthly review |
 
-Gửi phần tổng hợp qua stdin đến `python -X utf8 brain.py record morning`, thay `morning` bằng mã phù hợp. `inbox` chỉ dùng `context`. Dùng cùng `--date YYYY-MM-DD` cho cả hai lệnh nếu cần. `record` nhận đoạn văn, danh sách và tiêu đề cấp 3 trở xuống. Công cụ đánh dấu vùng mình tạo bằng hai dòng bình luận Obsidian và mã kiểm tra. Giữ lại hai dòng đó. Viết ghi chú cá nhân bên ngoài. Nếu phần ở giữa đã bị sửa, công cụ dừng để đối chiếu. Tùy chọn `--vault` đứng trước lệnh con để thử trên bản sao.
+Gửi phần tổng hợp bằng tiếng Anh qua stdin đến `python -X utf8 brain.py record morning`, thay `morning` bằng mã phù hợp. `inbox` chỉ dùng `context`. Dùng cùng `--date YYYY-MM-DD` cho cả hai lệnh nếu cần. `record` nhận đoạn văn, danh sách và tiêu đề cấp 3 trở xuống. Công cụ đánh dấu vùng mình tạo bằng hai dòng bình luận Obsidian và mã kiểm tra. Giữ lại hai dòng đó. Viết ghi chú cá nhân bên ngoài. Nếu phần ở giữa đã bị sửa, công cụ dừng để đối chiếu. Tùy chọn `--vault` đứng trước lệnh con để thử trên bản sao.
 
 ## Kiểm tra và khôi phục
 

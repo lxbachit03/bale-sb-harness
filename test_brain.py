@@ -73,7 +73,7 @@ class VaultTest(unittest.TestCase):
 
     def test_keep_human_text_and_other_workflows(self):
         path = b.journal(self.root, "daily", DAY)
-        original = path.read_text(encoding="utf8").replace("## Buổi sáng", "## Buổi sáng\nGhi tay")
+        original = path.read_text(encoding="utf8").replace("## Morning brief", "## Morning brief\nGhi tay")
         path.write_bytes(original.replace("\n", "\r\n").encode())
         for key in ("morning", "evening", "learn"):
             b.record(self.root, key, DAY, "Kết quả " + key)
@@ -143,7 +143,7 @@ class VaultTest(unittest.TestCase):
         self.assertEqual(b.find(self.root, "chong trung", brief=True)[0][2], 2)
 
     def test_guide_only_selected_workflow(self):
-        manual = self.root / "09 - System/Chạy thủ công.md"
+        manual = self.root / "09 - System/Workflows.md"
         part = "## 02 · Xử lý Inbox\n\nĐọc ghi chú."
         b.create(manual, "Mở đầu\n## 01 · Sáng\nLịch\n" + part + "\n\n## Chung\nKhác")
         self.assertEqual(b.workflow_guide(self.root, "inbox"), part)

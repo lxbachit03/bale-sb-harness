@@ -17,11 +17,11 @@ INBOX, PROJECTS, AREAS, ARCHIVE = "00 - Inbox", "01 - Projects", "02 - Areas", "
 KNOWLEDGE, JOURNAL, TEMPLATES = "05 - Knowledge", "06 - Journal", "07 - Templates"
 PERIODS = {"daily": "%Y-%m-%d", "weekly": "%G-W%V", "monthly": "%Y-%m", "yearly": "%Y"}
 REPORTS = {
-    "morning": ("daily", "Buổi sáng"),
-    "evening": ("daily", "Cuối ngày"),
-    "learn": ("daily", "Câu hỏi ôn tập"),
-    "week": ("weekly", "Tổng kết tuần"),
-    "month": ("monthly", "Tổng kết tháng"),
+    "morning": ("daily", "Morning brief"),
+    "evening": ("daily", "Daily review"),
+    "learn": ("daily", "Review questions"),
+    "week": ("weekly", "Weekly review"),
+    "month": ("monthly", "Monthly review"),
 }
 LINK = re.compile(r"\[\[([^\[\]\n|]+)(?:\|[^\]\n]*)?\]\]")
 CODE = re.compile(r"```.*?```|`[^`\n]+`|%%.*?%%", re.S)
@@ -217,11 +217,11 @@ def capture(root: Path, title: str, body: str, day: date):
 def workflow_guide(root: Path, workflow: str) -> str:
     """Read only the requested procedure from the vault's manual."""
     ids = {"morning": "01", "inbox": "02", "evening": "03", "learn": "04", "week": "05", "month": "06"}
-    manual = local(root, "09 - System/Chạy thủ công.md").read_text(encoding="utf-8-sig")
+    manual = local(root, "09 - System/Workflows.md").read_text(encoding="utf-8-sig")
     sections = re.split(r"(?m)(?=^## )", manual)
     matches = [s.strip() for s in sections if s.startswith(f"## {ids[workflow]} · ")]
     if len(matches) != 1:
-        raise ValueError(f"Kiểm tra mục {ids[workflow]} trong Chạy thủ công.md.")
+        raise ValueError(f"Kiểm tra mục {ids[workflow]} trong Workflows.md.")
     return matches[0]
 
 
