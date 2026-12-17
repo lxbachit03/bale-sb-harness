@@ -22,8 +22,8 @@ class Flow(unittest.TestCase):
             shutil.copyfile(b.HERE / name, self.app / name)
         self.files = {}
         for key, entry in b.REGISTRY.items():
-            source = b.HERE.parent / entry["repo"] / "docs-harness" / "BALE.json"
-            dest = self.root / entry["repo"] / "docs-harness"
+            source = b.HERE / entry["repo"] / "docs-harness" / "BALE.json"
+            dest = self.app / entry["repo"] / "docs-harness"
             dest.mkdir(parents=True)
             (dest / "INDEX.md").write_text("# Synthetic domain\nSECRET_CANARY", encoding="utf8")
             self.files[key] = dest / source.name
@@ -144,6 +144,17 @@ class Flow(unittest.TestCase):
         self.assertEqual(len(after["results"]), 4)
         self.assertEqual(sum(after["results"][2]["output"]["allocation"].values()), 999)
         self.assertEqual(sum(e == "verified" for _, e in after["history"]), 1)
+
+    def test_missing_submodule_never_uses_old_sibling(self):
+        name = b.REGISTRY["business"]["repo"]
+        nested = self.app / name
+        sibling = self.root / name
+        nested.rename(sibling)
+        job = json.loads(self.cli("run", "Business plan", code=2))
+        self.assertIn("git submodule update --init -- " + name, job["reason"])
+        shutil.copytree(sibling, nested)
+        (sibling / "docs-harness" / "BALE.json").write_text("{}")
+        self.assertEqual(json.loads(self.cli("resume", job["id"]))["status"], "done")
 
     def test_cap_and_isolation(self):
         before = {d:f.read_bytes() for d,f in self.files.items()}

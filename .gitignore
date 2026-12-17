@@ -7,3 +7,7 @@ __pycache__/
 !/docs-harness/
 # Keep loose Vault files out of the public repo if its Git metadata is missing.
 /harness-vault/*
+/self-business-harness/*
+/self-development-harness/*
+/self-finance-harness/*
+/live-agent-harness/*

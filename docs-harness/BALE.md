@@ -4,7 +4,7 @@
 
 BALE is the coordinating role in the current AI session. The host interprets the user's request and explains the result in Vietnamese. The Python CLI routes supported requests, runs local domain rules, checks results and records evidence. It does not call a model, control a desktop, send messages, place trades, or start workers in the background.
 
-| Sibling repository | Responsibility | Result |
+| Submodule | Responsibility | Result |
 | --- | --- | --- |
 | self-business-harness | Define a market test | Hypothesis, experiment, decision gate and proposed shares |
 | self-development-harness | Personalize English practice | Topic, CEFR level, exercise and rubric |
@@ -15,13 +15,13 @@ The four domain repos own their instructions, indexes and `docs-harness/BALE.jso
 
 ## Set up or migrate
 
-Use Python 3.12+ and Git. Restore all five independent repos as siblings under any parent, retaining the names above. The coordinator can have any folder name. No package installation is required.
+Use Python 3.12+ and Git. Run `git clone --recurse-submodules https://github.com/lxbachit03/bale-sb-harness.git` with access to all five submodules. The four domain directories and the private vault live directly under the coordinator. To upgrade a clean existing checkout, pull the parent and run `git submodule update --init --recursive`. Old sibling paths are never consulted. The coordinator can have any folder name. No package installation is required.
 
-For a machine without access to unpublished commits, create one Git bundle per repo on the source machine. Run `git bundle create ../name.bundle --all` inside each repo with a different filename. Transfer the bundles privately and clone each with `git clone name.bundle name`. Bundles contain committed history only. Keep uncommitted changes separately. Restore the private vault separately if needed, following the root README. Do not publish domain bundles, journals or databases. Verify remotes after migration. No cloud login is required for local planning.
+For a machine without access to unpublished commits, create one Git bundle per repo on the source machine. Run `git bundle create ../name.bundle --all` inside each repo with a different filename. Transfer the bundles privately and clone each with `git clone name.bundle name`. Bundles contain committed history only. Keep uncommitted changes separately. Restore the four domain bundles and the vault bundle directly under the coordinator at their registered paths. Verify each HEAD against the parent gitlink before using it. Do not publish domain bundles, journals or databases. Verify remotes after migration. No cloud login is required for local planning.
 
 Close active CLI sessions before copying private `.local/bale.sqlite` to the same relative location on a trusted machine. Use an empty destination. Jobs are local plaintext and are excluded from Git. The public repo does not back up the database. To carry selected results in the vault, use explicit save and the normal private sync procedure.
 
-Run from the coordinator root. Standalone unit tests can use fixtures. The acceptance evaluator requires the four real sibling contracts and fails if a contract is absent.
+Run from the coordinator root. Standalone unit tests can use fixtures. The acceptance evaluator requires the four real submodule contracts and fails if a contract is absent.
 
 ```sh
 python -X utf8 -B -m unittest
@@ -55,7 +55,7 @@ Replace ID with the printed identifier. Use `python -B bale.py brief ID`, `show 
 
 ## Design decisions
 
-- Use the reference harness's index-first retrieval and explicit checks. Avoid loading unrelated session rules from sibling repos. The CLI reads the selected index title and contract. Monitor their serialized UTF-8 bytes via `context_bytes`. The default total cap is 6000, adjustable via `--cap` from 800 to 12000. The cap excludes host prompts, request text, output and intermediate results. Token counts depend on the tokenizer.
+- Use the reference harness's index-first retrieval and explicit checks. Avoid loading unrelated session rules from unrelated domains. The CLI reads the selected index title and contract. Monitor their serialized UTF-8 bytes via `context_bytes`. The default total cap is 6000, adjustable via `--cap` from 800 to 12000. The cap excludes host prompts, request text, output and intermediate results. Token counts depend on the tokenizer.
 - Use SQLite checkpoints after each verified step. Each result has a domain, repo, role, context digest, input hashes and output hash. A failure pauses the run. Restore a missing or invalid contract and resume the same ID. Completed steps are reused. A larger budget or changed inputs require a new run. For an interruption before an ID prints, use `recall`. Check that the task is correct before resuming.
 - Default to fixed local operations. There is no command interpreter or network transport for task input. Keyword rejection helps with mistakes and cannot classify every phrase. The operation allowlist is the enforcement boundary. Secret screening is heuristic. Never enter credentials. Treat the local repos and account as trusted. The checksums are for consistency, not hostile tampering.
 - Both `codex-dot` and `claude-duet` use the same simulated JSON transport. The versioned request includes an ID, provider, operation, dependencies and acceptance criteria. A receipt must match the ID, provider and packet digest and have `sent=false`. No provider SDK or live endpoint has been exercised. A real integration needs a separate approval and provider-specific authentication and verification.

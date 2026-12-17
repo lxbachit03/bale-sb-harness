@@ -22,7 +22,7 @@ The SaaS demonstration budgets 3m for discovery, 9m for prototyping, 4m for the 
 
 ## Reproduction and negative cases
 
-Run from the coordinator with all four siblings present.
+Run from the coordinator with all four domain submodules initialized.
 
 ```sh
 python -X utf8 -B -m unittest -v

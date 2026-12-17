@@ -53,22 +53,25 @@ Git chỉ đồng bộ khi bạn chạy lệnh. Trước khi chuyển máy, lưu
 
 ### Lấy bản mới
 
-Chạy từ gốc harness sau khi đã khởi tạo submodule. Kiểm tra hai thư mục làm việc trước. Nếu còn thay đổi chưa lưu hoặc Git báo hai nhánh đã phân kỳ, dừng để đối chiếu.
+Chạy từ gốc harness. Kiểm tra repo cha và cả 5 submodule trước. Nếu còn thay đổi, commit chưa push hoặc nhánh đã phân kỳ, dừng để đối chiếu. Các lệnh dưới lấy đúng phiên bản đã ghim.
 
 ```sh
 git status -sb
-git -C harness-vault status -sb
+git submodule foreach "git status -sb"
 git pull --ff-only --no-recurse-submodules
-git -C harness-vault switch main
-git -C harness-vault pull --ff-only origin main
+git submodule update --init --recursive
 python -X utf8 brain.py check --brief
+python -X utf8 evaluate_bale.py
 ```
 
 ### Lưu thay đổi
 
-Trước hết, kiểm tra `git -C harness-vault remote -v` trỏ tới repo riêng tư. Thay đường dẫn ví dụ bằng tệp cần lưu. Chỉ commit các thay đổi đã kiểm tra.
+Trước khi sửa, chuyển riêng repo con cần làm việc sang nhánh `main` và cập nhật nhánh đó. Ví dụ dưới dùng Vault. Với harness khác, thay `harness-vault` bằng tên thư mục con tương ứng. Kiểm tra `git -C harness-vault remote -v` trỏ tới repo riêng tư. Chỉ commit các thay đổi đã kiểm tra.
 
 ```sh
+git -C harness-vault switch main
+git -C harness-vault pull --ff-only origin main
+# Chỉnh sửa rồi thay đường dẫn ví dụ bằng tệp cần lưu.
 git -C harness-vault add -- "đường-dẫn-tương-đối-trong-vault.md"
 git -C harness-vault diff --cached --stat
 git -C harness-vault commit -m "Update notes"

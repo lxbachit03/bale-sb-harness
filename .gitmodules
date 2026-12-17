@@ -2,3 +2,19 @@
 	path = harness-vault
 	url = https://github.com/lxbachit03/harness-vault.git
 	branch = main
+[submodule "self-business-harness"]
+	path = self-business-harness
+	url = https://github.com/lxbachit03/self-business-harness.git
+	branch = main
+[submodule "self-development-harness"]
+	path = self-development-harness
+	url = https://github.com/lxbachit03/self-development-harness.git
+	branch = main
+[submodule "self-finance-harness"]
+	path = self-finance-harness
+	url = https://github.com/lxbachit03/self-finance-harness.git
+	branch = main
+[submodule "live-agent-harness"]
+	path = live-agent-harness
+	url = https://github.com/lxbachit03/live-agent-harness.git
+	branch = main

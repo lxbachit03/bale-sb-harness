@@ -13,4 +13,6 @@ Repo cha công khai chỉ lưu con trỏ Git (mode 160000). Giữ nội dung Vau
 <!-- BALE -->
 ## BALE orchestration
 
+Each registry repo is a direct submodule here. Use its local AGENTS.md and index when selected. Ignore old sibling checkouts. Keep child content in its own repo and commit only gitlinks in the parent.
+
 For business, English practice, finance simulations or cloud handoffs, follow [the operator guide](docs-harness/BALE.md). Start with `python -B bale.py plan "task"`. Use only the selected domains. Keep previews read-only. Run authorized local exercises, verify the outcome and report in Vietnamese. Check `brief` before `show`. Save to the private vault only on request. Cloud receipts are simulations. Never activate schedules or publish by default.

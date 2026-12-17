@@ -1,4 +1,4 @@
-"""Exercise all routes with synthetic input and real sibling contracts, offline."""
+"""Exercise all routes with synthetic input and real submodule contracts, offline."""
 import json
 import shutil
 import subprocess
@@ -22,12 +22,12 @@ def evaluate(count=None):
         for name in ("bale.py", "brain.py", "bale_registry.json", "bale_workflows.json"):
             shutil.copyfile(b.HERE / name, app / name)
         for key, entry in b.REGISTRY.items():
-            src = b.HERE.parent / entry["repo"]
-            dst = root / src.name / "docs-harness"
+            src = b.HERE / entry["repo"]
+            dst = app / src.name / "docs-harness"
             dst.mkdir(parents=True)
-            check((src / "AGENTS.md").is_file(), "Missing agent instructions")
+            check((src / "AGENTS.md").is_file(), f"Initialize the {src.name} submodule first")
             # Never copy real notes, agent instructions, index bodies or history.
-            b.read_context(b.HERE.parent, key, 6000)
+            b.read_context(b.HERE, key, 6000)
             with (src / "docs-harness/INDEX.md").open("rb") as f:
                 header = f.read(512).splitlines()[0]
             (dst / "INDEX.md").write_bytes(header + b"\nPRIVATE_CANARY")

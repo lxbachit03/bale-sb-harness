@@ -6,18 +6,26 @@ Công cụ Python và hướng dẫn cho Codex để tổ chức Second Brain tr
 
 ## Dùng trên máy mới
 
-Cài Git, Python 3.12 trở lên và Obsidian. Dùng tài khoản GitHub có quyền đọc repo riêng tư khi Git yêu cầu xác thực.
+Cài Git và Python 3.12 trở lên. Dùng tài khoản GitHub có quyền đọc các repo riêng tư. Chạy một lệnh trong thư mục muốn lưu dự án.
 
 ```sh
 git clone --recurse-submodules https://github.com/lxbachit03/bale-sb-harness.git
+```
+
+Git tải 5 submodule vào ngay trong `bale-sb-harness/` gồm `harness-vault`, `self-business-harness`, `self-development-harness`, `self-finance-harness` và `live-agent-harness`. Bale dùng các phiên bản đã ghim. Không cần chuyển nhánh để chạy.
+
+Kiểm tra sau khi clone nếu muốn
+
+```sh
 cd bale-sb-harness
-git -C harness-vault switch main
+git submodule status
 python -X utf8 brain.py check --brief
+python -X utf8 evaluate_bale.py
 ```
 
 Trong Obsidian, chọn **Open folder as vault** rồi chọn đúng thư mục con `bale-sb-harness/harness-vault`. Mở `Home.md`. Giữ tên `harness-vault` để các nút mở nhật ký hoạt động. Trong Codex, mở thư mục cha `bale-sb-harness`. Đăng nhập các kết nối ngoài khi cần. Git không chuyển phiên đăng nhập giữa hai máy.
 
-- Nếu đã clone thiếu submodule, chạy `git submodule update --init --recursive` ở repo cha rồi thực hiện bước `switch main` ở trên.
+- Nếu đang dùng cấu trúc cũ hoặc clone thiếu submodule, lưu thay đổi trước, chạy `git pull --ff-only --no-recurse-submodules` rồi `git submodule update --init --recursive` trong repo cha. Các repo ngang cấp cũ được giữ riêng. Hãy chỉnh sửa bản bên trong repo cha.
 - Nếu chỉ dùng mã nguồn, clone bình thường, bỏ `--recurse-submodules`. Có thể chạy kiểm thử độc lập hoặc chọn Vault tương thích bằng `python -X utf8 brain.py --vault "đường-dẫn-Vault" check`.
 - Nếu máy dùng lệnh `python3`, thay `python` trong các ví dụ. `brain.py` mặc định tìm thư mục `harness-vault` cạnh chính tệp script.
 

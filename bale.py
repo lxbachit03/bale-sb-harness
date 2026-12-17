@@ -131,7 +131,7 @@ def read_context(workspace, domain, remaining):
     pieces = {}
     for rel in ("docs-harness/INDEX.md", "docs-harness/BALE.json"):
         path = file_at(repo, rel)
-        require(path.is_file(), f"Missing {domain} {rel}. Restore it and resume.")
+        require(path.is_file(), f"Missing {domain} {rel}. Check {name} or run git submodule update --init -- {name} from the coordinator, then resume.")
         with path.open("rb") as f:
             data = f.read(512 if rel.endswith(".md") else 4097)
         require(len(data) <= 4096 and data.strip(), "Invalid context size.")
@@ -362,7 +362,7 @@ def main():
     try:
         if action in ("run", "resume"):
             key = start(db, p) if action == "run" else args["id"]
-            result = run(db, key, HERE.parent)
+            result = run(db, key, HERE)
             print(encode({k: result[k] for k in ("id", "status", "reason", "context_bytes") if k in result}))
             return 0 if result["status"] == "done" else 2
         if action == "recall":
