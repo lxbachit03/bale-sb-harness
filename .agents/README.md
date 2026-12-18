@@ -4,6 +4,8 @@
 - [bale-review](skills/bale-review/SKILL.md) reproduces a disputed result with synthetic input.
 - [rnd](skills/rnd/SKILL.md) evaluates an external tool before adoption.
 - [improve-harness](skills/improve-harness/SKILL.md) implements an approved behavior change.
+- [matt-wayfinder](skills/matt-wayfinder/SKILL.md) charts a large effort as decision tickets.
+- [matt-retro](skills/matt-retro/SKILL.md) reviews coding sessions and writes a Harness handoff.
 - [writing-for-agents](skills/writing-for-agents/SKILL.md) edits agent-facing instructions.
 - [prompt-leverage](skills/prompt-leverage/SKILL.md) refines prompts without executing them.
 
