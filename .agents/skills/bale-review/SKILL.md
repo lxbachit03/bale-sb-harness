@@ -3,4 +3,4 @@ name: bale-review
 description: Diagnose incorrect BaleSBH routing or disputed local results using synthetic regression cases.
 ---
 
-Read docs-harness/README.md. Reproduce the smallest failing request without names, notes, IDs or amounts from the user. Identify the expected target and ordered aliases before changing code. Add the synthetic request to tests/routes.tsv or a focused unittest for execution errors. Confirm the failure. Fix the responsible rule, run the affected test and the full checks. Report the cause and test results in chat. Never publish, change policy or schedule a job during review.
+Trace a sanitized request through docs-harness/INDEX.md and the domain glossary. Compare the intended route with the observed result. Use tests/routes.tsv for synthetic examples when relevant. Review a nearby case after an authorized correction and report the evidence. Never publish or schedule work during review.

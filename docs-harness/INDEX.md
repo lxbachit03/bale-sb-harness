@@ -2,16 +2,16 @@
 
 ## Session entry
 
-Identify the requested outcome and whether it is a preview. Use the known route directly. For unclear intent run `python -X utf8 -B "harness-vault/09 - System/bale.py" route "request"` with a sanitized description. Clarify conflicting actions before execution. Reuse loaded guidance until the task or workspace changes.
+Identify the requested outcome and whether it is a preview. Use the known route directly. Use the glossary to match the request to a domain. Clarify conflicting actions before execution. Reuse loaded guidance until the task or workspace changes.
 
 ## Routing
 
 | Request | Read next | Evidence |
 | --- | --- | --- |
-| Personal lookup, capture, journal, review | [Vault instructions](../harness-vault/AGENTS.md) | Relevant source or verified destination |
-| Business, development, finance, cloud | [Operations](harness-constraints/operations.md), then selected domain instructions and index | Plan, missing inputs and verified results |
+| Personal lookup, capture, journal, review | [Vault instructions](../AGENTS.md) | Relevant source or verified destination |
+| Business, development, finance, cloud | [Operations](harness-constraints/README.md), then selected domain instructions and index | Plan, missing inputs and verified results |
 | Git, tools, integrations | [Constraints](harness-constraints/README.md) | Scope and affected repositories |
-| Structure or CLI changes | [Validation](harness-constraints/validation.md) | [Harness check](../.agents/skills/harness-check/SKILL.md) and applicable tests |
+| Structure or guidance changes | [Validation](harness-constraints/README.md#validation) | [Harness check](../.agents/skills/harness-check/SKILL.md) and a manual review |
 | Disputed result | [Failure review](../.agents/skills/bale-review/SKILL.md) | Reproducible case |
 | Evaluate a candidate tool | [Research](../.agents/skills/rnd/SKILL.md) | Fit verdict and [public research](../R&D/README.md) when requested |
 | Improve shared behavior | [Improve harness](../.agents/skills/improve-harness/SKILL.md) | [Change record](../harness-improvements/README.md) and rollback |

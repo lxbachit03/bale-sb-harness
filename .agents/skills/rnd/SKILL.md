@@ -11,4 +11,4 @@ Compare capabilities, dependencies, permissions, network access, retained data, 
 
 Return a verdict of adopt, trial, defer or reject, with evidence, uncertainties and the smallest reversible experiment. A research request alone does not authorize installation or adoption.
 
-Save only when requested. Use the [research template](../../../docs-harness/templates/research.md) for public synthetic work. Keep private findings in the private Vault under its own instructions. Never copy private examples into public R&D.
+Save only when requested. Use the [research outline](../../../docs-harness/templates/README.md#research) for public synthetic work. Keep private findings in the private Vault under its own instructions. Never copy private examples into public R&D.

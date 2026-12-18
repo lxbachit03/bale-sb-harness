@@ -5,16 +5,13 @@ __pycache__/
 .venv/
 !/AGENTS.md
 !/docs-harness/
-# Keep selected project skills portable despite machine-wide exclusions.
 !/.agents/skills/improve-harness/
 !/.agents/skills/prompt-leverage/
 !/.agents/skills/writing-for-agents/
 !/.claude/skills/improve-harness/
 !/.claude/skills/prompt-leverage/
 !/.claude/skills/writing-for-agents/
-# Keep loose Vault files out of the public repo if its Git metadata is missing.
 /harness-vault/*
-# Never stage stray copies of domain repos at the coordinator root.
 /self-business-harness/
 /self-development-harness/
 /self-finance-harness/

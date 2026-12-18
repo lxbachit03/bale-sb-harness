@@ -1,11 +1,11 @@
 # Templates
 
-Copy only the template that fits the work. Replace all prompts and remove unused sections.
+Use concise outlines for shared documentation. Keep private examples and personal note templates in the Vault.
 
-- [Research](research.md) for comparing options.
-- [Plan](plan.md) for multi-step changes.
-- [Decision](decision.md) for a choice with tradeoffs.
-- [Constraint](constraint.md) for a recurring boundary.
-- [Improvement](harness-improvement.md) for a verified change.
+## Research
 
-These templates serve the public coordinator. Personal note templates stay in the Vault.
+State the question, baseline, comparison criteria, evidence, limitations and recommendation.
+
+## Improvement
+
+Describe the observed problem, change, verification results and rollback. Link to a regression case when available.
