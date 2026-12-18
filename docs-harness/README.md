@@ -2,11 +2,26 @@
 
 Repo này chứa công cụ cho Second Brain. Vault Obsidian là submodule riêng tư tại `harness-vault/`. Xem [hướng dẫn lấy bản đầu tiên](../README.md#dùng-trên-máy-mới). Các ghi chú và cấu hình Obsidian được lưu trong repo riêng. Bản sao lưu trong `.local/` chỉ nằm trên máy.
 
+## Bản đồ tài liệu
+
+Bắt đầu từ [INDEX](INDEX.md) và chỉ mở tài liệu liên quan. [PERSONA](PERSONA.md) quy định cách giao tiếp. [Từ điển](UBIQUITOUS-LANGUAGES.md) thống nhất tên gọi.
+
+| Khu vực | Nội dung |
+| --- | --- |
+| [harness-constraints](harness-constraints/README.md) | Phạm vi thao tác, quyền và cách kiểm tra |
+| [templates](templates/README.md) | Mẫu nghiên cứu, kế hoạch, quyết định, quy tắc và cải tiến |
+| [R&D](../R&D/README.md) | Thử nghiệm có thể công khai bằng dữ liệu giả lập |
+| [harness-improvements](../harness-improvements/README.md) | Thay đổi đã kiểm chứng và cách hoàn tác |
+| [.agents](../.agents/README.md) | Skill dùng chung |
+| [.claude/skills](../.claude/skills/) | Các skill của Claude dùng chung hướng dẫn với Codex |
+
+Ghi chú nghiên cứu cá nhân vẫn nằm trong Vault riêng tư. Chỉ lưu ở repo cha nội dung phù hợp để công khai.
+
 ## Thành phần
 
 | Thành phần | Vai trò |
 | --- | --- |
-| [brain.py](../brain.py) | Tìm kiếm, xác định nguồn theo kỳ, tạo nhật ký, cập nhật phần tổng hợp và kiểm tra liên kết |
+| [brain.py](../harness-vault/09%20-%20System/brain.py) | Tìm kiếm, xác định nguồn theo kỳ, tạo nhật ký, cập nhật phần tổng hợp và kiểm tra liên kết |
 | [test_brain.py](../tests/test_brain.py) | Tạo Vault tạm để thử thao tác đọc và ghi |
 | [AGENTS.md](../AGENTS.md) | Hướng dẫn Codex lựa chọn quy trình và bảo vệ dữ liệu cá nhân |
 | [README.md](../README.md) | Ví dụ câu lệnh và hướng dẫn sử dụng hằng ngày |
@@ -33,10 +48,17 @@ Lọc tại nguồn và chuyển cho model phần cần để quyết định. K
 
 ## Kiểm tra sau khi clone
 
-Dùng Python 3.12 trở lên. Các bài kiểm thử chỉ dùng thư viện chuẩn và tự tạo dữ liệu tạm.
+Dùng Python 3.12 trở lên. Khi chỉ có repo công khai, kiểm tra cấu trúc từ root bằng lệnh sau.
+
+```powershell
+python -I -B .agents/skills/harness-check/scripts/check.py
+```
+
+Sau khi khởi tạo Vault, chạy bộ kiểm thử với dữ liệu tạm. Để kiểm tra cả bốn hợp đồng thực, chạy thêm lệnh evaluate_bale.py sau khi đã khởi tạo các submodule con.
 
 ```powershell
 python -X utf8 -B -m unittest -v
+python -X utf8 -B "harness-vault/09 - System/evaluate_bale.py"
 ```
 
 Khi có quyền truy cập Vault, kiểm tra nhánh và liên kết từ thư mục cha.
@@ -44,7 +66,7 @@ Khi có quyền truy cập Vault, kiểm tra nhánh và liên kết từ thư m�
 ```powershell
 git submodule status
 git -C harness-vault status -sb
-python -X utf8 brain.py check --brief
+python -X utf8 "harness-vault/09 - System/brain.py" check --brief
 ```
 
 ## Làm việc trên hai máy
@@ -60,8 +82,8 @@ git status -sb
 git -C harness-vault submodule foreach "git status -sb"
 git pull --ff-only --no-recurse-submodules
 git submodule update --init --recursive -- harness-vault
-python -X utf8 brain.py check --brief
-python -X utf8 evaluate_bale.py
+python -X utf8 "harness-vault/09 - System/brain.py" check --brief
+python -X utf8 "harness-vault/09 - System/evaluate_bale.py"
 ```
 
 ### Lưu thay đổi

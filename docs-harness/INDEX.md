@@ -1,12 +1,25 @@
-# Task index
+# BaleSBH task index
 
-Use the known destination directly. For ambiguous requests run `python -X utf8 -B bale.py route "request"`. Read [routing](routing/README.md) only for unclear matches.
+## Session entry
 
-| Target | Next read |
-| --- | --- |
-| find, check, journal, capture or six reviews | [Vault instructions](../harness-vault/AGENTS.md) |
-| plan | [Operator guide](BALE.md) and selected domain entries |
-| maintenance | [Operations](constraints/operations.md) then [checks](evaluation/README.md) |
-| clarify or pause | Ask for the missing outcome or scope before acting |
+Identify the requested outcome and whether it is a preview. Use the known route directly. For unclear intent run `python -X utf8 -B "harness-vault/09 - System/bale.py" route "request"` with a sanitized description. Clarify conflicting actions before execution. Reuse loaded guidance until the task or workspace changes.
 
-[Workflow handoff](workflows/README.md) · [Failure review](../.agents/skills/bale-review/SKILL.md) · [Progress](PROGRESS.md)
+## Routing
+
+| Request | Read next | Evidence |
+| --- | --- | --- |
+| Personal lookup, capture, journal, review | [Vault instructions](../harness-vault/AGENTS.md) | Relevant source or verified destination |
+| Business, development, finance, cloud | [Operations](harness-constraints/operations.md), then selected domain instructions and index | Plan, missing inputs and verified results |
+| Git, tools, integrations | [Constraints](harness-constraints/README.md) | Scope and affected repositories |
+| Structure or CLI changes | [Validation](harness-constraints/validation.md) | [Harness check](../.agents/skills/harness-check/SKILL.md) and applicable tests |
+| Disputed result | [Failure review](../.agents/skills/bale-review/SKILL.md) | Reproducible case |
+| Evaluate a candidate tool | [Research](../.agents/skills/rnd/SKILL.md) | Fit verdict and [public research](../R&D/README.md) when requested |
+| Improve shared behavior | [Improve harness](../.agents/skills/improve-harness/SKILL.md) | [Change record](../harness-improvements/README.md) and rollback |
+| Edit agent instructions | [Writing for agents](../.agents/skills/writing-for-agents/SKILL.md) | Match and near miss |
+| Rewrite a prompt | [Prompt leverage](../.agents/skills/prompt-leverage/SKILL.md) | Revised prompt only |
+
+## Reference
+
+[Documentation map](README.md) · [Templates](templates/README.md) · [Persona](PERSONA.md) · [Glossary](UBIQUITOUS-LANGUAGES.md) · [Shared skills](../.agents/README.md) · [Claude skills](../.claude/skills/)
+
+Use the glossary for aliases. Apply the persona to conversation only. If the private submodule is missing, use the [clone guide](../README.md) before Vault-dependent tasks.

@@ -2,12 +2,17 @@
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1]
+SYSTEM = HERE / "harness-vault" / "09 - System"
+if str(SYSTEM) not in sys.path:
+    sys.path.insert(0, str(SYSTEM))
 
 import brain
 
-HERE = Path(__file__).resolve().parents[1]
-REGISTRY = json.loads((HERE / "bale_registry.json").read_text("utf8"))
+REGISTRY = json.loads((SYSTEM / "bale_registry.json").read_text("utf8"))
 DOMAINS = ("business", "development", "finance", "live")
 ACTIONS = ("route", "plan", "run", "brief", "show", "resume", "recall", "save")
 SECRET = re.compile(r"(?i)(?:github_pat_|gh[pousr]_|sk-[\w-]{10}|AKIA[A-Z0-9]{16}|-----BEGIN .*PRIVATE KEY|bearer\s+\S+|(?:token|api[_ -]?key|password|secret|otp)\s*[:=]|://[^/\s]+:[^/\s]+@)")

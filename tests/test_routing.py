@@ -52,12 +52,14 @@ class Routing(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as tmp:
             app = Path(tmp)
+            relative = Path("harness-vault/09 - System")
+            (app / relative).mkdir(parents=True)
             for name in ("bale.py", "brain.py", "bale_registry.json"):
-                shutil.copyfile(root / name, app / name)
+                shutil.copyfile(root / relative / name, app / relative / name)
             shutil.copytree(root / "src", app / "src")
             before = set(app.rglob("*"))
             output = subprocess.check_output(
-                [sys.executable, "-B", "bale.py", "route", "Ngân sách kinh doanh"], cwd=app)
+                [sys.executable, "-B", str(relative / "bale.py"), "route", "Ngân sách kinh doanh"], cwd=app)
             self.assertEqual(json.loads(output)["domains"], ["SBH", "SFH"])
             self.assertEqual(before, set(app.rglob("*")))
 

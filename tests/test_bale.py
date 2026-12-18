@@ -19,8 +19,10 @@ class Flow(unittest.TestCase):
         self.app = self.root / "bale-sb-harness"
         self.app.mkdir(parents=True)
         shutil.copytree(b.HERE / "src", self.app / "src", ignore=shutil.ignore_patterns("__pycache__"))
+        system = self.app / "harness-vault" / "09 - System"
+        system.mkdir(parents=True)
         for name in ("bale.py", "brain.py", "bale_registry.json", "bale_workflows.json"):
-            shutil.copyfile(b.HERE / name, self.app / name)
+            shutil.copyfile(b.SYSTEM / name, system / name)
         self.files = {}
         for key, entry in b.REGISTRY.items():
             source = b.domain_path(b.HERE, key) / "docs-harness" / "BALE.json"
@@ -41,11 +43,11 @@ class Flow(unittest.TestCase):
                 self.files[key].write_text(b.encode(dict(domain=key, role=key, **fixture[key])), encoding="utf8")
         self.vault = self.app / "harness-vault"
         (self.vault / b.brain.INBOX).mkdir(parents=True)
-        (self.vault / "Home.md").touch()
+        (self.vault / "INDEX.md").touch()
         (self.vault / ".git").touch()
 
     def cli(self, *args, code=0):
-        result = subprocess.run([sys.executable, "-X", "utf8", "-B", str(self.app / "bale.py"), *args],
+        result = subprocess.run([sys.executable, "-X", "utf8", "-B", str(self.app / "harness-vault" / "09 - System" / "bale.py"), *args],
                                 cwd=self.root.parent, capture_output=True, encoding="utf8")
         self.assertEqual(result.returncode, code, result.stderr + result.stdout)
         return result.stdout.strip()
@@ -177,7 +179,7 @@ class Flow(unittest.TestCase):
         with patch.dict(b.REGISTRY["business"], alias="../SBH"):
             with self.assertRaises(b.Pause):
                 b.domain_path(self.app, "business")
-        home = self.vault / "Home.md"
+        home = self.vault / "INDEX.md"
         home.write_text("[[10 - Harnesses/SBH/docs-harness/INDEX|SBH]]", encoding="utf8")
         self.assertFalse(b.brain.find(self.vault, "SECRET_CANARY"))
         self.assertEqual(list(b.brain.check(self.vault)), [])
@@ -231,5 +233,5 @@ class Guard(unittest.TestCase):
     def test_no_live_execution(self):
         with self.assertRaises(b.Pause):
             b.handoff("codex-dot", "123", {}, {"mode":"live"})
-        schedules = json.loads((b.HERE / "bale_workflows.json").read_text("utf8"))["schedules"]
+        schedules = json.loads((b.SYSTEM / "bale_workflows.json").read_text("utf8"))["schedules"]
         self.assertTrue(all(not s["enabled"] and s["preview"][0]=="plan" for s in schedules))

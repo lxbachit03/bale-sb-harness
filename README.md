@@ -1,14 +1,14 @@
 # bale-sb-harness
 
-Công cụ Python và hướng dẫn cho Codex để tổ chức Second Brain trong Obsidian. Mã nguồn công khai, ghi chú nằm trong submodule riêng tư [harness-vault](https://github.com/lxbachit03/harness-vault). Repo cha lưu URL và mã commit của Vault. Các quy trình chạy thủ công.
+Công cụ Python và hướng dẫn cho Codex để tổ chức Second Brain trong Obsidian. Bộ định tuyến và kiểm thử nằm ở repo công khai. CLI, cấu hình và ghi chú nằm trong submodule riêng tư [harness-vault](https://github.com/lxbachit03/harness-vault). Repo cha lưu URL và mã commit của Vault. Các quy trình chạy thủ công.
 
-[Tài liệu harness](docs-harness/README.md) · [Hướng dẫn cho Codex](AGENTS.md)
+[Bản đồ tác vụ](docs-harness/INDEX.md) · [Tài liệu harness](docs-harness/README.md) · [Hướng dẫn cho Codex](AGENTS.md)
 
 ## Chọn tác vụ
 
-Chạy `python -X utf8 -B bale.py route "Tìm ghi chú ngân sách"` để xem gợi ý. Lệnh này không lưu yêu cầu. Nếu đã biết cần tìm gì, dùng trực tiếp `python -X utf8 -B brain.py find "budget" --brief`.
+Chạy `python -X utf8 -B "harness-vault/09 - System/bale.py" route "Tìm ghi chú ngân sách"` để xem gợi ý. Lệnh này không lưu yêu cầu. Nếu đã biết cần tìm gì, dùng trực tiếp `python -X utf8 -B "harness-vault/09 - System/brain.py" find "budget" --brief`.
 
-[Định tuyến](docs-harness/INDEX.md) · [Kiểm thử](docs-harness/evaluation/README.md). Bộ định tuyến nằm trong `src/`, kiểm thử ở `tests/`. Giữ các lệnh CLI ở root.
+[Định tuyến](docs-harness/INDEX.md) · [Kiểm thử](docs-harness/README.md). Bộ định tuyến nằm trong `src/`, kiểm thử ở `tests/`. Chạy các ví dụ từ root BaleSBH. Các tệp CLI nằm ở `harness-vault/09 - System/`.
 
 ## Dùng trên máy mới
 
@@ -34,15 +34,15 @@ Kiểm tra sau khi clone nếu muốn
 ```sh
 cd bale-sb-harness
 git submodule status --recursive
-python -X utf8 brain.py check --brief
-python -X utf8 evaluate_bale.py
+python -X utf8 "harness-vault/09 - System/brain.py" check --brief
+python -X utf8 "harness-vault/09 - System/evaluate_bale.py"
 ```
 
-Trong Obsidian, chọn **Open folder as vault** rồi chọn đúng thư mục con `bale-sb-harness/harness-vault`. Mở `Home.md`. Giữ tên `harness-vault` để các nút mở nhật ký hoạt động. Trong Codex, mở thư mục cha `bale-sb-harness`. Đăng nhập các kết nối ngoài khi cần. Git không chuyển phiên đăng nhập giữa hai máy.
+Trong Obsidian, chọn **Open folder as vault** rồi chọn đúng thư mục con `bale-sb-harness/harness-vault`. Mở `INDEX.md`. Giữ tên `harness-vault` để các nút mở nhật ký hoạt động. Trong Codex, mở thư mục cha `bale-sb-harness`. Đăng nhập các kết nối ngoài khi cần. Git không chuyển phiên đăng nhập giữa hai máy.
 
 - Nếu đang dùng cấu trúc cũ hoặc clone thiếu submodule, lưu thay đổi trước, chạy `git pull --ff-only --no-recurse-submodules` rồi `git submodule update --init --recursive -- harness-vault` trong repo cha. Lệnh sau chỉ cập nhật Vault và các repo bên trong.
-- Nếu chỉ dùng mã nguồn, clone bình thường, bỏ `--recurse-submodules`. Có thể chạy kiểm thử độc lập hoặc chọn Vault tương thích bằng `python -X utf8 brain.py --vault "đường-dẫn-Vault" check`.
-- Nếu máy dùng lệnh `python3`, thay `python` trong các ví dụ. `brain.py` mặc định tìm thư mục `harness-vault` cạnh chính tệp script.
+- Cần khởi tạo Vault để chạy CLI và kiểm thử. Có thể thêm `--vault` trước lệnh con của brain.py để chọn Vault khác.
+- Nếu máy dùng lệnh `python3`, thay `python` trong các ví dụ. `brain.py` mặc định dùng thư mục cha của 09 - System.
 
 Xem [cách chuyển giữa hai máy](docs-harness/README.md#làm-việc-trên-hai-máy) để cập nhật ghi chú và con trỏ submodule.
 
@@ -59,14 +59,14 @@ Mở [sáu quy trình](obsidian://open?vault=harness-vault&file=09%20-%20System%
 
 ## Công cụ dòng lệnh
 
-Chạy lệnh sau từ thư mục chứa `brain.py`. Công cụ chỉ dùng thư viện chuẩn của Python.
+Chạy lệnh sau từ root BaleSBH. Công cụ chỉ dùng thư viện chuẩn của Python.
 
 Khi tra cứu bằng Codex, ưu tiên kết quả ngắn. Nếu biết sẵn tệp và đề mục, đọc thẳng đoạn đó. Những lệnh sau không cần mở Obsidian hay khởi động dịch vụ.
 
 ```powershell
-python -X utf8 brain.py find "RabbitMQ" --brief
-python -X utf8 brain.py context morning --guide
-python -X utf8 brain.py check --brief
+python -X utf8 "harness-vault/09 - System/brain.py" find "RabbitMQ" --brief
+python -X utf8 "harness-vault/09 - System/brain.py" context morning --guide
+python -X utf8 "harness-vault/09 - System/brain.py" check --brief
 ```
 
 `find --brief` trả tối đa 3 kết quả mặc định, mỗi kết quả kèm đường dẫn, số dòng và trích đoạn tối đa 120 ký tự. Dùng `--limit` để chọn số kết quả hoặc bỏ `--brief` để xem thêm liên kết. Với `check` và `gaps`, `--brief` chỉ in 5 mục đầu cùng số mục còn lại. `context --guide` kèm hướng dẫn của đúng quy trình trong `09 - System/Workflows.md`. Bỏ `--guide` khi đã có hướng dẫn.
@@ -74,12 +74,12 @@ python -X utf8 brain.py check --brief
 Các ví dụ với đầu ra đầy đủ
 
 ```powershell
-python -X utf8 brain.py find "idempotency"
-python -X utf8 brain.py find "RabbitMQ" --archive --limit 3
-python -X utf8 brain.py check
-python -X utf8 brain.py gaps
-python -X utf8 brain.py context morning
-python -X utf8 brain.py context week --date 2026-12-16
+python -X utf8 "harness-vault/09 - System/brain.py" find "idempotency"
+python -X utf8 "harness-vault/09 - System/brain.py" find "RabbitMQ" --archive --limit 3
+python -X utf8 "harness-vault/09 - System/brain.py" check
+python -X utf8 "harness-vault/09 - System/brain.py" gaps
+python -X utf8 "harness-vault/09 - System/brain.py" context morning
+python -X utf8 "harness-vault/09 - System/brain.py" context week --date 2026-12-16
 ```
 
 `find` xếp hạng từ khóa, tên, bí danh và thẻ, kèm đường dẫn, dòng và liên kết. Hỗ trợ tiếng Việt không dấu. Codex đọc các nguồn tìm được để trả lời. Chưa có chỉ mục vector. `check` rà liên kết wiki theo tên tệp hoặc đường dẫn từ gốc, tiêu đề, tên trùng, biến mẫu và trang trống. `gaps` gợi ý chỗ còn thiếu nguồn, liên kết hoặc ngày ôn và các trang cùng nguồn. Công cụ đọc các thuộc tính đơn giản theo mẫu của Vault.
@@ -87,11 +87,11 @@ python -X utf8 brain.py context week --date 2026-12-16
 Các lệnh sau ghi vào Vault khi chạy. `journal` tạo tệp nếu thiếu. `capture` từ chối ghi đè ghi chú cùng tên.
 
 ```powershell
-python -X utf8 brain.py journal daily
-python -X utf8 brain.py journal weekly
-python -X utf8 brain.py journal monthly
-python -X utf8 brain.py journal yearly
-python -X utf8 brain.py capture "Retry after commit" "What if a worker commits before sending the ACK?"
+python -X utf8 "harness-vault/09 - System/brain.py" journal daily
+python -X utf8 "harness-vault/09 - System/brain.py" journal weekly
+python -X utf8 "harness-vault/09 - System/brain.py" journal monthly
+python -X utf8 "harness-vault/09 - System/brain.py" journal yearly
+python -X utf8 "harness-vault/09 - System/brain.py" capture "Retry after commit" "What if a worker commits before sending the ACK?"
 ```
 
 ## Tổng hợp theo yêu cầu
@@ -107,7 +107,7 @@ python -X utf8 brain.py capture "Retry after commit" "What if a worker commits b
 | week | Nhật ký ngày từ thứ Hai | Weekly → Weekly review |
 | month | Nhật ký và lĩnh vực | Monthly → Monthly review |
 
-Gửi phần tổng hợp bằng tiếng Anh qua stdin đến `python -X utf8 brain.py record morning`, thay `morning` bằng mã phù hợp. `inbox` chỉ dùng `context`. Dùng cùng `--date YYYY-MM-DD` cho cả hai lệnh nếu cần. `record` nhận đoạn văn, danh sách và tiêu đề cấp 3 trở xuống. Công cụ đánh dấu vùng mình tạo bằng hai dòng bình luận Obsidian và mã kiểm tra. Giữ lại hai dòng đó. Viết ghi chú cá nhân bên ngoài. Nếu phần ở giữa đã bị sửa, công cụ dừng để đối chiếu. Tùy chọn `--vault` đứng trước lệnh con để thử trên bản sao.
+Gửi phần tổng hợp bằng tiếng Anh qua stdin đến `python -X utf8 "harness-vault/09 - System/brain.py" record morning`, thay `morning` bằng mã phù hợp. `inbox` chỉ dùng `context`. Dùng cùng `--date YYYY-MM-DD` cho cả hai lệnh nếu cần. `record` nhận đoạn văn, danh sách và tiêu đề cấp 3 trở xuống. Công cụ đánh dấu vùng mình tạo bằng hai dòng bình luận Obsidian và mã kiểm tra. Giữ lại hai dòng đó. Viết ghi chú cá nhân bên ngoài. Nếu phần ở giữa đã bị sửa, công cụ dừng để đối chiếu. Tùy chọn `--vault` đứng trước lệnh con để thử trên bản sao.
 
 ## Kiểm tra và khôi phục
 
@@ -119,4 +119,4 @@ git -C harness-vault status --short --branch
 
 Git chỉ chuyển tệp đã commit và push. Bố cục cửa sổ, dữ liệu plugin và tệp cục bộ bị bỏ qua. Giữ bản sao lưu ngoài repo hoặc trong `.local/`. Khi cần khôi phục, so sánh bản sao với thư mục hiện tại trước khi chép lại.
 
-Màu và bố cục riêng cho Home ở `harness-vault/.obsidian/snippets/second-brain.css`. Có thể tắt ở Appearance → CSS snippets. Nếu đổi tên Vault, cập nhật tham số `vault=harness-vault` trong các liên kết Obsidian và dùng `--vault` khi gọi công cụ.
+CSS của Vault ở `harness-vault/.obsidian/snippets/second-brain.css`. Có thể tắt ở Appearance → CSS snippets. Nếu đổi tên Vault, cập nhật tham số `vault=harness-vault` trong các liên kết Obsidian và dùng `--vault` khi gọi công cụ.

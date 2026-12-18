@@ -27,7 +27,8 @@ class VaultTest(unittest.TestCase):
     def test_portable_clone_and_explicit_vault(self):
         project = self.root / "Bản sao Second Brain"
         project.mkdir()
-        script = project / "brain.py"
+        script = project / "harness-vault" / "09 - System" / "brain.py"
+        script.parent.mkdir(parents=True)
         shutil.copyfile(b.__file__, script)
         sibling = project / "harness-vault"
         shutil.copytree(self.root / b.TEMPLATES, sibling / b.TEMPLATES)
