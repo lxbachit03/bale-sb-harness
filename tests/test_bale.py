@@ -18,6 +18,7 @@ class Flow(unittest.TestCase):
         self.root = Path(tmp.name).resolve() / "New machine Ω"
         self.app = self.root / "bale-sb-harness"
         self.app.mkdir(parents=True)
+        shutil.copytree(b.HERE / "src", self.app / "src", ignore=shutil.ignore_patterns("__pycache__"))
         for name in ("bale.py", "brain.py", "bale_registry.json", "bale_workflows.json"):
             shutil.copyfile(b.HERE / name, self.app / name)
         self.files = {}

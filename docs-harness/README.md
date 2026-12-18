@@ -7,7 +7,7 @@ Repo này chứa công cụ cho Second Brain. Vault Obsidian là submodule riên
 | Thành phần | Vai trò |
 | --- | --- |
 | [brain.py](../brain.py) | Tìm kiếm, xác định nguồn theo kỳ, tạo nhật ký, cập nhật phần tổng hợp và kiểm tra liên kết |
-| [test_brain.py](../test_brain.py) | Tạo Vault tạm để thử thao tác đọc và ghi |
+| [test_brain.py](../tests/test_brain.py) | Tạo Vault tạm để thử thao tác đọc và ghi |
 | [AGENTS.md](../AGENTS.md) | Hướng dẫn Codex lựa chọn quy trình và bảo vệ dữ liệu cá nhân |
 | [README.md](../README.md) | Ví dụ câu lệnh và hướng dẫn sử dụng hằng ngày |
 

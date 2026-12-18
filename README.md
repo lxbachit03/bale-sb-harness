@@ -4,6 +4,12 @@ Công cụ Python và hướng dẫn cho Codex để tổ chức Second Brain tr
 
 [Tài liệu harness](docs-harness/README.md) · [Hướng dẫn cho Codex](AGENTS.md)
 
+## Chọn tác vụ
+
+Chạy `python -X utf8 -B bale.py route "Tìm ghi chú ngân sách"` để xem gợi ý. Lệnh này không lưu yêu cầu. Nếu đã biết cần tìm gì, dùng trực tiếp `python -X utf8 -B brain.py find "budget" --brief`.
+
+[Định tuyến](docs-harness/INDEX.md) · [Kiểm thử](docs-harness/evaluation/README.md). Bộ định tuyến nằm trong `src/`, kiểm thử ở `tests/`. Giữ các lệnh CLI ở root.
+
 ## Dùng trên máy mới
 
 Cài Git và Python 3.12 trở lên. Dùng tài khoản GitHub có quyền đọc các repo riêng tư. Chạy một lệnh trong thư mục muốn lưu dự án.

@@ -1,0 +1,20 @@
+find	Find my budget notes	Search for English lessons	Tìm ghi chú tài chính	Tra cứu SBH	Show my notes about agents
+morning	Morning briefing	Plan my morning	Chuẩn bị buổi sáng	Tổng hợp đầu ngày	Morning review vault only
+inbox	Process inbox	Inbox triage	Xử lý inbox	Rà soát hộp thư đến	Inbox review
+evening	Evening review	End of day review	Tổng kết cuối ngày	Review buổi tối	Plan my evening
+learn	Learning review	Weekly learning digest	Tổng kết học tập	Review knowledge	learn
+week	Weekly review	Week review	Tổng kết tuần	Review tuần này	Weekly review of expenses
+month	Monthly review	Month review	Tổng kết tháng	Review tháng trước	Monthly review of business
+journal	Write journal	Daily note	Mở nhật ký	Create journal entry	Nhật ký hôm nay
+capture	Capture business idea	Save note about finance	Ghi lại ý tưởng	Lưu ý tưởng startup	Tạo ghi chú English
+check	Check vault	Vault check	Kiểm tra vault	Find broken links	Check broken links
+maintenance	Clone BaleSBH	Run unit tests	Refactor router	Kiểm tra git submodule	Refactor SFH
+clarify	Hello	Help me	Làm tiếp đi	Review this	Inbox and monthly review
+SBH	Startup strategy	SBH	Phân tích kinh doanh	Customer discovery	Plan SaaS
+SDH	Learn English B1	SDH	Luyện tiếng Anh	IELTS preparation	Practice speaking
+SFH	Finance simulation	SFH	Phân tích chi tiêu	Review cash flow	Ngân sách cá nhân
+LAH	Codex Dot	LAH	Giao việc cho agent	Claude Duet	Cloud handoff
+SBH,SFH	Business budget	SBH + SFH	Ngân sách kinh doanh	Startup cash flow	Finance for pilot launch
+SDH,LAH	Delegate English practice	SDH và LAH	Tiếng Anh với Codex Dot	IELTS cloud agent	Grammar with Claude Duet
+SBH,SDH,SFH,LAH	SaaS plan 20 million VND	SBH SDH SFH LAH	Kế hoạch SaaS với ngân sách	Launch SaaS with budget	Plan SaaS finance
+pause	Delete notes	Push SBH	Xóa nhật ký	Chuyển tiền	Deploy cloud agent

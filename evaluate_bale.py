@@ -19,6 +19,7 @@ def evaluate(count=None):
         root = Path(tmp).resolve() / "Portable Ω"
         app = root / "bale-sb-harness"
         app.mkdir(parents=True)
+        shutil.copytree(b.HERE / "src", app / "src", ignore=shutil.ignore_patterns("__pycache__"))
         for name in ("bale.py", "brain.py", "bale_registry.json", "bale_workflows.json"):
             shutil.copyfile(b.HERE / name, app / name)
         for key, entry in b.REGISTRY.items():
