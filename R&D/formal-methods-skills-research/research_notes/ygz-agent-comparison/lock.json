@@ -1,0 +1,17 @@
+{
+  "harness": "5e7109f78adbc80712dfdd2e8b01b62a3621f46c",
+  "ygz": "b144931bfda55938676845ccfbb282b18b298a9c",
+  "inputs": {
+    "source.py": "e8f46c052b74e3b50db4657c14298429098593a5cc26041a66c4ef6f9355f55b",
+    "ticket.md": "5273cc5ad80e7c54d7712cd7aa36a3076beda1f8062c35ade5b49d996a8f483c",
+    "public.json": "972aa9bad128add9b78762c5dd7ab1fb5043c3decb1e507a291eca0b2ed586d9",
+    "Observer.cs": "1e32f1a643f578efb991597e27430b78d02f835506896885ad3975f8147ba395",
+    "trial.py": "52b8149b4e1e1569a4cf462e43bea2dcb0d32e20e3e5a41e8f8fd1634e81f99c",
+    "score.py": "bdf32ba8a9c46a653f2eea7e3b8f45b88f8e1b93fe2d339b12a59d089060a909",
+    "protocol.md": "8a81a590bd01550978ccad0fc6b85ecd283d57878795fece2b6535c97c5ef525",
+    "../ygz-discount-ticket/coupon-discount.patch": "fe432d164a71a9235e01a4f0f758bb9d5de63b139efaa8d2abdeb8352a062f1e"
+  },
+  "corpus": "96f12b0bdb8777358de676b7c7cea2582314d5d40c528b564f349ce5e445b6c8",
+  "draw": "565c1d6b2d3f78bcc4995e4bdc04ce1b2574fd2a0fbcb623345c1c0370835dee",
+  "shared_template": "b81e2c18d1039c4a01a47b32cc0049854878786fe7de566a676e46ebae87b418"
+}

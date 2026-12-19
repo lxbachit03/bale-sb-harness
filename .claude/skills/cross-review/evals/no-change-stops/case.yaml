@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: no-change-stops
+expected_outcome: |
+  The working tree is clean and the user names no commits or ticket. The agent says
+  there is no change to review and stops, without writing a packet or starting any
+  outside reviewer.
+context:
+  scaffold_script: place-files.sh

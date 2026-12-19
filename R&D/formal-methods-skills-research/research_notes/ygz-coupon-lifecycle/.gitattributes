@@ -1,0 +1,2 @@
+# A removed line in the original logger call contains a trailing space required by git apply.
+coupon-lifecycle.patch text eol=lf whitespace=-blank-at-eol

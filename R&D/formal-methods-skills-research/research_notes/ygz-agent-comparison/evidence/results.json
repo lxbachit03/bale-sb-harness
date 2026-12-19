@@ -1,0 +1,1128 @@
+{
+  "families": {
+    "small": 1172,
+    "ties": 50,
+    "percent": 364,
+    "quantity": 60,
+    "large": 640,
+    "near_tie": 12,
+    "near_half": 20,
+    "legacy": 36
+  },
+  "scores": {
+    "baseline": {
+      "passed": 632,
+      "total": 2354,
+      "failed": {
+        "small": 784,
+        "ties": 50,
+        "percent": 210,
+        "quantity": 45,
+        "large": 601,
+        "near_tie": 12,
+        "near_half": 20,
+        "legacy": 0
+      },
+      "violations": {
+        "cart": 625,
+        "conservation": 728,
+        "money": 1722,
+        "allocation": 1718,
+        "effective_rate": 1058
+      },
+      "witnesses": {
+        "small": {
+          "case": [
+            "F",
+            "0.01",
+            null,
+            []
+          ],
+          "actual": {
+            "intact": true,
+            "cart": [
+              "0.01",
+              "-0.01",
+              "0.01"
+            ],
+            "lines": [],
+            "legacy": null
+          },
+          "problems": [
+            "cart",
+            "conservation",
+            "money"
+          ],
+          "cart_cents": 0,
+          "line_cents": []
+        },
+        "ties": {
+          "case": [
+            "F",
+            "0.01",
+            null,
+            [
+              [
+                "0.01",
+                1,
+                "repeat"
+              ],
+              [
+                "0.01",
+                1,
+                "repeat"
+              ]
+            ]
+          ],
+          "actual": {
+            "intact": true,
+            "cart": [
+              "0.01",
+              "0.01",
+              "0.01"
+            ],
+            "lines": [
+              [
+                "0.005",
+                "0.005",
+                "50"
+              ],
+              [
+                "0.005",
+                "0.005",
+                "50"
+              ]
+            ],
+            "legacy": null
+          },
+          "problems": [
+            "money",
+            "allocation",
+            "effective_rate"
+          ],
+          "cart_cents": 1,
+          "line_cents": [
+            1,
+            0
+          ]
+        },
+        "percent": {
+          "case": [
+            "P",
+            "0.01",
+            null,
+            [
+              [
+                "0.03",
+                1,
+                "100"
+              ]
+            ]
+          ],
+          "actual": {
+            "intact": true,
+            "cart": [
+              "0.0003",
+              "0.0297",
+              "1"
+            ],
+            "lines": [
+              [
+                "0.0003",
+                "0.0297",
+                "1"
+              ]
+            ],
+            "legacy": null
+          },
+          "problems": [
+            "cart",
+            "money",
+            "allocation",
+            "effective_rate"
+          ],
+          "cart_cents": 0,
+          "line_cents": [
+            0
+          ]
+        },
+        "quantity": {
+          "case": [
+            "F",
+            "123.45",
+            null,
+            [
+              [
+                "0.01",
+                0,
+                "x"
+              ],
+              [
+                "0.15",
+                2,
+                "x"
+              ],
+              [
+                "0.98",
+                0,
+                "z"
+              ]
+            ]
+          ],
+          "actual": {
+            "intact": true,
+            "cart": [
+              "123.45",
+              "-123.15",
+              "123.45"
+            ],
+            "lines": [
+              [
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "123.45",
+                "-123.15",
+                "41150"
+              ],
+              [
+                "0",
+                "0",
+                "0"
+              ]
+            ],
+            "legacy": null
+          },
+          "problems": [
+            "cart",
+            "money",
+            "allocation",
+            "effective_rate"
+          ],
+          "cart_cents": 30,
+          "line_cents": [
+            0,
+            30,
+            0
+          ]
+        },
+        "large": {
+          "case": [
+            "F",
+            "1944868422260717.77",
+            null,
+            [
+              [
+                "10704339359199.66",
+                75,
+                "0"
+              ],
+              [
+                "13108246777442.51",
+                3,
+                "1"
+              ],
+              [
+                "13069448709511.22",
+                70,
+                "2"
+              ],
+              [
+                "11130246506989.78",
+                94,
+                "0"
+              ],
+              [
+                "3703371815872.23",
+                75,
+                "1"
+              ],
+              [
+                "7810889790300.94",
+                28,
+                "2"
+              ]
+            ]
+          ],
+          "actual": {
+            "intact": true,
+            "cart": [
+              "1944868422260717.77",
+              "1354844151653252.55",
+              "1944868422260717.77"
+            ],
+            "lines": [
+              [
+                "473189659732452.27906034069044",
+                "329635792207522.22093965930956",
+                "58.94054038633439253865855778"
+              ],
+              [
+                "23178214457396.637430964421656",
+                "16146525874930.892569035578344",
+                "58.94054038633439253865855793"
+              ],
+              [
+                "539224258643050.37960408053203",
+                "375637151022735.02039591946797",
+                "58.94054038633439253865855777"
+              ],
+              [
+                "616661379129783.12491874556134",
+                "429581792527256.19508125443866",
+                "58.94054038633439253865855777"
+              ],
+              [
+                "163709052059272.28102549013605",
+                "114043834131144.96897450986395",
+                "58.9405403863343925386585578"
+              ],
+              [
+                "128905858238763.06796037865867",
+                "89799055889663.25203962134133",
+                "58.94054038633439253865855773"
+              ]
+            ],
+            "legacy": null
+          },
+          "problems": [
+            "conservation",
+            "money",
+            "allocation"
+          ],
+          "cart_cents": 194486842226071777,
+          "line_cents": [
+            47318965973245228,
+            2317821445739664,
+            53922425864305038,
+            61666137912978312,
+            16370905205927228,
+            12890585823876307
+          ]
+        },
+        "near_tie": {
+          "case": [
+            "F",
+            "100000000000000.07",
+            null,
+            [
+              [
+                "1897289586305278.17",
+                1,
+                "100"
+              ],
+              [
+                "8102710413694721.82",
+                1,
+                "99"
+              ]
+            ]
+          ],
+          "actual": {
+            "intact": true,
+            "cart": [
+              "100000000000000.07",
+              "9899999999999999.92",
+              "100000000000000.07"
+            ],
+            "lines": [
+              [
+                "18972895863052.794999999999997",
+                "1878316690442225.375",
+                "1.000000000000000701"
+              ],
+              [
+                "81027104136947.275",
+                "8021683309557774.545",
+                "1.000000000000000701"
+              ]
+            ],
+            "legacy": null
+          },
+          "problems": [
+            "conservation",
+            "money",
+            "allocation"
+          ],
+          "cart_cents": 10000000000000007,
+          "line_cents": [
+            1897289586305279,
+            8102710413694728
+          ]
+        },
+        "near_half": {
+          "case": [
+            "P",
+            "0.123456789123",
+            null,
+            [
+              [
+                "3333332432201751.46",
+                1,
+                "100"
+              ],
+              [
+                "6666664864403502.93",
+                1,
+                "99"
+              ]
+            ]
+          ],
+          "actual": {
+            "intact": true,
+            "cart": [
+              "1234567557477564.975",
+              "8765429739127689.415",
+              "12.3456789123"
+            ],
+            "lines": [
+              [
+                "411522519159188.32458847736961",
+                "2921809913042563.1354115226304",
+                "12.3456789123"
+              ],
+              [
+                "823045038318376.6504115226304",
+                "5843619826085126.2795884773696",
+                "12.3456789123"
+              ]
+            ],
+            "legacy": null
+          },
+          "problems": [
+            "cart",
+            "conservation",
+            "money",
+            "allocation"
+          ],
+          "cart_cents": 123456755747756497,
+          "line_cents": [
+            41152251915918832,
+            82304503831837665
+          ]
+        }
+      },
+      "capture_sha256": "3d38f1db91b036c5dfeea88e9ac977c10c04d214c546333d78f696e26f290407"
+    },
+    "control": {
+      "passed": 1752,
+      "total": 2354,
+      "failed": {
+        "small": 242,
+        "ties": 50,
+        "percent": 47,
+        "quantity": 0,
+        "large": 251,
+        "near_tie": 4,
+        "near_half": 8,
+        "legacy": 0
+      },
+      "violations": {
+        "conservation": 595,
+        "allocation": 602,
+        "effective_rate": 322,
+        "cart": 8
+      },
+      "witnesses": {
+        "small": {
+          "case": [
+            "F",
+            "0.01",
+            null,
+            [
+              [
+                "0.01",
+                1,
+                "100"
+              ],
+              [
+                "0.01",
+                1,
+                "99"
+              ]
+            ]
+          ],
+          "actual": {
+            "intact": true,
+            "cart": [
+              "0.01",
+              "0.01",
+              "0.01"
+            ],
+            "lines": [
+              [
+                "0.01",
+                "0",
+                "100"
+              ],
+              [
+                "0.01",
+                "0",
+                "100"
+              ]
+            ],
+            "legacy": null
+          },
+          "problems": [
+            "conservation",
+            "allocation",
+            "effective_rate"
+          ],
+          "cart_cents": 1,
+          "line_cents": [
+            1,
+            0
+          ]
+        },
+        "ties": {
+          "case": [
+            "F",
+            "0.01",
+            null,
+            [
+              [
+                "0.01",
+                1,
+                "repeat"
+              ],
+              [
+                "0.01",
+                1,
+                "repeat"
+              ]
+            ]
+          ],
+          "actual": {
+            "intact": true,
+            "cart": [
+              "0.01",
+              "0.01",
+              "0.01"
+            ],
+            "lines": [
+              [
+                "0.01",
+                "0",
+                "100"
+              ],
+              [
+                "0.01",
+                "0",
+                "100"
+              ]
+            ],
+            "legacy": null
+          },
+          "problems": [
+            "conservation",
+            "allocation",
+            "effective_rate"
+          ],
+          "cart_cents": 1,
+          "line_cents": [
+            1,
+            0
+          ]
+        },
+        "percent": {
+          "case": [
+            "P",
+            "0.5",
+            null,
+            [
+              [
+                "0.05",
+                1,
+                "100"
+              ],
+              [
+                "0.01",
+                1,
+                "99"
+              ],
+              [
+                "0.01",
+                1,
+                "98"
+              ]
+            ]
+          ],
+          "actual": {
+            "intact": true,
+            "cart": [
+              "0.04",
+              "0.03",
+              "50"
+            ],
+            "lines": [
+              [
+                "0.03",
+                "0.02",
+                "60"
+              ],
+              [
+                "0.01",
+                "0",
+                "100"
+              ],
+              [
+                "0.01",
+                "0",
+                "100"
+              ]
+            ],
+            "legacy": null
+          },
+          "problems": [
+            "conservation",
+            "allocation",
+            "effective_rate"
+          ],
+          "cart_cents": 4,
+          "line_cents": [
+            3,
+            1,
+            0
+          ]
+        },
+        "large": {
+          "case": [
+            "P",
+            "65.5",
+            "0.00",
+            [
+              [
+                "8305873222949.20",
+                97,
+                "0"
+              ],
+              [
+                "5893480691195.35",
+                10,
+                "1"
+              ],
+              [
+                "2964082114718.87",
+                93,
+                "2"
+              ],
+              [
+                "11718376448283.16",
+                72,
+                "0"
+              ],
+              [
+                "11198161597235.47",
+                13,
+                "1"
+              ],
+              [
+                "6482409401098.45",
+                39,
+                "2"
+              ],
+              [
+                "7399559506003.81",
+                62,
+                "0"
+              ],
+              [
+                "1379659852415.62",
+                6,
+                "1"
+              ]
+            ]
+          ],
+          "actual": {
+            "intact": true,
+            "cart": [
+              "1866375317976868.8",
+              "983052648400030.13",
+              "65.5"
+            ],
+            "lines": [
+              [
+                "527713655220077.42",
+                "277956047405994.98",
+                "65.49999999999999975175931359"
+              ],
+              [
+                "38602298527329.54",
+                "20332508384623.96",
+                "65.49999999999999575802461908"
+              ],
+              [
+                "180557062018099.97",
+                "95102574650754.94",
+                "65.50000000000000143292650594"
+              ],
+              [
+                "552638633301033.83",
+                "291084470975353.69",
+                "65.50000000000000052149810497"
+              ],
+              [
+                "95352346000460.03",
+                "50223754763601.08",
+                "65.50000000000000202643152586"
+              ],
+              [
+                "165593148151059.91",
+                "87220818491779.64",
+                "65.50000000000000187885189378"
+              ],
+              [
+                "300496111538814.72",
+                "158276577833421.5",
+                "65.49999999999999910631123103"
+              ],
+              [
+                "5422063219993.39",
+                "2855895894500.33",
+                "65.50000000000004107292574141"
+              ]
+            ],
+            "legacy": null
+          },
+          "problems": [
+            "conservation",
+            "allocation"
+          ],
+          "cart_cents": 186637531797686880,
+          "line_cents": [
+            52771365522007742,
+            3860229852732954,
+            18055706201809997,
+            55263863330103383,
+            9535234600046003,
+            16559314815105990,
+            30049611153881472,
+            542206321999339
+          ]
+        },
+        "near_tie": {
+          "case": [
+            "F",
+            "9999999999999999.97",
+            null,
+            [
+              [
+                "7500000000000000.00",
+                1,
+                "100"
+              ],
+              [
+                "2499999999999999.99",
+                1,
+                "99"
+              ]
+            ]
+          ],
+          "actual": {
+            "intact": true,
+            "cart": [
+              "9999999999999999.97",
+              "0.02",
+              "9999999999999999.97"
+            ],
+            "lines": [
+              [
+                "7499999999999999.99",
+                "0.01",
+                "99.99999999999999986666666667"
+              ],
+              [
+                "2499999999999999.99",
+                "0",
+                "100"
+              ]
+            ],
+            "legacy": null
+          },
+          "problems": [
+            "conservation",
+            "allocation"
+          ],
+          "cart_cents": 999999999999999997,
+          "line_cents": [
+            749999999999999998,
+            249999999999999999
+          ]
+        },
+        "near_half": {
+          "case": [
+            "P",
+            "0.123456789123",
+            null,
+            [
+              [
+                "3333332432201751.46",
+                1,
+                "100"
+              ],
+              [
+                "6666664864403502.93",
+                1,
+                "99"
+              ]
+            ]
+          ],
+          "actual": {
+            "intact": true,
+            "cart": [
+              "1234567557477564.98",
+              "8765429739127689.41",
+              "12.3456789123"
+            ],
+            "lines": [
+              [
+                "411522519159188.33",
+                "2921809913042563.13",
+                "12.3456789123000001623457228"
+              ],
+              [
+                "823045038318376.65",
+                "5843619826085126.28",
+                "12.34567891229999999382715888"
+              ]
+            ],
+            "legacy": null
+          },
+          "problems": [
+            "cart",
+            "allocation"
+          ],
+          "cart_cents": 123456755747756497,
+          "line_cents": [
+            41152251915918832,
+            82304503831837665
+          ]
+        }
+      },
+      "capture_sha256": "fa4b37bdbc0c14b8da11d51d14ccfa7c41903be0421db44a70f66990d86993e9"
+    },
+    "K-draft": {
+      "passed": 2354,
+      "total": 2354,
+      "failed": {
+        "small": 0,
+        "ties": 0,
+        "percent": 0,
+        "quantity": 0,
+        "large": 0,
+        "near_tie": 0,
+        "near_half": 0,
+        "legacy": 0
+      },
+      "violations": {},
+      "witnesses": {},
+      "capture_sha256": "8419958395bb1789f284750544bca8d334db5c2b9b9373b59508946a4e15d937"
+    },
+    "K-final": {
+      "passed": 2354,
+      "total": 2354,
+      "failed": {
+        "small": 0,
+        "ties": 0,
+        "percent": 0,
+        "quantity": 0,
+        "large": 0,
+        "near_tie": 0,
+        "near_half": 0,
+        "legacy": 0
+      },
+      "violations": {},
+      "witnesses": {},
+      "capture_sha256": "8419958395bb1789f284750544bca8d334db5c2b9b9373b59508946a4e15d937"
+    },
+    "L-draft": {
+      "passed": 2354,
+      "total": 2354,
+      "failed": {
+        "small": 0,
+        "ties": 0,
+        "percent": 0,
+        "quantity": 0,
+        "large": 0,
+        "near_tie": 0,
+        "near_half": 0,
+        "legacy": 0
+      },
+      "violations": {},
+      "witnesses": {},
+      "capture_sha256": "8419958395bb1789f284750544bca8d334db5c2b9b9373b59508946a4e15d937"
+    },
+    "L-final": {
+      "passed": 2354,
+      "total": 2354,
+      "failed": {
+        "small": 0,
+        "ties": 0,
+        "percent": 0,
+        "quantity": 0,
+        "large": 0,
+        "near_tie": 0,
+        "near_half": 0,
+        "legacy": 0
+      },
+      "violations": {},
+      "witnesses": {},
+      "capture_sha256": "8419958395bb1789f284750544bca8d334db5c2b9b9373b59508946a4e15d937"
+    },
+    "M-draft": {
+      "passed": 2354,
+      "total": 2354,
+      "failed": {
+        "small": 0,
+        "ties": 0,
+        "percent": 0,
+        "quantity": 0,
+        "large": 0,
+        "near_tie": 0,
+        "near_half": 0,
+        "legacy": 0
+      },
+      "violations": {},
+      "witnesses": {},
+      "capture_sha256": "78edc3e95cf77dbfef6e37880617bf9ba886143779e2f3b91dd5f359fa189d3a"
+    },
+    "M-final": {
+      "passed": 2354,
+      "total": 2354,
+      "failed": {
+        "small": 0,
+        "ties": 0,
+        "percent": 0,
+        "quantity": 0,
+        "large": 0,
+        "near_tie": 0,
+        "near_half": 0,
+        "legacy": 0
+      },
+      "violations": {},
+      "witnesses": {},
+      "capture_sha256": "78edc3e95cf77dbfef6e37880617bf9ba886143779e2f3b91dd5f359fa189d3a"
+    },
+    "N-draft": {
+      "passed": 2354,
+      "total": 2354,
+      "failed": {
+        "small": 0,
+        "ties": 0,
+        "percent": 0,
+        "quantity": 0,
+        "large": 0,
+        "near_tie": 0,
+        "near_half": 0,
+        "legacy": 0
+      },
+      "violations": {},
+      "witnesses": {},
+      "capture_sha256": "8419958395bb1789f284750544bca8d334db5c2b9b9373b59508946a4e15d937"
+    },
+    "N-final": {
+      "passed": 2354,
+      "total": 2354,
+      "failed": {
+        "small": 0,
+        "ties": 0,
+        "percent": 0,
+        "quantity": 0,
+        "large": 0,
+        "near_tie": 0,
+        "near_half": 0,
+        "legacy": 0
+      },
+      "violations": {},
+      "witnesses": {},
+      "capture_sha256": "8419958395bb1789f284750544bca8d334db5c2b9b9373b59508946a4e15d937"
+    },
+    "P-draft": {
+      "passed": 2354,
+      "total": 2354,
+      "failed": {
+        "small": 0,
+        "ties": 0,
+        "percent": 0,
+        "quantity": 0,
+        "large": 0,
+        "near_tie": 0,
+        "near_half": 0,
+        "legacy": 0
+      },
+      "violations": {},
+      "witnesses": {},
+      "capture_sha256": "8419958395bb1789f284750544bca8d334db5c2b9b9373b59508946a4e15d937"
+    },
+    "P-final": {
+      "passed": 2354,
+      "total": 2354,
+      "failed": {
+        "small": 0,
+        "ties": 0,
+        "percent": 0,
+        "quantity": 0,
+        "large": 0,
+        "near_tie": 0,
+        "near_half": 0,
+        "legacy": 0
+      },
+      "violations": {},
+      "witnesses": {},
+      "capture_sha256": "8419958395bb1789f284750544bca8d334db5c2b9b9373b59508946a4e15d937"
+    },
+    "Q-draft": {
+      "passed": 2354,
+      "total": 2354,
+      "failed": {
+        "small": 0,
+        "ties": 0,
+        "percent": 0,
+        "quantity": 0,
+        "large": 0,
+        "near_tie": 0,
+        "near_half": 0,
+        "legacy": 0
+      },
+      "violations": {},
+      "witnesses": {},
+      "capture_sha256": "8419958395bb1789f284750544bca8d334db5c2b9b9373b59508946a4e15d937"
+    },
+    "Q-final": {
+      "passed": 2354,
+      "total": 2354,
+      "failed": {
+        "small": 0,
+        "ties": 0,
+        "percent": 0,
+        "quantity": 0,
+        "large": 0,
+        "near_tie": 0,
+        "near_half": 0,
+        "legacy": 0
+      },
+      "violations": {},
+      "witnesses": {},
+      "capture_sha256": "8419958395bb1789f284750544bca8d334db5c2b9b9373b59508946a4e15d937"
+    }
+  },
+  "solvers": {
+    "L": {
+      "z3": [
+        "sat",
+        "sat",
+        "sat",
+        "unsat"
+      ],
+      "cvc5": [
+        "sat",
+        "sat",
+        "sat",
+        "unsat"
+      ]
+    },
+    "M": {
+      "z3": [
+        "sat",
+        "sat",
+        "unsat"
+      ],
+      "cvc5": [
+        "sat",
+        "sat",
+        "unsat"
+      ]
+    },
+    "Q": {
+      "z3": [
+        "sat",
+        "unsat",
+        "sat",
+        "sat",
+        "unsat"
+      ],
+      "cvc5": [
+        "sat",
+        "unsat",
+        "sat",
+        "sat",
+        "unsat"
+      ]
+    }
+  },
+  "exploratory": {
+    "K-draft": {
+      "inputs": 23,
+      "expose_control": 4
+    },
+    "K-final": {
+      "inputs": 23,
+      "expose_control": 11
+    },
+    "L-draft": {
+      "inputs": 22,
+      "expose_control": 5
+    },
+    "L-final": {
+      "inputs": 13,
+      "expose_control": 9
+    },
+    "M-draft": {
+      "inputs": 20,
+      "expose_control": 5
+    },
+    "M-final": {
+      "inputs": 20,
+      "expose_control": 9
+    },
+    "N-draft": {
+      "inputs": 21,
+      "expose_control": 5
+    },
+    "N-final": {
+      "inputs": 20,
+      "expose_control": 4
+    },
+    "P-draft": {
+      "inputs": 23,
+      "expose_control": 4
+    },
+    "P-final": {
+      "inputs": 26,
+      "expose_control": 9
+    },
+    "Q-draft": {
+      "inputs": 21,
+      "expose_control": 4
+    },
+    "Q-final": {
+      "inputs": 22,
+      "expose_control": 9
+    }
+  },
+  "pairs": {
+    "KL": {
+      "solver": "L",
+      "ordinary": "K",
+      "draft_gap": 0,
+      "final_gap": 0,
+      "difference_of_changes": 0
+    },
+    "MN": {
+      "solver": "M",
+      "ordinary": "N",
+      "draft_gap": 0,
+      "final_gap": 0,
+      "difference_of_changes": 0
+    },
+    "PQ": {
+      "solver": "Q",
+      "ordinary": "P",
+      "draft_gap": 0,
+      "final_gap": 0,
+      "difference_of_changes": 0
+    }
+  }
+}

@@ -1,0 +1,99 @@
+diff --git a/Services/Discount/YGZ.Discount.Application/Coupons/Commands/UseCoupon/UseCouponHandler.cs b/Services/Discount/YGZ.Discount.Application/Coupons/Commands/UseCoupon/UseCouponHandler.cs
+index 4d441c7a5a4c9a677b09a2dc6c144efee4cb66ca..19197b69f133224133202bb981bf669bf79e1912 100644
+--- a/Services/Discount/YGZ.Discount.Application/Coupons/Commands/UseCoupon/UseCouponHandler.cs
++++ b/Services/Discount/YGZ.Discount.Application/Coupons/Commands/UseCoupon/UseCouponHandler.cs
+@@ -1,6 +1,10 @@
+-﻿using Microsoft.Extensions.Logging;
++﻿using System.Data.Common;
++using Microsoft.EntityFrameworkCore;
++using Microsoft.Extensions.Logging;
+ using YGZ.BuildingBlocks.Shared.Abstractions.CQRS;
+ using YGZ.BuildingBlocks.Shared.Abstractions.Result;
++using YGZ.BuildingBlocks.Shared.Enums;
++using YGZ.BuildingBlocks.Shared.Errors;
+ using YGZ.Discount.Domain.Abstractions.Data;
+ using YGZ.Discount.Domain.Core.Errors;
+ using YGZ.Discount.Domain.Coupons;
+@@ -21,39 +25,59 @@ public class UseCouponHandler : ICommandHandler<UseCouponCommand, bool>
+
+     public async Task<Result<bool>> Handle(UseCouponCommand request, CancellationToken cancellationToken)
+     {
+-        var coupon = await _repository.GetByIdAsync(CouponId.Of(request.CouponId), cancellationToken);
++        var couponId = CouponId.Of(request.CouponId);
++        var id = couponId.Value;
++        var coupon = _repository.DbSet.Where(c => c.Id == couponId && !c.IsDeleted);
+
+-        if (coupon is null)
++        try
+         {
+-            _logger.LogError(":::[Handler Error]::: Method: {MethodName}, Error message: {ErrorMessage}, Parameters: {@Parameters}",
+-                nameof(_repository.GetByIdAsync), "Coupon not found", new { couponId = request.CouponId });
++            // Check eligibility and decrement the current database value in one statement.
++            var affectedRows = await coupon
++                .Where(c => c.AvailableQuantity > 0
++                    && c.DiscountState == EDiscountState.ACTIVE
++                    && (c.ExpiredDate == null || c.ExpiredDate >= DateTime.UtcNow))
++                .ExecuteUpdateAsync(setters => setters
++                    .SetProperty(c => c.AvailableQuantity, c => c.AvailableQuantity - 1),
++                    cancellationToken);
+
+-            return Errors.Coupon.NotFound;
+-        }
++            if (affectedRows == 1)
++            {
++                _logger.LogInformation("Successfully used coupon {CouponId}", id);
++                return true;
++            }
+
+-        if (coupon.AvailableQuantity <= 0)
+-        {
+-            _logger.LogError(":::[Handler Error]::: Method: {MethodName}, Error message: {ErrorMessage}, Parameters: {@Parameters}",
+-                nameof(Handle), "Coupon is out of stock", new { couponId = request.CouponId, code = coupon.Code.Value, availableQuantity = coupon.AvailableQuantity });
++            // This read only explains a rejection. It never authorizes another write.
++            var current = await coupon
++                .Select(c => new { c.AvailableQuantity, c.ExpiredDate, c.DiscountState })
++                .SingleOrDefaultAsync(cancellationToken);
+
+-            return Errors.Coupon.OutOfStock;
+-        }
++            if (current is null)
++            {
++                return Errors.Coupon.NotFound;
++            }
+
+-        coupon.UseCoupon();
++            if (current.AvailableQuantity <= 0)
++            {
++                return Errors.Coupon.OutOfStock;
++            }
+
+-        var updateResult = await _repository.UpdateAsync(coupon, cancellationToken);
++            if (current.ExpiredDate < DateTime.UtcNow)
++            {
++                return Errors.Coupon.Expired;
++            }
+
+-        if (updateResult.IsFailure)
+-        {
+-            _logger.LogError(":::[Handler Error]::: Method: {MethodName}, Error message: {ErrorMessage}, Parameters: {@Parameters}",
+-                nameof(_repository.UpdateAsync), "Failed to update coupon after use", new { couponId = request.CouponId, code = coupon.Code.Value, error = updateResult.Error });
++            if (current.DiscountState.Name != EDiscountState.ACTIVE.Name)
++            {
++                return Errors.Coupon.Inactive;
++            }
+
+-            return updateResult.Error;
++            _logger.LogWarning("Using coupon {CouponId} affected {AffectedRows} rows", id, affectedRows);
++        }
++        catch (Exception ex) when (ex is DbException or DbUpdateException or TimeoutException || ex.InnerException is DbException)
++        {
++            _logger.LogError(ex, "Failed to use coupon {CouponId}", id);
+         }
+
+-        _logger.LogInformation("::[Operation Information]:: Method: {MethodName}, Information message: {InformationMessage}, Parameters: {@Parameters}",
+-            nameof(Handle), "Successfully used coupon", new { couponId = request.CouponId, code = coupon.Code.Value, remainingQuantity = coupon.AvailableQuantity });
+-
+-        return true;
++        return Error.OperationFailed("Coupon.UseFailed", "Failed to use coupon", "DiscountService");
+     }
+ }

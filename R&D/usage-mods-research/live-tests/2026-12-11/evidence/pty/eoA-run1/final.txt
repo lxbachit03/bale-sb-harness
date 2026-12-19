@@ -1,0 +1,49 @@
+u ▐▛███▛█  Claude Code v2.1.341
+▝▜██████▀  Sonnet 5.5 with high effort · Claude Pro
+ ▝▝   ▝▝   ~\AppData\Local\Temp\claude\0ed3496d66f1fae8\cee8dc8f-8ad5-40f1-9491-eb079ad1cec8\scratchpad\modtest\proj
+
+⚠ Code Mode (experimental) is on
+
+▎ Debug mode enabled · logging to
+▎ C:\Users\DEV\AppData\Local\Temp\claude\0ed3496d66f1fae8\cee8dc8f-8ad5-40f1-9491-eb079ad1cec8\scratchpad\modtest\pty\eoA-debug.log
+
+∷ Prompt dropped by a hook: Effort Optimizer: checking which effort this needs. Your prompt goes in right after.
+
+∷ Prompt dropped by a hook: Effort Optimizer: checking which effort this needs. Your prompt goes in right after.
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Effort
+
+  │ This looks like a Low effort task: Simple factual question with a one-word answer; quick, no hidden-risk or multi-step work. Switch before
+  │ Claude starts?
+    1. Switch to Low
+    2. Switch, and pick by itself from now
+    3. Keep it as it is
+    4. Type something else
+
+
+  Send or clear your message to answer · ctrl+s to stash · esc to decline
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ What is the capital of France? Answer in one word.
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

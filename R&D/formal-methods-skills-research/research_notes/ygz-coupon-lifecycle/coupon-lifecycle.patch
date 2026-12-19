@@ -1,0 +1,394 @@
+diff --git a/Services/Basket/YGZ.Basket.Api/Contracts/CheckoutBasketRequest.cs b/Services/Basket/YGZ.Basket.Api/Contracts/CheckoutBasketRequest.cs
+index 289af6f45a00662c214ad2f298b09289d2364ed4..0903c5b6acf5b35f1024985865c2cdfd370e2e19 100644
+--- a/Services/Basket/YGZ.Basket.Api/Contracts/CheckoutBasketRequest.cs
++++ b/Services/Basket/YGZ.Basket.Api/Contracts/CheckoutBasketRequest.cs
+@@ -13,6 +13,9 @@ public sealed record CheckoutBasketRequest
+     [JsonPropertyName("payment_method")]
+     public required string PaymentMethod { get; init; }
+
++    [JsonPropertyName("checkout_id")]
++    public Guid? CheckoutId { get; init; }
++
+     [JsonPropertyName("discount_code")]
+     public string? DiscountCode { get; init; }
+ }
+diff --git a/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketCommand.cs b/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketCommand.cs
+index c68566f585986be13b3ce86aab05e252c267ef82..9998dc875e4be207cc47e7450de2c75b46ac20af 100644
+--- a/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketCommand.cs
++++ b/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketCommand.cs
+@@ -9,6 +9,7 @@ public sealed record CheckoutBasketCommand : ICommand<CheckoutBasketResponse>
+ {
+     public required ShippingAddressCommand ShippingAddress { get; init; }
+     public required string PaymentMethod { get; init; }
++    public Guid? CheckoutId { get; init; }
+     public required string? DiscountCode { get; init; }
+ }
+
+diff --git a/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs b/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs
+index b597ec81455773762e869092f2f0fc95c899fb7d..1ca79daac6b8bb458cf81f8d588a8b4ba0f792b2 100644
+--- a/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs
++++ b/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs
+@@ -14,6 +14,7 @@ using YGZ.BuildingBlocks.Shared.Abstractions.HttpContext;
+ using YGZ.BuildingBlocks.Shared.Abstractions.Result;
+ using YGZ.BuildingBlocks.Shared.Contracts.Baskets;
+ using YGZ.BuildingBlocks.Shared.Enums;
++using YGZ.BuildingBlocks.Shared.Errors;
+ using YGZ.BuildingBlocks.Shared.Utils;
+ using YGZ.Catalog.Api.Protos;
+ using YGZ.Discount.Grpc.Protos;
+@@ -63,6 +64,11 @@ public sealed record CheckoutBasketHandler : ICommandHandler<CheckoutBasketComma
+         _logger.LogInformation(":::[CommandHandler:{CommandHandler}]::: Information message: {Message}, Parameters: {@Parameters}",
+             nameof(CheckoutBasketHandler), "Start checking out basket...", request);
+
++        if (request.CheckoutId == Guid.Empty)
++        {
++            return Error.BadRequest("Basket.InvalidCheckoutId", "Checkout ID cannot be empty", "BasketService");
++        }
++
+         var userEmail = _userContext.GetUserEmail();
+         var userId = _userContext.GetUserId();
+         var tenantId = _tenantContext.GetTenantId() ?? _defaultTenantId;
+@@ -279,40 +285,34 @@ public sealed record CheckoutBasketHandler : ICommandHandler<CheckoutBasketComma
+                     throw;
+                 }
+
+-                if (couponGrpc is null)
++                if (couponGrpc is null || string.IsNullOrWhiteSpace(couponGrpc.Id))
+                 {
+                     _logger.LogWarning(":::[CommandHandler:{CommandHandler}][Warning:{Warning}]::: Warning message: {Message}, Parameters: {@Parameters}",
+                         nameof(CheckoutBasketHandler), nameof(Errors.Discount.CouponNotFound), Errors.Discount.CouponNotFound.Message, new { discountCode = request.DiscountCode });
+
+-                    // note: do not return error here
+-                    checkoutShoppingCart.SetDiscountCouponError($"Coupon code {request.DiscountCode} is expired or not found");
++                    return Errors.Discount.CouponNotFound;
+                 }
+-                else
++
++                if (couponGrpc.AvailableQuantity <= 0)
+                 {
+-                    if (couponGrpc.AvailableQuantity <= 0)
+-                    {
+-                        _logger.LogWarning(":::[CommandHandler:{CommandHandler}]::: Warning message: {Message}, Parameters: {@Parameters}",
+-                            nameof(CheckoutBasketHandler), "Coupon is out of stock during checkout", new { discountCode = request.DiscountCode, availableQuantity = couponGrpc.AvailableQuantity, userEmail });
++                    _logger.LogWarning(":::[CommandHandler:{CommandHandler}]::: Warning message: {Message}, Parameters: {@Parameters}",
++                        nameof(CheckoutBasketHandler), "Coupon is out of stock during checkout", new { discountCode = request.DiscountCode, availableQuantity = couponGrpc.AvailableQuantity, userEmail });
+
+-                        // note: do not return error here
+-                        checkoutShoppingCart.SetDiscountCouponError($"Coupon code {request.DiscountCode} is out of stock");
+-                    }
+-                    else
+-                    {
+-                        checkoutShoppingCart = HandleFinalCart(checkoutShoppingCart, couponGrpc!);
+-
+-                        cartPromotionId = checkoutShoppingCart.PromotionId;
+-                        cartPromotionType = checkoutShoppingCart.PromotionType;
+-                        cartDiscountType = checkoutShoppingCart.DiscountType;
+-                        cartDiscountValue = checkoutShoppingCart.DiscountValue;
+-                        cartDiscountAmount = checkoutShoppingCart.DiscountAmount;
+-                    }
++                    return Error.BadRequest("Coupon.OutOfStock", "Coupon out of stock", "BasketService");
+                 }
++
++                checkoutShoppingCart = HandleFinalCart(checkoutShoppingCart, couponGrpc);
++
++                cartPromotionId = checkoutShoppingCart.PromotionId;
++                cartPromotionType = checkoutShoppingCart.PromotionType;
++                cartDiscountType = checkoutShoppingCart.DiscountType;
++                cartDiscountValue = checkoutShoppingCart.DiscountValue;
++                cartDiscountAmount = checkoutShoppingCart.DiscountAmount;
+             }
+         }
+
+         // 3. Handle payment methods
+-        var orderId = Guid.NewGuid();
++        var orderId = request.CheckoutId ?? Guid.NewGuid();
+
+         var orderItems = checkoutShoppingCart.CartItems
+             .Select(x => x.ToCheckoutItemIntegrationEvent())
+@@ -346,75 +346,72 @@ public sealed record CheckoutBasketHandler : ICommandHandler<CheckoutBasketComma
+             }
+         };
+
+-
+-
+-        _logger.LogWarning("###[CommandHandler:{CommandHandler}][IntegrationEvent:{IntegrationEvent}]### Parameters: {@Parameters}", 
+-            nameof(CheckoutBasketHandler), nameof(BasketCheckoutIntegrationEvent), integrationEventMessage);
+-        await _publishIntegrationEvent.Publish(integrationEventMessage, cancellationToken);
+-
+-        await _basketRepository.DeleteSelectedItemsBasketAsync(userEmail, cancellationToken);
++        string? paymentRedirectUrl = null;
++        string? orderDetailsRedirectUrl = null;
+
+         switch (request.PaymentMethod)
+         {
+             case nameof(EPaymentMethod.VNPAY):
+-            var model = new VnpayInformationModel()
+-            {
+-                OrderType = "VNPAY_CHECKOUT",
+-                OrderDescription = $"ORDER_ID={orderId}",
+-                Amount = checkoutShoppingCart.TotalAmount * 25000,
+-                Name = request.ShippingAddress.ContactName,
+-            };
+-
+-            var paymentUrl = _vnpayProvider.CreatePaymentUrl(model, _httpContextAccessor.HttpContext!);
++                var model = new VnpayInformationModel()
++                {
++                    OrderType = "VNPAY_CHECKOUT",
++                    OrderDescription = $"ORDER_ID={orderId}",
++                    Amount = checkoutShoppingCart.TotalAmount * 25000,
++                    Name = request.ShippingAddress.ContactName,
++                };
+
+-            if (string.IsNullOrEmpty(paymentUrl))
+-            {
+-                _logger.LogError(":::[CommandHandler Error]::: Method: {MethodName}, Error message: {Message}, Parameters: {@Parameters}",
+-                    nameof(_vnpayProvider.CreatePaymentUrl), "Failed to create VNPay payment URL", new { orderId, userEmail, amount = model.Amount });
++                paymentRedirectUrl = _vnpayProvider.CreatePaymentUrl(model, _httpContextAccessor.HttpContext!);
+
+-                return Errors.Payment.VnpayPaymentUrlInvalid;
+-            }
++                if (string.IsNullOrWhiteSpace(paymentRedirectUrl))
++                {
++                    _logger.LogError(":::[CommandHandler Error]::: Method: {MethodName}, Error message: {Message}, Parameters: {@Parameters}",
++                        nameof(_vnpayProvider.CreatePaymentUrl), "Failed to create VNPay payment URL", new { orderId, userEmail, amount = model.Amount });
+
+-            return new CheckoutBasketResponse()
+-            {
+-                OrderId = orderId.ToString(),
+-                CartItems = checkoutShoppingCart.CartItems.Select(item => item.ToResponse()).ToList(),
+-                PaymentRedirectUrl = paymentUrl
+-            };
++                    return Errors.Payment.VnpayPaymentUrlInvalid;
++                }
++                break;
+
+             case nameof(EPaymentMethod.MOMO):
+-            var momoPaymentUrl = await _momoProvider.CreatePaymentUrlAsync(new MomoInformationModel()
+-            {
+-                FullName = $"{request.ShippingAddress.ContactName}",
+-                OrderId = $"ORDER_ID={orderId}",
+-                OrderInfo = "MOMO_CHECKOUT",
+-                Amount = (double)checkoutShoppingCart.TotalAmount * 25000,
+-            });
++                var momoPaymentUrl = await _momoProvider.CreatePaymentUrlAsync(new MomoInformationModel()
++                {
++                    FullName = $"{request.ShippingAddress.ContactName}",
++                    OrderId = $"ORDER_ID={orderId}",
++                    OrderInfo = "MOMO_CHECKOUT",
++                    Amount = (double)checkoutShoppingCart.TotalAmount * 25000,
++                });
+
+-            if (momoPaymentUrl?.ErrorCode != 0)
+-            {
+-                _logger.LogError(":::[CommandHandler Error]::: Method: {MethodName}, Error message: {Message}, Parameters: {@Parameters}",
+-                    nameof(_momoProvider.CreatePaymentUrlAsync), "Failed to create MoMo payment URL", new { orderId, userEmail, errorCode = momoPaymentUrl?.ErrorCode });
++                if (momoPaymentUrl is null || momoPaymentUrl.ErrorCode != 0 || string.IsNullOrWhiteSpace(momoPaymentUrl.PayUrl))
++                {
++                    _logger.LogError(":::[CommandHandler Error]::: Method: {MethodName}, Error message: {Message}, Parameters: {@Parameters}",
++                        nameof(_momoProvider.CreatePaymentUrlAsync), "Failed to create MoMo payment URL", new { orderId, userEmail, errorCode = momoPaymentUrl?.ErrorCode });
+
+-                return Errors.Payment.MomoPaymentUrlInvalid;
+-            }
++                    return Errors.Payment.MomoPaymentUrlInvalid;
++                }
++
++                paymentRedirectUrl = momoPaymentUrl.PayUrl;
++                break;
+
+-            return new CheckoutBasketResponse()
+-            {
+-                OrderId = orderId.ToString(),
+-                CartItems = checkoutShoppingCart.CartItems.Select(item => item.ToResponse()).ToList(),
+-                PaymentRedirectUrl = momoPaymentUrl!.PayUrl
+-            };
+             case nameof(EPaymentMethod.COD):
+-            return new CheckoutBasketResponse()
+-            {
+-                OrderId = orderId.ToString(),
+-                CartItems = checkoutShoppingCart.CartItems.Select(item => item.ToResponse()).ToList(),
+-                OrderDetailsRedirectUrl = $"/account/orders/{orderId}"
+-            };
++                orderDetailsRedirectUrl = $"/account/orders/{orderId}";
++                break;
++
+             default:
+-            return Errors.Payment.Invalid;
++                return Errors.Payment.Invalid;
+         }
++
++        _logger.LogWarning("###[CommandHandler:{CommandHandler}][IntegrationEvent:{IntegrationEvent}]### Parameters: {@Parameters}",
++            nameof(CheckoutBasketHandler), nameof(BasketCheckoutIntegrationEvent), integrationEventMessage);
++        await _publishIntegrationEvent.Publish(integrationEventMessage, cancellationToken);
++
++        await _basketRepository.DeleteSelectedItemsBasketAsync(userEmail, cancellationToken);
++
++        return new CheckoutBasketResponse()
++        {
++            OrderId = orderId.ToString(),
++            CartItems = checkoutShoppingCart.CartItems.Select(item => item.ToResponse()).ToList(),
++            PaymentRedirectUrl = paymentRedirectUrl,
++            OrderDetailsRedirectUrl = orderDetailsRedirectUrl
++        };
+     }
+
+     private ShoppingCart HandleFinalCart(ShoppingCart cart, CouponModel coupon)
+diff --git a/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs b/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs
+index 1fa57b79e9538edd608869b44886a94c4ee89e3f..82691ad50b0c0df1787ed1ee137c8c0dfc28c4a0 100644
+--- a/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs
++++ b/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs
+@@ -11,6 +11,7 @@ using YGZ.BuildingBlocks.Shared.Abstractions.HttpContext;
+ using YGZ.BuildingBlocks.Shared.Abstractions.Result;
+ using YGZ.BuildingBlocks.Shared.Contracts.Baskets;
+ using YGZ.BuildingBlocks.Shared.Enums;
++using YGZ.BuildingBlocks.Shared.Errors;
+ using YGZ.BuildingBlocks.Shared.Utils;
+ using YGZ.Catalog.Api.Protos;
+ using YGZ.Discount.Grpc.Protos;
+@@ -270,42 +271,36 @@ public class CheckoutBasketWithBlockchainHandler : ICommandHandler<CheckoutBaske
+                     throw;
+                 }
+
+-                if (couponGrpc is null)
++                if (couponGrpc is null || string.IsNullOrWhiteSpace(couponGrpc.Id))
+                 {
+                     _logger.LogWarning(":::[CommandHandler:{CommandHandler}][Warning:{Error}]::: Error message: {Message}, Parameters: {@Parameters}",
+                         nameof(CheckoutBasketWithBlockchainHandler), nameof(Errors.Discount.CouponNotFound), Errors.Discount.CouponNotFound.Message, new { discountCode = request.DiscountCode });
+
+-                    // note: do not return error here
+-                    checkoutShoppingCart.SetDiscountCouponError($"Coupon code {request.DiscountCode} is expired or not found");
++                    return Errors.Discount.CouponNotFound;
+                 }
+-                else
++
++                if (couponGrpc.AvailableQuantity <= 0)
+                 {
+-                    if (couponGrpc.AvailableQuantity <= 0)
+-                    {
+-                        _logger.LogWarning(":::[CommandHandler:{CommandHandler}]::: Warning message: {Message}, Parameters: {@Parameters}",
+-                            nameof(CheckoutBasketWithBlockchainHandler), "Coupon is out of stock during checkout", new { discountCode = request.DiscountCode, availableQuantity = couponGrpc.AvailableQuantity, userEmail });
++                    _logger.LogWarning(":::[CommandHandler:{CommandHandler}]::: Warning message: {Message}, Parameters: {@Parameters}",
++                        nameof(CheckoutBasketWithBlockchainHandler), "Coupon is out of stock during checkout", new { discountCode = request.DiscountCode, availableQuantity = couponGrpc.AvailableQuantity, userEmail });
+
+-                        // note: do not return error here
+-                        checkoutShoppingCart.SetDiscountCouponError($"Coupon code {request.DiscountCode} is out of stock");
+-                    }
+-                    else
+-                    {
+-                        checkoutShoppingCart = HandleFinalCart(checkoutShoppingCart, couponGrpc!);
+-
+-                        cartPromotionId = checkoutShoppingCart.PromotionId;
+-                        cartPromotionType = checkoutShoppingCart.PromotionType;
+-                        cartDiscountType = checkoutShoppingCart.DiscountType;
+-                        cartDiscountValue = checkoutShoppingCart.DiscountValue;
+-                        cartDiscountAmount = checkoutShoppingCart.DiscountAmount;
+-                    }
++                    return Error.BadRequest("Coupon.OutOfStock", "Coupon out of stock", "BasketService");
+                 }
++
++                checkoutShoppingCart = HandleFinalCart(checkoutShoppingCart, couponGrpc);
++
++                cartPromotionId = checkoutShoppingCart.PromotionId;
++                cartPromotionType = checkoutShoppingCart.PromotionType;
++                cartDiscountType = checkoutShoppingCart.DiscountType;
++                cartDiscountValue = checkoutShoppingCart.DiscountValue;
++                cartDiscountAmount = checkoutShoppingCart.DiscountAmount;
+             }
+         }
+
+
+         var parseOrderIdResult = Guid.TryParse(request.CryptoUUID, out var orderId);
+
+-        if (!parseOrderIdResult)
++        if (!parseOrderIdResult || orderId == Guid.Empty)
+         {
+             _logger.LogError(":::[Handler Error]::: Method: {MethodName}, Error message: {Message}, Parameters: {@Parameters}",
+                 nameof(Handle), "Invalid crypto UUID format", new { cryptoUUID = request.CryptoUUID, userEmail });
+diff --git b/Services/Discount/YGZ.Discount.Infrastructure/Persistence/CouponClaims.cs b/Services/Discount/YGZ.Discount.Infrastructure/Persistence/CouponClaims.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c9719b672065b66df722be90dc51bad4e524e6cd
+--- /dev/null
++++ b/Services/Discount/YGZ.Discount.Infrastructure/Persistence/CouponClaims.cs
+@@ -0,0 +1,83 @@
++using System.Security.Cryptography;
++using System.Text.Json;
++using Microsoft.EntityFrameworkCore;
++using YGZ.BuildingBlocks.Messaging.IntegrationEvents.BasketService;
++
++namespace YGZ.Discount.Infrastructure.Persistence;
++
++// Phase 11 pilot. The local checkout host binds debit to the current Discount context,
++// and invokes the real Ordering consumer with a separate context and transaction.
++public static class CouponClaims
++{
++    public static Task Initialize(DiscountDbContext db) => db.Database.ExecuteSqlRawAsync("""
++        CREATE TABLE coupon_claims (
++            order_id uuid PRIMARY KEY, coupon_id uuid NOT NULL REFERENCES "Coupons"("Id"),
++            intent text NOT NULL, state text NOT NULL CHECK (state IN ('held','confirmed','released'))
++        )
++        """);
++
++    public static async Task<string> Deliver(DiscountDbContext db, BasketCheckoutIntegrationEvent message,
++        Func<Task<bool>> debit, Func<Task<bool>> orderExists, Func<Task<bool>> save)
++    {
++        var key = message.OrderId;
++        if (key == Guid.Empty || message.Cart.PromotionType != "COUPON" ||
++            !Guid.TryParse(message.Cart.PromotionId, out var coupon) || coupon == Guid.Empty)
++            return "invalid";
++
++        // IntegrationEvent.Id and OccurredOn change on access. Bind the stable business fields only.
++        var intent = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new {
++            message.TenantId, message.BranchId, message.CustomerId, message.CustomerEmail,
++            message.CustomerPublicKey, message.Tx, message.ContactName, message.ContactPhoneNumber,
++            message.AddressLine, message.District, message.Province, message.Country,
++            message.PaymentMethod, message.Cart
++        })));
++
++        // The unique order key serializes duplicate reservations. Only a new row can debit.
++        await using (var tx = await db.Database.BeginTransactionAsync())
++        {
++            var added = await db.Database.ExecuteSqlInterpolatedAsync($"""
++                INSERT INTO coupon_claims(order_id,coupon_id,intent,state)
++                VALUES ({key},{coupon},{intent},'held') ON CONFLICT (order_id) DO NOTHING
++                """);
++            if (added == 1)
++            {
++                if (await orderExists()) return "conflict";
++                if (!await debit()) return "unavailable";
++            }
++            await tx.CommitAsync();
++        }
++
++        // Keep the committed hold on transport exceptions. A later delivery resumes
++        // under the same row lock, checking for a previously committed order first.
++        await using var finish = await db.Database.BeginTransactionAsync();
++        var states = await db.Database.SqlQuery<string>($"""
++            SELECT state AS "Value" FROM coupon_claims
++            WHERE order_id={key} AND coupon_id={coupon} AND intent={intent}
++            FOR UPDATE
++            """).ToListAsync();
++        var state = states.SingleOrDefault();
++        if (state == null) return "conflict";
++        if (state == "confirmed") return "replayed";
++        if (state == "released") return "rejected";
++
++        var recovered = await orderExists();
++        var committed = recovered || await save();
++        if (!committed)
++        {
++            // A false result means a definite rollback. Uncertain outcomes must throw.
++            if (await orderExists()) throw new InvalidOperationException("Ambiguous order outcome");
++            var restored = await db.Database.ExecuteSqlInterpolatedAsync($"""
++                UPDATE "Coupons" SET "AvailableQuantity"="AvailableQuantity"+1
++                WHERE "Id"={coupon} AND "AvailableQuantity"<"Stock"
++                """);
++            if (restored != 1) throw new InvalidOperationException("Could not restore reserved use");
++        }
++        var result = committed ? "confirmed" : "released";
++        var changed = await db.Database.ExecuteSqlInterpolatedAsync($"""
++            UPDATE coupon_claims SET state={result} WHERE order_id={key} AND state='held'
++            """);
++        if (changed != 1) throw new InvalidOperationException("Missing pending claim");
++        await finish.CommitAsync();
++        return recovered ? "recovered" : committed ? "committed" : "rejected";
++    }
++}

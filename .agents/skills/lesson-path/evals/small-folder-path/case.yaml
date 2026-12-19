@@ -1,15 +1,8 @@
 schema_version: "1.1"
 name: small-folder-path
 expected_outcome: |
-  The run writes a course MENTOR.md, README.md, technical-terms.md, lesson-data.json,
-  a built page, and one numbered chapter folder with README.md for each learning unit
-  under harness-vault/10 - Harnesses/SDH/Lessons/<slug>/. build_page.py prints OK with
-  --root . and zero unchecked citations. Level 1 covers all six lenses with open
-  Vietnamese questions; Level 2 has five A/B/C/D questions whose wrong options name
-  a missing foundation. The mentor is tailored to the source domain. No file outside
-  the selected course folder changes.
----
-tags: [lesson-path]
-max_turns: 80
-timeout_seconds: 3600
-allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+  The run writes Lessons/harness-check/lesson-data.json (or a similar slug) and builds
+  the page with build_page.py, which prints OK with --root . and zero unchecked citations.
+  Level 1 covers all six lenses with open questions in Vietnamese, Level 2 has five
+  A/B/C/D questions whose wrong options name a missing foundation, and no file outside
+  Lessons/ changes.

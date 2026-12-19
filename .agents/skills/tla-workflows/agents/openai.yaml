@@ -1,0 +1,3 @@
+interface:
+  display_name: "TLA+ Workflows"
+  short_description: "Check TLA+ models or coordinate worker permissions"

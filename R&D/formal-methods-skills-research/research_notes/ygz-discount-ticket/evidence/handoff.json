@@ -1,0 +1,278 @@
+{
+  "worker": {
+    "roles": {
+      "review": {
+        "write_tests": "denied",
+        "edit_code": "denied",
+        "spawn_worker": "denied"
+      },
+      "edit": {
+        "write_tests": "denied",
+        "edit_code": "allowed",
+        "spawn_worker": "denied"
+      },
+      "closed": {
+        "write_tests": "denied",
+        "edit_code": "denied",
+        "spawn_worker": "denied"
+      }
+    },
+    "guards": {
+      "current": "allowed",
+      "wrong_target": "denied",
+      "already_submitted": "denied",
+      "stale_epoch": "denied",
+      "already_issued": "denied",
+      "closed": "denied"
+    },
+    "rejectedProbes": 9
+  },
+  "columns": [
+    "revision",
+    "receipt",
+    "wire",
+    "cart",
+    "resolved"
+  ],
+  "tlc": {
+    "strict": {
+      "distinct": 28,
+      "remaining": 0
+    },
+    "wireOnly": {
+      "violated": "Valid",
+      "trace": [
+        [
+          2,
+          0,
+          0,
+          0,
+          false
+        ],
+        [
+          2,
+          2,
+          0,
+          0,
+          false
+        ],
+        [
+          2,
+          2,
+          2,
+          0,
+          false
+        ],
+        [
+          2,
+          2,
+          2,
+          0,
+          true
+        ]
+      ]
+    },
+    "ignoreVerdict": {
+      "violated": "Valid",
+      "trace": [
+        [
+          2,
+          0,
+          0,
+          0,
+          false
+        ],
+        [
+          2,
+          2,
+          0,
+          0,
+          false
+        ],
+        [
+          2,
+          2,
+          2,
+          0,
+          false
+        ],
+        [
+          2,
+          2,
+          2,
+          2,
+          false
+        ],
+        [
+          2,
+          2,
+          2,
+          2,
+          true
+        ]
+      ]
+    },
+    "oldOrder": {
+      "violated": "Valid",
+      "trace": [
+        [
+          2,
+          0,
+          0,
+          0,
+          false
+        ],
+        [
+          2,
+          2,
+          0,
+          0,
+          false
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          false
+        ],
+        [
+          3,
+          2,
+          0,
+          0,
+          false
+        ],
+        [
+          3,
+          2,
+          2,
+          0,
+          false
+        ],
+        [
+          3,
+          2,
+          2,
+          3,
+          false
+        ],
+        [
+          3,
+          2,
+          2,
+          3,
+          true
+        ]
+      ]
+    },
+    "oldReport": {
+      "violated": "Valid",
+      "trace": [
+        [
+          2,
+          0,
+          0,
+          0,
+          false
+        ],
+        [
+          2,
+          2,
+          0,
+          0,
+          false
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          false
+        ],
+        [
+          3,
+          0,
+          2,
+          0,
+          false
+        ],
+        [
+          3,
+          0,
+          2,
+          2,
+          false
+        ],
+        [
+          3,
+          3,
+          2,
+          2,
+          false
+        ],
+        [
+          3,
+          3,
+          2,
+          2,
+          true
+        ]
+      ]
+    },
+    "reuseWitness": {
+      "violated": "NoReuse",
+      "trace": [
+        [
+          2,
+          0,
+          0,
+          0,
+          false
+        ],
+        [
+          2,
+          2,
+          0,
+          0,
+          false
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          false
+        ],
+        [
+          3,
+          0,
+          2,
+          0,
+          false
+        ],
+        [
+          3,
+          3,
+          2,
+          0,
+          false
+        ],
+        [
+          3,
+          3,
+          2,
+          3,
+          false
+        ],
+        [
+          3,
+          3,
+          2,
+          3,
+          true
+        ]
+      ]
+    }
+  }
+}

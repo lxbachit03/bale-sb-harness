@@ -1,0 +1,3 @@
+interface:
+  display_name: "Lean Proofs"
+  short_description: "Prove Lean claims, find counterexamples and audit axioms"

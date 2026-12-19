@@ -1,64 +1,85 @@
-# Tài liệu bale-sb-harness
+# Documentation Map
 
-Repo này chứa công cụ cho Second Brain. Vault Obsidian là submodule riêng tư tại `harness-vault/`. Xem [hướng dẫn lấy bản đầu tiên](../README.md#dùng-trên-máy-mới). Các ghi chú và cấu hình Obsidian được lưu trong repo riêng. Bản sao lưu trong `.local/` chỉ nằm trên máy.
+Start with the smallest current map. Retrieve compatibility, historical, or
+upstream-maintenance material only when the task explicitly needs it.
 
-## Bản đồ tài liệu
+## Installed Core
 
-Bắt đầu từ [INDEX](INDEX.md) và chỉ mở tài liệu liên quan. [PERSONA](PERSONA.md) quy định cách giao tiếp. [Từ điển](UBIQUITOUS-LANGUAGES.md) thống nhất tên gọi.
+- `harness-constraints/`: session role, task authority, judgment, validation, and
+  completion behavior (task authority and session role load at session start).
+- `plans/`: one evolving Git-native plan for work that needs durable memory.
+- `templates/decision.md`: template for a ticket-local decision.
+- `templates/plan.md`: canonical durable execution-plan template.
 
-| Khu vực | Nội dung |
-| --- | --- |
-| [harness-constraints](harness-constraints/README.md) | Phạm vi thao tác, quyền và cách kiểm tra |
-| [templates](templates/README.md) | Dàn ý nghiên cứu và cải tiến |
-| [R&D](../R&D/README.md) | Thử nghiệm có thể công khai bằng dữ liệu giả lập |
-| [harness-improvements](../harness-improvements/README.md) | Thay đổi đã kiểm chứng và cách hoàn tác |
-| [.agents](../.agents/README.md) | Skill dùng chung |
-| [.claude/skills](../.claude/skills/) | Các skill của Claude dùng chung hướng dẫn với Codex |
+These files are generic Harness structure. They do not select an application
+stack, replace a consumer README or architecture, fabricate validation
+commands, or require the optional SQLite control-plane lifecycle. The installed
+`harness` binary only maintains this core structure. The skills do not run
+automatically; use `$onboarding` for a named flow.
 
-Ghi chú nghiên cứu cá nhân vẫn nằm trong Vault riêng tư. Chỉ lưu ở repo cha nội dung phù hợp để công khai.
+## Consumer-Owned Truth
 
-## Kiểm tra sau khi clone
+The consumer repository's own README, architecture, code, tests, CI, runtime
+signals, and application behavior remain authoritative. Harness adds navigation
+and working-memory structure around that truth; it does not install upstream
+`repository-harness` product documents over it.
 
-Chạy `git submodule status --recursive` để kiểm tra 5 con trỏ. Mở Vault trong Obsidian và kiểm tra các liên kết tới 4 harness. Dùng tìm kiếm Markdown cho các yêu cầu tra cứu.
+## Documentation Ownership
 
-## Làm việc trên hai máy
+- `docs-harness/` is the canonical context for AI agents and the Harness repo.
+- `docs/` is team-facing documentation. Read task-relevant linked documents or
+  dependencies under the session role constraint; the directory may be absent and is not bootstrapped
+  merely because a workflow mentions it.
 
-Git chỉ đồng bộ khi bạn chạy lệnh. Trước khi chuyển máy, lưu thay đổi trong Vault và đẩy con trỏ mới ở repo cha. Khi mới clone, submodule thường ở trạng thái `detached HEAD`. Chuyển sang nhánh `main` trước khi sửa. Nếu đã có commit riêng ngoài nhánh, tạo nhánh giữ commit đó trước khi chuyển.
+## Global Git Ignore Convention
 
-### Lấy bản mới
+The Harness setup expects `docs-harness/` to be present in the developer's
+global Git excludes configuration. This keeps untracked local Harness context
+ignored in consumer repositories. A global ignore rule affects untracked paths
+only; it does not untrack the `docs-harness/` directory that this base Harness
+repository intentionally keeps under version control.
 
-Chạy từ gốc harness. Kiểm tra repo cha và cả 5 submodule trước. Nếu còn thay đổi, commit chưa push hoặc nhánh đã phân kỳ, dừng để đối chiếu. Các lệnh dưới lấy đúng phiên bản đã ghim.
+## Local Folder Guide
 
-```sh
-git status -sb
-git -C harness-vault submodule foreach "git status -sb"
-git pull --ff-only --no-recurse-submodules
-git submodule update --init --recursive -- harness-vault
-```
+Use [`INDEX.md`](INDEX.md) as the routing authority. The folders below are
+separate context types; do not place a resource in a different folder merely
+because its subject overlaps:
 
-### Lưu thay đổi
+- `harness-constraints/`: rules that constrain files, folders, or a specific task.
+- `project-constraints/`: project rules read at the start of every session.
+- [`../harness-improvements/`](../harness-improvements/README.md) (at the repository
+  root): the routing category for improvements to agent guidance, tools, runbooks, or
+  validation.
+- `agy-instructions/`: instructions for working on Antigravity (AGY), read at
+  session start by Antigravity host sessions.
+- `claude-instructions/`: instructions for working with Claude, read at session
+  start by Claude models and platforms.
+- `layers/`: model-specific add-on prompt layers and hooks loaded at session
+  start.
+- `onboarding/`: brownfield flow investigation workspaces managed by
+  `$onboarding`.
+- `plans/`: durable execution working memory, with active and completed
+  lifecycle folders.
+- `tickets/`: ticket intake, working records, attachments, and generated
+  resolution artifacts managed by `$ticket-solving`; `active/` is the default
+  route and `completed/` is historical context.
+- `templates/`: stable placeholders used to create supported resources.
 
-Chỉ sửa repo lĩnh vực tại `harness-vault/10 - Harnesses/<alias>`. Ví dụ với SBH, kiểm tra `git -C "harness-vault/10 - Harnesses/SBH" status -sb` và remote trước khi chuyển nhánh. Nếu đang ở detached HEAD và đã có thay đổi, giữ lại công việc trước khi chuyển nhánh. Đẩy commit của SBH trước, rồi ghi nhận con trỏ `10 - Harnesses/SBH` trong Vault. Chủ repo tự đồng bộ bản ngoài Vault.
+Start with `AGENTS.md`, then `INDEX.md`. Read task authority, session role and project
+constraints at session start, then retrieve resources needed for the intent.
 
-Ví dụ dưới dùng Vault. Kiểm tra `git -C harness-vault remote -v` trỏ tới repo riêng tư. Chỉ commit các thay đổi đã kiểm tra.
+## Source-Repository Indexes
 
-```sh
-git -C harness-vault switch main
-git -C harness-vault pull --ff-only origin main
-git -C harness-vault add -- "đường-dẫn-tương-đối-trong-vault.md"
-git -C harness-vault diff --cached --stat
-git -C harness-vault commit -m "Update notes"
-git -C harness-vault push origin main
-```
+The following material is deliberately outside the default installation:
 
-Sau khi push thành công, cập nhật con trỏ công khai. Dòng `git ls-files` chỉ được hiện **một mục có mode 160000** cho Vault. Nếu có tên tệp con, dừng trước khi commit. Tránh ghi chi tiết cá nhân vào thông điệp commit của repo cha.
+- [Application-legibility plan](https://github.com/hoangnb24/repository-harness/blob/main/docs/plans/active/application-legibility.md): current consumer-first evidence matrix and next gate.
+- [Control-plane freeze decision](https://github.com/hoangnb24/repository-harness/blob/main/docs/decisions/0022-control-plane-freeze-and-compatibility-runway.md): current compatibility boundary for SQLite and protocol v1.
+- [Optional-consumer ownership decision](https://github.com/hoangnb24/repository-harness/blob/main/docs/decisions/0023-optional-consumer-ownership.md): current ownership split between Harness, Symphony, and consumer applications.
+- [Test suite map](https://github.com/hoangnb24/repository-harness/blob/main/tests/README.md): behavior protected by each current, compatibility, and historical test group.
+- [CLI compatibility index](https://github.com/hoangnb24/repository-harness/blob/main/docs/compatibility/README.md): SQLite lifecycle, orchestration protocol, bootstrap, schemas, and CLI maintenance.
+- [Historical index](https://github.com/hoangnb24/repository-harness/blob/main/docs/provenance/README.md): superseded decisions, story-era evidence, reviews, and migration provenance.
+- [Upstream repository](https://github.com/hoangnb24/repository-harness): Rust implementation, installer, release, and maintenance truth.
 
-```sh
-git add -- harness-vault
-git ls-files --stage -- harness-vault
-git diff --cached --stat
-git commit -m "Update vault reference"
-git push origin main
-```
-
-Để lấy lại phiên bản Vault đã ghim, dùng `git submodule update --init --recursive -- harness-vault` trên bản làm việc sạch. Lệnh này có thể đưa Vault về một commit cũ hơn nhánh `main`.
+Selecting the optional CLI profile installs the compatibility material required
+to operate that surface. Historical and upstream-only material remains in the
+source repository and Git history.

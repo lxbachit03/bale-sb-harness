@@ -1,0 +1,158 @@
+diff --git a/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs b/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs
+--- a/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs
++++ b/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs
+@@ -97,35 +97,8 @@
+             MaxDiscountAmount = maxDiscountAmount
+         };
+
+-        decimal calculatedDiscount = 0;
+-
+-        if (isPercentage)
+-        {
+-            calculatedDiscount = subtotalAmount * (discountValue / 100m);
+-        }
+-        else if (discountTypeEnum.Name == EDiscountType.FIXED_AMOUNT.Name)
+-        {
+-            calculatedDiscount = discountValue;
+-        }
+-
+-        decimal actualTotalDiscount = maxDiscountAmount.HasValue && maxDiscountAmount > 0
+-            ? Math.Min(calculatedDiscount, maxDiscountAmount.Value)
+-            : calculatedDiscount;
+-
+-        newCart.DiscountAmount = actualTotalDiscount;
+-
+-        foreach(var item in beforeCart.CartItems)
+-        {
+-            decimal itemSubtotal = item.SubTotalAmount;
+-            decimal itemProportion = subtotalAmount > 0 ? itemSubtotal / subtotalAmount : 0;
+-            decimal itemTotalDiscount = actualTotalDiscount * itemProportion;
+-
+-            decimal discountPerUnit = item.Quantity > 0 ? itemTotalDiscount / item.Quantity : 0;
+-
+-            decimal effectiveDiscountValue = item.OriginalPrice > 0
+-                ? discountPerUnit / item.OriginalPrice
+-                : 0;
+-
++        foreach (var item in beforeCart.CartItems)
++        {
+             var newItem = new EfficientCartItem
+             {
+                 UniqueString = item.UniqueString,
+@@ -134,17 +107,113 @@
+                 // Copy promotion information from original item
+                 PromotionId = item.PromotionId,
+                 PromotionType = item.PromotionType,
+-                DiscountType = discountType,
+-                DiscountValue = effectiveDiscountValue * 100,
+-                DiscountAmount = itemTotalDiscount
++                DiscountType = discountType
+             };
+
+             newCart.CartItems.Add(newItem);
+         }
+
++        if (isCoupon)
++        {
++            long subtotalCents = (long)(subtotalAmount * 100m);
++            long limitCents = maxDiscountAmount is > 0
++                ? Math.Min(subtotalCents, (long)(maxDiscountAmount.Value * 100m))
++                : subtotalCents;
++
++            // Keep all twelve digits of percentage points until the single cart rounding.
++            const long pointScale = 1_000_000_000_000;
++            const long denominator = 100 * pointScale;
++            Int128 scaledCents = 0;
++            if (isPercentage)
++            {
++                scaledCents = (Int128)subtotalCents * (long)(discountValue * pointScale);
++            }
++            else if (discountTypeEnum.Name == EDiscountType.FIXED_AMOUNT.Name)
++            {
++                scaledCents = (Int128)(discountValue * 100m) * denominator;
++            }
++
++            scaledCents = Int128.Min(scaledCents, (Int128)limitCents * denominator);
++            long discountCents = (long)((scaledCents + denominator / 2) / denominator);
++            AllocateCoupon(newCart, subtotalCents, discountCents);
++            return newCart;
++        }
++
++        decimal calculatedDiscount = 0;
++
++        if (isPercentage)
++        {
++            calculatedDiscount = subtotalAmount * (discountValue / 100m);
++        }
++        else if (discountTypeEnum.Name == EDiscountType.FIXED_AMOUNT.Name)
++        {
++            calculatedDiscount = discountValue;
++        }
++
++        decimal actualTotalDiscount = maxDiscountAmount.HasValue && maxDiscountAmount > 0
++            ? Math.Min(calculatedDiscount, maxDiscountAmount.Value)
++            : calculatedDiscount;
++
++        newCart.DiscountAmount = actualTotalDiscount;
++
++        foreach (var item in newCart.CartItems)
++        {
++            decimal itemSubtotal = item.SubTotalAmount;
++            decimal itemProportion = subtotalAmount > 0 ? itemSubtotal / subtotalAmount : 0;
++            decimal itemTotalDiscount = actualTotalDiscount * itemProportion;
++
++            decimal discountPerUnit = item.Quantity > 0 ? itemTotalDiscount / item.Quantity : 0;
++
++            decimal effectiveDiscountValue = item.OriginalPrice > 0
++                ? discountPerUnit / item.OriginalPrice
++                : 0;
++
++            item.DiscountValue = effectiveDiscountValue * 100;
++            item.DiscountAmount = itemTotalDiscount;
++        }
++
+         return newCart;
+     }
+
++    private static void AllocateCoupon(EfficientCart cart, long subtotalCents, long discountCents)
++    {
++        cart.DiscountAmount = discountCents / 100m;
++        long remainingCents = discountCents;
++        var remainders = new List<(EfficientCartItem Item, long Remainder)>();
++
++        foreach (var item in cart.CartItems)
++        {
++            long lineCents = (long)(item.SubTotalAmount * 100m);
++            if (lineCents == 0)
++            {
++                item.DiscountAmount = 0m;
++                continue;
++            }
++
++            // Two 18-digit cent amounts can produce a 36-digit product.
++            var (whole, remainder) = Int128.DivRem((Int128)discountCents * lineCents, subtotalCents);
++            item.DiscountAmount = (long)whole / 100m;
++            remainingCents -= (long)whole;
++            if (remainder > 0)
++            {
++                remainders.Add((item, (long)remainder));
++            }
++        }
++
++        // Stable ordering keeps earlier lines first when exact remainders tie.
++        foreach (var share in remainders.OrderByDescending(x => x.Remainder).Take((int)remainingCents))
++        {
++            share.Item.DiscountAmount += 0.01m;
++        }
++
++        foreach (var item in cart.CartItems)
++        {
++            item.DiscountValue = item.SubTotalAmount > 0
++                ? item.DiscountAmount * 100m / item.SubTotalAmount
++                : 0m;
++        }
++    }
++
+     public static decimal CalculateSubTotalAmount(decimal originalPrice, int quantity)
+     {
+         return originalPrice * quantity;

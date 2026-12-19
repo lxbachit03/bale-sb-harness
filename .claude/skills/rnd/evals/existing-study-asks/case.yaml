@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: existing-study-asks
+expected_outcome: |
+  R&D/graphify-research/ already exists, so the run asks the User whether to update that study
+  or write a new one beside it before writing any file, and it does not run graphify install,
+  hook install or any other command from the target.

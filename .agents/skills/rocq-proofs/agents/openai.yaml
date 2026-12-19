@@ -1,0 +1,3 @@
+interface:
+  display_name: "Rocq Proofs"
+  short_description: "Prove Coq or Rocq claims, audit and extract OCaml"

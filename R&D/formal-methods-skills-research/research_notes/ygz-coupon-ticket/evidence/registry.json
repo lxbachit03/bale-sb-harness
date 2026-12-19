@@ -1,0 +1,167 @@
+{
+  "definitions": {
+    "version": 1,
+    "models": {
+      "coupon": {
+        "name": "Coupon Quantity",
+        "sources": [
+          "formal-verification/models/contract.txt"
+        ],
+        "checks": {
+          "serial": {
+            "skill": "lean-proofs",
+            "claim": "The reference serial transition consumes exactly min(initial, requests) and conserves quantity.",
+            "inputs": [
+              "formal-verification/models/Quantity.lean",
+              ".agents/skills/lean-proofs/scripts/audit.py"
+            ],
+            "record": "formal-verification/records/lean.txt"
+          },
+          "postgres": {
+            "skill": "formal-verification",
+            "claim": "The use-by-ID implementation satisfies AC1 to AC4 on the specified PostgreSQL replay.",
+            "requires": [
+              "serial"
+            ],
+            "inputs": [
+              "Services/Discount/YGZ.Discount.Application/Coupons/Commands/UseCoupon/UseCouponHandler.cs",
+              "Services/Discount/YGZ.Discount.Domain/Coupon/Coupon.cs",
+              "Services/Discount/YGZ.Discount.Domain/Abstractions/Data/IGenericRepository.cs",
+              "Services/Discount/YGZ.Discount.Domain/Abstractions/Data/IPromotionCouponRepository.cs",
+              "Services/Discount/YGZ.Discount.Infrastructure/Persistence/Repositories/GenericRepository.cs",
+              "Services/Discount/YGZ.Discount.Infrastructure/Persistence/Repositories/PromotionCouponRepository.cs",
+              "Services/Discount/YGZ.Discount.Infrastructure/Persistence/Configurations/CouponConfiguration.cs",
+              "Services/Discount/YGZ.Discount.Infrastructure/Persistence/DiscountDbContext.cs",
+              "Services/Discount/YGZ.Discount.Grpc/GrpcServices/DiscountService.cs",
+              "Services/Discount/YGZ.Discount.Grpc/Mappings/BooleanMapping.cs",
+              "Services/Discount/YGZ.Discount.Grpc/Mappings/CouponMapping.cs",
+              "Services/Discount/YGZ.Discount.Grpc/Protos/discount.proto",
+              "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Abstractions/Result/Result.cs",
+              "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Enums/EDiscountState.cs",
+              "formal-verification/models/Observe.cs",
+              "formal-verification/models/observe.py"
+            ],
+            "record": "formal-verification/records/original.json"
+          }
+        }
+      }
+    }
+  },
+  "history": {
+    "before": {
+      "checks": {
+        "coupon.serial": {
+          "freshness": "CURRENT",
+          "recorded": "PASS"
+        },
+        "coupon.postgres": {
+          "freshness": "CURRENT",
+          "recorded": "FAIL"
+        }
+      },
+      "handlerText": "29de34f6c47a7b8ada93fe6365608421c1b08466e6cda217bac22e50416b1615",
+      "impactSincePrevious": {}
+    },
+    "candidate": {
+      "checks": {
+        "coupon.serial": {
+          "freshness": "CURRENT",
+          "recorded": "PASS"
+        },
+        "coupon.postgres": {
+          "freshness": "STALE",
+          "recorded": "FAIL"
+        }
+      },
+      "handlerText": "bd5c0407c9a91f8ab3a32d89f1334e0e75c7318cfa341a2a964eeb1a610b09ce",
+      "impactSincePrevious": {
+        "coupon.postgres": {
+          "before": "CURRENT",
+          "after": "STALE",
+          "reasons": [
+            "Services/Discount/YGZ.Discount.Application/Coupons/Commands/UseCoupon/UseCouponHandler.cs"
+          ]
+        }
+      }
+    },
+    "final": {
+      "checks": {
+        "coupon.serial": {
+          "freshness": "CURRENT",
+          "recorded": "PASS"
+        },
+        "coupon.postgres": {
+          "freshness": "STALE",
+          "recorded": "FAIL"
+        }
+      },
+      "handlerText": "451fa0a2692b85af2ad921c6761cf8db53d656d3eb6d6e0c22cf8b0870b26db9",
+      "impactSincePrevious": {
+        "coupon.postgres": {
+          "before": "STALE",
+          "after": "STALE",
+          "reasons": [
+            "Services/Discount/YGZ.Discount.Application/Coupons/Commands/UseCoupon/UseCouponHandler.cs"
+          ]
+        }
+      }
+    }
+  },
+  "impactAgainstBaseline": {
+    "coupon.postgres": {
+      "before": "CURRENT",
+      "after": "STALE",
+      "reasons": [
+        "Services/Discount/YGZ.Discount.Application/Coupons/Commands/UseCoupon/UseCouponHandler.cs"
+      ]
+    }
+  },
+  "evidence": {
+    "version": 1,
+    "checks": {
+      "coupon.serial": {
+        "sha256": {
+          "@definition": "3854c5699556420548db495326ebafe654000e0b6ab5e8b809fef7ed74c38c81",
+          "formal-verification/models/contract.txt": "505fe379a1cff00adf857397ad2871694406f09ae1c5d11768e8537f4c123c6e",
+          "formal-verification/models/Quantity.lean": "861562c56d9028c05fbb37b1152fe345c397497a1166abc64b9de94f8c8b4f98",
+          ".agents/skills/lean-proofs/scripts/audit.py": "69a6d75a50ce787804780e5f36e7375b6cc5f37d594c5ecac57cac780f4a281a",
+          "formal-verification/records/lean.txt": "469e7fd8f003e2b715f38f7b0d28f952f54ce0bbd8c338612f268d4d24558488"
+        },
+        "verdict": "PASS",
+        "revision": "b144931bfda55938676845ccfbb282b18b298a9c"
+      },
+      "coupon.postgres": {
+        "sha256": {
+          "@definition": "126b9f834f607d6798844c3038d54bc7a49c589194107b453269c7fdf317e177",
+          "formal-verification/models/contract.txt": "505fe379a1cff00adf857397ad2871694406f09ae1c5d11768e8537f4c123c6e",
+          "Services/Discount/YGZ.Discount.Application/Coupons/Commands/UseCoupon/UseCouponHandler.cs": "29de34f6c47a7b8ada93fe6365608421c1b08466e6cda217bac22e50416b1615",
+          "Services/Discount/YGZ.Discount.Domain/Coupon/Coupon.cs": "22923edb65a16821abf3a22aed759aaca39cc93371ef90869a4eb8369834a945",
+          "Services/Discount/YGZ.Discount.Domain/Abstractions/Data/IGenericRepository.cs": "554209c1f5071cad2095c08ec1dfe8ee43dac9c6ac3999fc8a239f6d1e344db6",
+          "Services/Discount/YGZ.Discount.Domain/Abstractions/Data/IPromotionCouponRepository.cs": "a89ece9e436b26930035fb195266b9781743e3bb0a182d675cdd6a4a46d20df4",
+          "Services/Discount/YGZ.Discount.Infrastructure/Persistence/Repositories/GenericRepository.cs": "25452bd87592c6c4931a4d8916811412623a8693c339c6a3b70152d593b5a85f",
+          "Services/Discount/YGZ.Discount.Infrastructure/Persistence/Repositories/PromotionCouponRepository.cs": "db45f7dbedc082b89a8e5fa303df75c4de28f77fb8cc20cbf6bebb1eb2ab8b44",
+          "Services/Discount/YGZ.Discount.Infrastructure/Persistence/Configurations/CouponConfiguration.cs": "defab02df2b412355a947fc2beb264e51e672586fecbb8340997e6c7a2c3f3bc",
+          "Services/Discount/YGZ.Discount.Infrastructure/Persistence/DiscountDbContext.cs": "345c4f82a4fc890a001aa48ab56bd5eb3bfb3ad86f097c819b21e5bce5be7506",
+          "Services/Discount/YGZ.Discount.Grpc/GrpcServices/DiscountService.cs": "d83d9721cb3aad575cfcc8d76dd2f975240a5c0e6f7b95f6bbf139d22561a768",
+          "Services/Discount/YGZ.Discount.Grpc/Mappings/BooleanMapping.cs": "681fee84cde6e6720ba59eea4ca8438217c362734545a3c9c39c13b56688b211",
+          "Services/Discount/YGZ.Discount.Grpc/Mappings/CouponMapping.cs": "29e5b243eb1a4f3bca3ecbaa0b47bb811fc3e0c164053ba9a06b8a96a3962c08",
+          "Services/Discount/YGZ.Discount.Grpc/Protos/discount.proto": "32e6b0295f13ddaccd189823485d5c1778e67570a6996fc1eea0c967ae4ae888",
+          "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Abstractions/Result/Result.cs": "e324f4482a15c579d27b7e92783d03183f4a8e64501efe1cbaab51dc2b0a2073",
+          "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Enums/EDiscountState.cs": "809a1d2226b7524656318f9c58ddfdffd2a8eb57396a23669a0df7835a5fc241",
+          "formal-verification/models/Observe.cs": "175cf87829d2d79f2f6460b9dbcb200d78ff93fe43877131ff2d059975a10630",
+          "formal-verification/models/observe.py": "bac2f6091aa5ee0a3a42c81ee9389ce6c2ec3772471dce3292d170946eeee1b4",
+          "formal-verification/records/original.json": "158f3ec1b2afcc4065d12df171e4831065c22b7fde1d8ccbb42aef1ffe7b112b",
+          "@coupon.serial": "62e52dda597153faab9a9734d03530f09909bb995929bb01568e5adcdd07fcd3"
+        },
+        "verdict": "FAIL",
+        "revision": "b144931bfda55938676845ccfbb282b18b298a9c"
+      }
+    }
+  },
+  "leanAudit": [
+    "checked Quantity.exactCounts [propext, Quot.sound]",
+    "checked Quantity.conserved [propext, Quot.sound]",
+    "checked Quantity.capacity [propext, Quot.sound]",
+    "checked Quantity.nonvacuous []"
+  ]
+}

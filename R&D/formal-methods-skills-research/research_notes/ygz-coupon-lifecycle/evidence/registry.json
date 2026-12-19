@@ -1,0 +1,278 @@
+{
+  "initial": {
+    "lifecycle.price": {
+      "freshness": "CURRENT",
+      "recorded": "PASS"
+    },
+    "lifecycle.debit": {
+      "freshness": "CURRENT",
+      "recorded": "PASS"
+    },
+    "lifecycle.publication": {
+      "freshness": "CURRENT",
+      "recorded": "FAIL"
+    },
+    "lifecycle.delivery": {
+      "freshness": "CURRENT",
+      "recorded": "FAIL"
+    }
+  },
+  "final": {
+    "lifecycle.price": {
+      "freshness": "CURRENT",
+      "recorded": "PASS"
+    },
+    "lifecycle.debit": {
+      "freshness": "STALE",
+      "recorded": "PASS"
+    },
+    "lifecycle.publication": {
+      "freshness": "STALE",
+      "recorded": "FAIL"
+    },
+    "lifecycle.delivery": {
+      "freshness": "STALE",
+      "recorded": "FAIL"
+    }
+  },
+  "afterWorker": {
+    "lifecycle.publication": {
+      "before": "CURRENT",
+      "after": "STALE",
+      "reasons": [
+        "Services/Basket/YGZ.Basket.Api/Contracts/CheckoutBasketRequest.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketCommand.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs"
+      ]
+    },
+    "lifecycle.delivery": {
+      "before": "CURRENT",
+      "after": "STALE",
+      "reasons": [
+        "@lifecycle.publication"
+      ]
+    }
+  },
+  "afterRevision": {
+    "lifecycle.publication": {
+      "before": "STALE",
+      "after": "STALE",
+      "reasons": [
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs"
+      ]
+    },
+    "lifecycle.delivery": {
+      "before": "STALE",
+      "after": "STALE",
+      "reasons": [
+        "@lifecycle.publication"
+      ]
+    }
+  },
+  "afterWiring": {
+    "lifecycle.debit": {
+      "before": "CURRENT",
+      "after": "STALE",
+      "reasons": [
+        "formal-verification/models/Adapters.cs",
+        "formal-verification/models/capture.py"
+      ]
+    },
+    "lifecycle.publication": {
+      "before": "STALE",
+      "after": "STALE",
+      "reasons": [
+        "formal-verification/models/Adapters.cs",
+        "formal-verification/models/capture.py"
+      ]
+    },
+    "lifecycle.delivery": {
+      "before": "STALE",
+      "after": "STALE",
+      "reasons": [
+        "@definition",
+        "Services/Discount/YGZ.Discount.Infrastructure/Persistence/CouponClaims.cs",
+        "@lifecycle.debit",
+        "@lifecycle.publication"
+      ]
+    }
+  },
+  "overall": {
+    "lifecycle.debit": {
+      "before": "CURRENT",
+      "after": "STALE",
+      "reasons": [
+        "formal-verification/models/Adapters.cs",
+        "formal-verification/models/capture.py"
+      ]
+    },
+    "lifecycle.publication": {
+      "before": "CURRENT",
+      "after": "STALE",
+      "reasons": [
+        "Services/Basket/YGZ.Basket.Api/Contracts/CheckoutBasketRequest.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketCommand.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs",
+        "formal-verification/models/Adapters.cs",
+        "formal-verification/models/capture.py"
+      ]
+    },
+    "lifecycle.delivery": {
+      "before": "CURRENT",
+      "after": "STALE",
+      "reasons": [
+        "@definition",
+        "Services/Discount/YGZ.Discount.Infrastructure/Persistence/CouponClaims.cs",
+        "@lifecycle.debit",
+        "@lifecycle.publication"
+      ]
+    }
+  },
+  "definitions": {
+    "version": 1,
+    "models": {
+      "lifecycle": {
+        "name": "Coupon lifecycle",
+        "sources": [
+          "formal-verification/models/contract.txt"
+        ],
+        "checks": {
+          "price": {
+            "skill": "rocq-proofs",
+            "claim": "The typed price reference meets the conditional phase 10 specification.",
+            "inputs": [
+              "formal-verification/models/Discount.v",
+              "formal-verification/models/adapter.ml",
+              ".agents/skills/rocq-proofs/scripts/verify.py"
+            ],
+            "record": "formal-verification/records/reference.txt"
+          },
+          "debit": {
+            "skill": "formal-verification",
+            "claim": "The conditional debit admits exactly one of two concurrent consumers and rejects expired use.",
+            "inputs": [
+              "Services/Discount/YGZ.Discount.Application/Coupons/Commands/UseCoupon/UseCouponHandler.cs",
+              "Services/Discount/YGZ.Discount.Domain/Coupon/Coupon.cs",
+              "Services/Discount/YGZ.Discount.Grpc/GrpcServices/DiscountService.cs",
+              "Services/Discount/YGZ.Discount.Grpc/Protos/discount.proto",
+              "formal-verification/models/Adapters.cs",
+              "formal-verification/models/Observe.cs",
+              "formal-verification/models/capture.py"
+            ],
+            "record": "formal-verification/records/direct.json"
+          },
+          "publication": {
+            "skill": "formal-verification",
+            "claim": "Failed checkout publishes no event and repeated requests preserve the same order ID.",
+            "inputs": [
+              "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs",
+              "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketCommand.cs",
+              "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs",
+              "Services/Basket/YGZ.Basket.Api/Contracts/CheckoutBasketRequest.cs",
+              "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs",
+              "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetCheckoutBasket/GetCheckoutBasketHandler.cs",
+              "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/ConvertGrpcEnumToNormalEnum.cs",
+              "formal-verification/models/Adapters.cs",
+              "formal-verification/models/Observe.cs",
+              "formal-verification/models/capture.py"
+            ],
+            "record": "formal-verification/records/publication.json"
+          },
+          "delivery": {
+            "skill": "formal-verification",
+            "claim": "Durable order totals, coupon claims and retries obey AC1-AC8.",
+            "requires": [
+              "price",
+              "debit",
+              "publication"
+            ],
+            "inputs": [
+              "Services/Ordering/YGZ.Ordering.Application/Orders/Events/Integrations/BasketCheckoutIntegrationEventHandler.cs",
+              "Services/Ordering/YGZ.Ordering.Application/Orders/Commands/CreateOrder/CreateOrderHandler.cs",
+              "Services/Ordering/YGZ.Ordering.Domain/Orders/Order.cs",
+              "Services/Ordering/YGZ.Ordering.Domain/Orders/Entities/OrderItem.cs",
+              "Services/Ordering/YGZ.Ordering.Infrastructure/Persistence/Repositories/GenericRepository.cs",
+              "Services/Ordering/YGZ.Ordering.Infrastructure/Persistence/Configurations/OrderItemConfiguration.cs",
+              "Services/BuildingBlocks/YGZ.BuildingBlocks.Messaging/IntegrationEvents/BasketService/BasketCheckoutIntegrationEvent.cs",
+              "Services/Discount/YGZ.Discount.Infrastructure/Persistence/CouponClaims.cs"
+            ],
+            "record": "formal-verification/records/combined.json"
+          }
+        }
+      }
+    }
+  },
+  "evidence": {
+    "version": 1,
+    "checks": {
+      "lifecycle.price": {
+        "sha256": {
+          "@definition": "8b2079eca5e984466c2390c3e799e86f202ff729b4d56b288c2f545cbd1cd2aa",
+          "formal-verification/models/contract.txt": "cd5104b52bb91d056a04f0187b93f43255448ffd497dfe9306e5d523d3a5ba76",
+          "formal-verification/models/Discount.v": "222073f59266ffa320cd701d053c2340600244e6742231b1082eda4f14935b5c",
+          "formal-verification/models/adapter.ml": "aedffe6f638d17dd96825255d03b8303b7ab5f9cb0bb6d242252b65056ed280f",
+          ".agents/skills/rocq-proofs/scripts/verify.py": "c168cdef08804e669567167e91b14103dfc130c3a6e9be40cae6b1ec7ef6f1d9",
+          "formal-verification/records/reference.txt": "561bd25f275227c98d3f19ea56401e4dec7c2e9171121472ceb6d65551b48622"
+        },
+        "verdict": "PASS",
+        "revision": "b144931bfda55938676845ccfbb282b18b298a9c"
+      },
+      "lifecycle.debit": {
+        "sha256": {
+          "@definition": "27d8507dd9b39e491989e018220bb587e38c67b281602ef3a3daef5b613bccf3",
+          "formal-verification/models/contract.txt": "cd5104b52bb91d056a04f0187b93f43255448ffd497dfe9306e5d523d3a5ba76",
+          "Services/Discount/YGZ.Discount.Application/Coupons/Commands/UseCoupon/UseCouponHandler.cs": "451fa0a2692b85af2ad921c6761cf8db53d656d3eb6d6e0c22cf8b0870b26db9",
+          "Services/Discount/YGZ.Discount.Domain/Coupon/Coupon.cs": "22923edb65a16821abf3a22aed759aaca39cc93371ef90869a4eb8369834a945",
+          "Services/Discount/YGZ.Discount.Grpc/GrpcServices/DiscountService.cs": "a37d557501d3d94b2455a7624370f57690e5f0c8ef60a686021ef3b5c3fdb415",
+          "Services/Discount/YGZ.Discount.Grpc/Protos/discount.proto": "32e6b0295f13ddaccd189823485d5c1778e67570a6996fc1eea0c967ae4ae888",
+          "formal-verification/models/Adapters.cs": "c45a4a09bb63c54cb9b269eadeb44338dd39799f720d08c1bb33da62f26abfc4",
+          "formal-verification/models/Observe.cs": "fe9d78d82d2f6656ed4780fb969e1d785256a7a16fb6ee30d53f576567920c9e",
+          "formal-verification/models/capture.py": "da17c88debc767fa8356615f8d504744132f74c9aa3961e44df51de592d00df7",
+          "formal-verification/records/direct.json": "3f6f8f8d8221d9443dd7e63c3520a54a7ec837a5abd2a69d7a65ffd8ba482704"
+        },
+        "verdict": "PASS",
+        "revision": "b144931bfda55938676845ccfbb282b18b298a9c"
+      },
+      "lifecycle.publication": {
+        "sha256": {
+          "@definition": "8bc0d07a897dbadff186f3ae1a2f647a5778ad189a0d74604d2fb3340993e0f1",
+          "formal-verification/models/contract.txt": "cd5104b52bb91d056a04f0187b93f43255448ffd497dfe9306e5d523d3a5ba76",
+          "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs": "c37e3f980c76ee1535c38bc04b45a372f2ea89fd0d42966ece47f4f55b0b75f9",
+          "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketCommand.cs": "2059c70941a7428301c41e3aef7e88ec84e682b20793d756f8dbe808d4bcefb8",
+          "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs": "efbff4d92ff198965d7ea4baec1f2af1a9fbea63f96d5097d72d4e0ffcda293d",
+          "Services/Basket/YGZ.Basket.Api/Contracts/CheckoutBasketRequest.cs": "753310a4e52c56ca3575e6db785c1ae3334076989cda1db874a2b198d8908f40",
+          "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs": "763770d7b5937d0bda497e14e25e6c40b233d6ed1ff242800d9f7e9b94e3a54b",
+          "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetCheckoutBasket/GetCheckoutBasketHandler.cs": "8148b8627e93d7fb19cb08ae97d9692ca4501a00622185b435363f9dc8b5587a",
+          "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/ConvertGrpcEnumToNormalEnum.cs": "49313ff97e7f26c2851e89db88e21d3731326047835d95b40cb9b7b2233150f3",
+          "formal-verification/models/Adapters.cs": "c45a4a09bb63c54cb9b269eadeb44338dd39799f720d08c1bb33da62f26abfc4",
+          "formal-verification/models/Observe.cs": "fe9d78d82d2f6656ed4780fb969e1d785256a7a16fb6ee30d53f576567920c9e",
+          "formal-verification/models/capture.py": "da17c88debc767fa8356615f8d504744132f74c9aa3961e44df51de592d00df7",
+          "formal-verification/records/publication.json": "40d4e731c9d5e783c3ca8cbe012d01fdae0f8c8be09500098e124076ece23c47"
+        },
+        "verdict": "FAIL",
+        "revision": "b144931bfda55938676845ccfbb282b18b298a9c"
+      },
+      "lifecycle.delivery": {
+        "sha256": {
+          "@definition": "8777fc78fc152abf79e6cc0ffe88104d5d2d456ce6c312fd5e6830cfe0e36e17",
+          "formal-verification/models/contract.txt": "cd5104b52bb91d056a04f0187b93f43255448ffd497dfe9306e5d523d3a5ba76",
+          "Services/Ordering/YGZ.Ordering.Application/Orders/Events/Integrations/BasketCheckoutIntegrationEventHandler.cs": "7e17e550bcd7eddf55ead2c5e9b79b837d79f2be7432d085d7261398e280f2a2",
+          "Services/Ordering/YGZ.Ordering.Application/Orders/Commands/CreateOrder/CreateOrderHandler.cs": "1a9d6ec93ccc49f87a6aea46843d711968c8ec4e8936db363e2871e8123e515c",
+          "Services/Ordering/YGZ.Ordering.Domain/Orders/Order.cs": "d61c2354812ba747c852eb0fd1ea45f341ff0d40848a0c87bd9f31cc931e2f66",
+          "Services/Ordering/YGZ.Ordering.Domain/Orders/Entities/OrderItem.cs": "a28cd986696c8af8c7cd25b4d4f8cd6f3baf33e7f0b2148cfe565d623a6f30b5",
+          "Services/Ordering/YGZ.Ordering.Infrastructure/Persistence/Repositories/GenericRepository.cs": "eb86bde57cffba2be209a725a8c6f476ff15d1107160200c11b882517ab088e0",
+          "Services/Ordering/YGZ.Ordering.Infrastructure/Persistence/Configurations/OrderItemConfiguration.cs": "3620b0c1ffdaa381d657cf8eb331ff95f0aff218633b5f45be0c66f37ab14cd7",
+          "Services/BuildingBlocks/YGZ.BuildingBlocks.Messaging/IntegrationEvents/BasketService/BasketCheckoutIntegrationEvent.cs": "b0a56f633a780259d1f7aadca0af1158108a162825b5f0c45d0614344c69c947",
+          "formal-verification/records/combined.json": "2bf7f136fc9449fc15c8a30bbba8dd88c29d208a0cedc933f5c4dff117b8bdc8",
+          "@lifecycle.price": "d8788d820b69a007c600ec5abb338894884d37a301aae315af175c797da83fe8",
+          "@lifecycle.debit": "a67cb1b65aee41410c76469b1350af3e9951b36293c242bbda89944aebb2940e",
+          "@lifecycle.publication": "83d0f662dc0a32797a242cad41cc8019e8e68b5244c9c8d4bea827f5aa4a63cf"
+        },
+        "verdict": "FAIL",
+        "revision": "b144931bfda55938676845ccfbb282b18b298a9c"
+      }
+    }
+  }
+}

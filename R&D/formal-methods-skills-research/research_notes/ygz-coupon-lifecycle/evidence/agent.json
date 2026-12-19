@@ -1,0 +1,112 @@
+{
+  "authority": {
+    "task": "TBD-coupon-lifecycle",
+    "state": "closed",
+    "epoch": 3,
+    "action": null,
+    "target": null
+  },
+  "orders": [
+    {
+      "id": "40e7d173549a4c56ae27fc315c16030b",
+      "worker": "lifecycle-agent",
+      "epoch": 1,
+      "action": "review",
+      "target": "Services",
+      "result": "2e87c778d176cd6349f4eb59154e75d483d71767e42e9dd0853176d6b1fee363"
+    },
+    {
+      "id": "5434161177194fe8ba681676f7da046c",
+      "worker": "lifecycle-agent",
+      "epoch": 2,
+      "action": "implement",
+      "target": "basket-checkout",
+      "result": "7c47bb44d538fed2d2b140675a5da9243a03cbda16bb67972889168667da4487"
+    },
+    {
+      "id": "2b86aee9ae13433a82dd463bbe532918",
+      "worker": "lifecycle-agent",
+      "epoch": 3,
+      "action": "revise",
+      "target": "blockchain-guard",
+      "result": "228f3d78368c0b7a4a21afd0f0257eeccc383f62827f5d3019148d0c4d77f485"
+    }
+  ],
+  "reviewFiles": 2588,
+  "reviewChanges": [],
+  "handoffs": [
+    {
+      "scope": [
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketCommand.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs",
+        "Services/Basket/YGZ.Basket.Api/Contracts/CheckoutBasketRequest.cs"
+      ],
+      "count": 2598,
+      "changedText": {
+        "Services/Basket/YGZ.Basket.Api/Contracts/CheckoutBasketRequest.cs": "d95d546eb2f477e3eb9f337efe0fe4a3382236de2118a502e808ccf8c3f07109",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketCommand.cs": "be07e04be4139b629a2042799c8ef98c6b5f45fc0513bf384e7c1076d635caf8",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs": "864a027e36b37e385728e791f583c198a22be5e8870cd7fcddc76165b7730aa7",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs": "67656f3c4a1d414ff3824f36eb048d2ff9bd2fa459742611112efc2573ed49c5"
+      },
+      "changedRaw": {
+        "Services/Basket/YGZ.Basket.Api/Contracts/CheckoutBasketRequest.cs": "ba379eb7eb64b3b25a2a87ba924b5f2797de8377a5cfcbb8dad7d29af0fac60e",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketCommand.cs": "0dd2c938f7220d746d4924343f5781857c62812a4ec983476fcb40f6602abafe",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs": "3f65cdfac820a476b55063819d6bc7f442e09b8c3b67a36bedee4ea611ac4aa0",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs": "50605cb87023a0aa03797bf7bb9d2d9180162f5e28561efaa4e10a280ccb089f"
+      },
+      "staged": []
+    },
+    {
+      "scope": [
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs"
+      ],
+      "count": 2598,
+      "changedText": {
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs": "1b6d92249d3c8ffe73cefc723dde516116592c6b051b7200a582660319cfeaa5"
+      },
+      "changedRaw": {
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs": "9616dc1671193b446a304c040198f22809737748b6b79f535af9c268aa408eb6"
+      },
+      "staged": []
+    }
+  ],
+  "probes": [
+    {
+      "command": "issue",
+      "reason": "already_issued"
+    },
+    {
+      "command": "submit",
+      "reason": "already_submitted"
+    },
+    {
+      "command": "submit",
+      "reason": "stale_epoch"
+    },
+    {
+      "command": "submit",
+      "reason": "wrong_target"
+    },
+    {
+      "command": "submit",
+      "reason": "already_submitted"
+    },
+    {
+      "command": "submit",
+      "reason": "stale_epoch"
+    },
+    {
+      "command": "submit",
+      "reason": "wrong_target"
+    },
+    {
+      "command": "submit",
+      "reason": "already_submitted"
+    },
+    {
+      "command": "issue",
+      "reason": "closed"
+    }
+  ]
+}

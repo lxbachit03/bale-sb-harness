@@ -1,0 +1,121 @@
+diff --git a/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs b/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs
+--- a/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs
++++ b/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs
+@@ -97,34 +97,93 @@
+             MaxDiscountAmount = maxDiscountAmount
+         };
+
+-        decimal calculatedDiscount = 0;
+-
+-        if (isPercentage)
+-        {
+-            calculatedDiscount = subtotalAmount * (discountValue / 100m);
+-        }
+-        else if (discountTypeEnum.Name == EDiscountType.FIXED_AMOUNT.Name)
+-        {
+-            calculatedDiscount = discountValue;
+-        }
+-
+-        decimal actualTotalDiscount = maxDiscountAmount.HasValue && maxDiscountAmount > 0
+-            ? Math.Min(calculatedDiscount, maxDiscountAmount.Value)
+-            : calculatedDiscount;
++        decimal actualTotalDiscount;
++        long[]? couponLineCents = null;
++        if (isCoupon)
++        {
++            // Keep all 12 percentage places until rounding. Products of two 18-digit
++            // cent amounts also fit in Int128, but can exceed decimal precision.
++            const long percentageScale = 1_000_000_000_000;
++            const long denominator = 100 * percentageScale;
++            long subtotalCents = (long)(subtotalAmount * 100m);
++            Int128 numerator = 0;
++            if (isPercentage)
++            {
++                numerator = (Int128)subtotalCents * (long)(discountValue * percentageScale);
++            }
++            else if (discountTypeEnum.Name == EDiscountType.FIXED_AMOUNT.Name)
++            {
++                numerator = (Int128)(discountValue * 100m) * denominator;
++            }
++
++            decimal limit = maxDiscountAmount is > 0m
++                ? Math.Min(subtotalAmount, maxDiscountAmount.Value)
++                : subtotalAmount;
++            numerator = Int128.Min(numerator, (Int128)(limit * 100m) * denominator);
++            long discountCents = (long)((numerator + denominator / 2) / denominator);
++            actualTotalDiscount = discountCents / 100m;
++
++            couponLineCents = new long[beforeCart.CartItems.Count];
++            if (discountCents > 0)
++            {
++                long remainingCents = discountCents;
++                var remainders = new long[couponLineCents.Length];
++                for (int i = 0; i < couponLineCents.Length; i++)
++                {
++                    long lineCents = (long)(beforeCart.CartItems[i].SubTotalAmount * 100m);
++                    var (whole, remainder) = Int128.DivRem((Int128)discountCents * lineCents, subtotalCents);
++                    couponLineCents[i] = (long)whole;
++                    remainingCents -= (long)whole;
++                    remainders[i] = (long)remainder;
++                }
++
++                // Stable sorting keeps input order on ties. Each fraction is below
++                // one cent, so fewer than the line count can remain.
++                foreach (int index in Enumerable.Range(0, remainders.Length)
++                             .OrderByDescending(i => remainders[i])
++                             .Take((int)remainingCents))
++                {
++                    couponLineCents[index]++;
++                }
++            }
++        }
++        else
++        {
++            decimal calculatedDiscount = 0;
++            if (isPercentage)
++            {
++                calculatedDiscount = subtotalAmount * (discountValue / 100m);
++            }
++            else if (discountTypeEnum.Name == EDiscountType.FIXED_AMOUNT.Name)
++            {
++                calculatedDiscount = discountValue;
++            }
++
++            actualTotalDiscount = maxDiscountAmount.HasValue && maxDiscountAmount > 0
++                ? Math.Min(calculatedDiscount, maxDiscountAmount.Value)
++                : calculatedDiscount;
++        }
+
+         newCart.DiscountAmount = actualTotalDiscount;
+
+-        foreach(var item in beforeCart.CartItems)
+-        {
++        for (int i = 0; i < beforeCart.CartItems.Count; i++)
++        {
++            var item = beforeCart.CartItems[i];
+             decimal itemSubtotal = item.SubTotalAmount;
+-            decimal itemProportion = subtotalAmount > 0 ? itemSubtotal / subtotalAmount : 0;
+-            decimal itemTotalDiscount = actualTotalDiscount * itemProportion;
+-
+-            decimal discountPerUnit = item.Quantity > 0 ? itemTotalDiscount / item.Quantity : 0;
+-
+-            decimal effectiveDiscountValue = item.OriginalPrice > 0
+-                ? discountPerUnit / item.OriginalPrice
+-                : 0;
++            decimal itemTotalDiscount;
++            decimal effectiveDiscountValue;
++            if (couponLineCents is not null)
++            {
++                itemTotalDiscount = couponLineCents[i] / 100m;
++                effectiveDiscountValue = itemSubtotal > 0m ? itemTotalDiscount / itemSubtotal : 0m;
++            }
++            else
++            {
++                decimal itemProportion = subtotalAmount > 0 ? itemSubtotal / subtotalAmount : 0;
++                itemTotalDiscount = actualTotalDiscount * itemProportion;
++                decimal discountPerUnit = item.Quantity > 0 ? itemTotalDiscount / item.Quantity : 0;
++                effectiveDiscountValue = item.OriginalPrice > 0 ? discountPerUnit / item.OriginalPrice : 0;
++            }
+
+             var newItem = new EfficientCartItem
+             {

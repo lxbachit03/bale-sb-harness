@@ -1,0 +1,92 @@
+{
+  "authority": {
+    "task": "TBD-fix-coupon-quantity",
+    "state": "closed",
+    "epoch": 3,
+    "action": null,
+    "target": null
+  },
+  "orders": [
+    {
+      "id": "fc50112020db4d8cbbf269233b5d2750",
+      "worker": "coupon-agent",
+      "epoch": 1,
+      "action": "review",
+      "target": "Services/Discount",
+      "result": "b7dc82ffcdbfc1d85faa951528b8d86b3f9abf13be548ca5a788b3674baf3c92"
+    },
+    {
+      "id": "a4635c0468ba4307ae8a2bd86c47f1fa",
+      "worker": "coupon-agent",
+      "epoch": 2,
+      "action": "implement",
+      "target": "Services/Discount/YGZ.Discount.Application/Coupons/Commands/UseCoupon/UseCouponHandler.cs",
+      "result": "aafe9b5663513dd0909bde515e113e2f9616661d95b5d966ef554464f84efca8"
+    },
+    {
+      "id": "6d55b89fa0f8495bba30de04f6b048ee",
+      "worker": "coupon-agent",
+      "epoch": 3,
+      "action": "revise",
+      "target": "Services/Discount/YGZ.Discount.Application/Coupons/Commands/UseCoupon/UseCouponHandler.cs",
+      "result": "0d79bf513c7f1bacb76712904e1b38701aa8bdaa66cc4bbab820aac548e2638a"
+    }
+  ],
+  "coordinatorProbes": [
+    {
+      "command": "issue",
+      "reason": "already_issued"
+    },
+    {
+      "command": "submit",
+      "reason": "already_submitted"
+    },
+    {
+      "command": "submit",
+      "reason": "stale_epoch"
+    },
+    {
+      "command": "submit",
+      "reason": "wrong_target"
+    },
+    {
+      "command": "submit",
+      "reason": "already_submitted"
+    },
+    {
+      "command": "submit",
+      "reason": "stale_epoch"
+    },
+    {
+      "command": "issue",
+      "reason": "closed"
+    }
+  ],
+  "workerScope": [
+    {
+      "worker": "coupon-agent",
+      "files": 2588,
+      "changed": [],
+      "staged": [],
+      "sha256": "b7dc82ffcdbfc1d85faa951528b8d86b3f9abf13be548ca5a788b3674baf3c92"
+    },
+    {
+      "worker": "coupon-agent",
+      "files": 2594,
+      "changed": [
+        "Services/Discount/YGZ.Discount.Application/Coupons/Commands/UseCoupon/UseCouponHandler.cs"
+      ],
+      "staged": [],
+      "sha256": "aafe9b5663513dd0909bde515e113e2f9616661d95b5d966ef554464f84efca8"
+    },
+    {
+      "worker": "coupon-agent",
+      "files": 2594,
+      "changed": [
+        "Services/Discount/YGZ.Discount.Application/Coupons/Commands/UseCoupon/UseCouponHandler.cs"
+      ],
+      "staged": [],
+      "sha256": "0d79bf513c7f1bacb76712904e1b38701aa8bdaa66cc4bbab820aac548e2638a"
+    }
+  ]
+}

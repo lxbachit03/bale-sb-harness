@@ -1,0 +1,63 @@
+{
+  "ygz": "b144931bfda55938676845ccfbb282b18b298a9c",
+  "harness": "f07647d88a6326baf903ba35d016bf93e1a1fd27",
+  "handler": "Services/Discount/YGZ.Discount.Application/Coupons/Commands/UseCoupon/UseCouponHandler.cs",
+  "inputsText": {
+    "../ygz-coupons/Quantity.lean": "861562c56d9028c05fbb37b1152fe345c397497a1166abc64b9de94f8c8b4f98",
+    "observe.py": "bac2f6091aa5ee0a3a42c81ee9389ce6c2ec3772471dce3292d170946eeee1b4",
+    "Observe.cs": "175cf87829d2d79f2f6460b9dbcb200d78ff93fe43877131ff2d059975a10630",
+    "coupon-quantity.patch": "53e2e226b1ab36d374cc4f6d26d880a0e8032b76ab9fb4e2106dfc0294122339",
+    "adjudicate.py": "12698764797366fde912c1ccc2ad7f848f42c081a0df4a317aa177a9eb3751e7",
+    "TicketAcceptance.tla": "4138fa6f10b19d8648b659f7779fa52446d55dcc7648918663f12469da86782d"
+  },
+  "buildWarnings": [
+    "CS0660",
+    "CS0661",
+    "CS8601",
+    "CS8603",
+    "CS8604",
+    "CS8767"
+  ],
+  "cases": {
+    "before": {
+      "handlerRaw": "47182cffc0b4eba389c4894976319d48e72fe34af0a351f347cca74b1ee37f1b",
+      "handlerText": "29de34f6c47a7b8ada93fe6365608421c1b08466e6cda217bac22e50416b1615",
+      "entityText": "22923edb65a16821abf3a22aed759aaca39cc93371ef90869a4eb8369834a945",
+      "observationsText": "b199e30e7dc32b91d1c7331c990da736ff18107e4ea49b42ad8b593566f078c8",
+      "calls": 104,
+      "waiting": 78
+    },
+    "naive": {
+      "handlerRaw": "47182cffc0b4eba389c4894976319d48e72fe34af0a351f347cca74b1ee37f1b",
+      "handlerText": "29de34f6c47a7b8ada93fe6365608421c1b08466e6cda217bac22e50416b1615",
+      "entityText": "cf9be9056d22702b84e6d5af3fc4e3b60bf82413d02010f3ee7973693d090ca5",
+      "observationsText": "cd819718fbac704a04a7f2562933c6a2b771c5bebdf61baef52ff3fbb0d9ae3f",
+      "calls": 104,
+      "waiting": 78
+    },
+    "candidate": {
+      "handlerRaw": "aafe9b5663513dd0909bde515e113e2f9616661d95b5d966ef554464f84efca8",
+      "handlerText": "bd5c0407c9a91f8ab3a32d89f1334e0e75c7318cfa341a2a964eeb1a610b09ce",
+      "entityText": "22923edb65a16821abf3a22aed759aaca39cc93371ef90869a4eb8369834a945",
+      "observationsText": "ca9b643ddb3e361640c550fe79385618fd2ed4586f6c437ef931aa26842b64ee",
+      "calls": 104,
+      "waiting": 78
+    },
+    "final": {
+      "handlerRaw": "0d79bf513c7f1bacb76712904e1b38701aa8bdaa66cc4bbab820aac548e2638a",
+      "handlerText": "451fa0a2692b85af2ad921c6761cf8db53d656d3eb6d6e0c22cf8b0870b26db9",
+      "entityText": "22923edb65a16821abf3a22aed759aaca39cc93371ef90869a4eb8369834a945",
+      "observationsText": "3cdceeb2c01dcb0738f51135a5fb0c0ea43e37d8ce280fdfef80ecce4907e221",
+      "calls": 104,
+      "waiting": 78
+    },
+    "replicated": {
+      "handlerRaw": "0d79bf513c7f1bacb76712904e1b38701aa8bdaa66cc4bbab820aac548e2638a",
+      "handlerText": "451fa0a2692b85af2ad921c6761cf8db53d656d3eb6d6e0c22cf8b0870b26db9",
+      "entityText": "22923edb65a16821abf3a22aed759aaca39cc93371ef90869a4eb8369834a945",
+      "observationsText": "79ed3bdb9033efe9120d6af39350dd2ca22b4c2ca044be007aaaf93ebbc2f2c0",
+      "calls": 104,
+      "waiting": 78
+    }
+  }
+}

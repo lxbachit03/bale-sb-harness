@@ -1,0 +1,142 @@
+{
+ "slug": "base-harness-repo",
+ "title": "Học Harness Repo",
+ "heading": "Học base-harness-repo từ con số 0",
+ "lead": "Lộ trình này dạy bạn dùng Harness để giao việc cho AI agent và kiểm tra kết quả. Bạn không đọc lý thuyết trước. Bạn trả lời câu hỏi, sai thì tự tìm chỗ sai, rồi mới xem đáp án.",
+ "subject": "base-harness-repo, một repository chứa tài liệu và quy tắc cho AI agent",
+ "source": {"label": "base-harness-repo", "revision": "49f69a2", "date": "2026-11-28"},
+ "station1": {
+  "learn_first": [
+   "Đường vào: `AGENTS.md` → `INDEX.md` → các file bắt buộc đọc đầu phiên.",
+   "Quyền theo task: hỏi thì chỉ đọc, yêu cầu làm thì được sửa cục bộ, commit và push cần bạn cho phép.",
+   "Vòng cải tiến: record trong `harness-improvements/`, sửa, rồi chạy harness check."
+  ],
+  "skip": [
+   "Thư mục mẫu `templates/{…}`.",
+   "`layers/`, `HERDR-*.md`, `JEV-AI.md`.",
+   "Lịch sử trong `plans/completed/` và `R&D/`.",
+   "Nội dung từng record cũ, chỉ cần biết chúng tồn tại."
+  ],
+  "exercise": "Mở một phiên agent mới trong repo. Hỏi: \"Trước khi làm việc, bạn đã đọc những file nào, theo thứ tự nào, và vì sao?\" Đối chiếu câu trả lời với mục Session retrieval trong `docs-harness/INDEX.md:7`. Chỗ nào lệch là chỗ bạn hiểu hệ thống."
+ },
+ "level1": [
+  {"lens": "purpose",
+   "keyline": "`docs-harness/` là context của repo dành cho AI agent: nguồn bằng chứng, quy tắc làm việc, kế hoạch, ticket và kiến thức domain.",
+   "analogy": "Giống sổ giao ca của y tá. Người trực ca sau không nhớ gì về ca trước, chỉ có cuốn sổ. Sổ ghi sai hoặc mất thì bệnh nhân vẫn nằm đó, nhưng chăm sóc sẽ lệch.",
+   "scenario": "Một đồng nghiệp nói: \"Harness chỉ là đống tài liệu. Xoá đi thì code vẫn chạy, có mất gì đâu.\"",
+   "question": "Harness tồn tại để làm gì? Nếu xoá nó, cái gì sẽ hỏng?",
+   "fallback": "Mỗi phiên agent mới bắt đầu với bao nhiêu trí nhớ về các phiên trước?",
+   "points": [
+    {"t": "Mỗi phiên agent bắt đầu không nhớ gì. Harness là context mà agent nạp để biết repo, quy tắc và việc đang dở.", "src": "README.md:3-5"},
+    {"t": "Harness giữ hành vi của agent ổn định giữa các phiên: quyền theo task, bằng chứng trước khi báo xong.", "src": "AGENTS.md:3-7"},
+    {"t": "Xoá Harness thì code vẫn chạy, nhưng agent phải tự đoán quyền và quy tắc, nên kết quả mỗi phiên một khác.", "src": "docs-harness/INDEX.md:7-15"}
+   ]},
+  {"lens": "boundary",
+   "keyline": "`docs/raw-requirements/` là nguồn sự thật duy nhất của User. Agent đọc, đề xuất, nhưng không tự sửa.",
+   "analogy": "Giống bản hợp đồng khách hàng đã ký. Thợ xây đọc để làm đúng, thấy chỗ lệch thì báo, nhưng không tự sửa hợp đồng.",
+   "scenario": "Bạn nói với agent: \"Sửa luôn file `docs/raw-requirements/skills/improve-harness.json` cho khớp đường dẫn mới nhé.\"",
+   "question": "Agent nên làm gì, và vì sao?",
+   "fallback": "File đó là của ai, và ai được quyền quyết định nội dung của nó?",
+   "points": [
+    {"t": "raw-requirements là của User. Agent không tạo, sửa, đổi tên, di chuyển hay xoá file ở đó, kể cả khi task bảo sửa.", "src": "docs-harness/INDEX.md:119-127"},
+    {"t": "Agent đề xuất thay đổi chính xác trong câu trả lời, và User tự sửa file.", "src": "docs-harness/INDEX.md:127-128"},
+    {"t": "Ngoại lệ duy nhất: User viết rõ kết quả chính xác (đoạn text cần ghi, hoặc file cần thêm hay xoá).", "src": "docs-harness/INDEX.md:128-130"}
+   ]},
+  {"lens": "parts",
+   "keyline": "Harness có 4 khối: điểm vào (`AGENTS.md`, `INDEX.md`), luật (constraints), kỹ năng (`.agents/skills`) và bản ghi (`harness-improvements/`, `plans/`, `tickets/`, `domain/`).",
+   "analogy": "Giống một bệnh viện: quầy tiếp đón, nội quy, quy trình từng chuyên khoa, và hồ sơ bệnh án.",
+   "scenario": "Bạn muốn agent luôn kiểm tra một quy tắc dự án ở mọi phiên. Một người mới đề xuất viết quy tắc đó vào cuối file `SKILL.md` của skill rnd.",
+   "question": "Đặt quy tắc ở đó có ổn không? Nên đặt ở khối nào, và vì sao?",
+   "fallback": "Một skill được đọc vào lúc nào: mọi phiên, hay chỉ khi nó được gọi?",
+   "points": [
+    {"t": "Skill chỉ được nạp khi được gọi, nên quy tắc trong skill không chạy ở mọi phiên.", "src": ".agents/skills/writing-for-agents/SKILL.md:12"},
+    {"t": "Quy tắc cho mọi phiên thuộc `project-constraints/`, vì INDEX bắt đọc mọi file ở đó trước khi làm task.", "src": "docs-harness/INDEX.md:40-44"},
+    {"t": "Thay đổi Harness đi qua improve-harness và có một record.", "src": ".agents/skills/improve-harness/SKILL.md:22-24"}
+   ]},
+  {"lens": "flow",
+   "keyline": "Thứ tự nạp: `AGENTS.md` → `INDEX.md` → task authority và session role → harness check nhanh → persona → layers → project-constraints → chỉ phần liên quan đến task.",
+   "analogy": "Giống phi công đọc checklist trước khi cất cánh. Bỏ một bước thì máy bay vẫn bay được, cho đến lúc không bay được nữa.",
+   "scenario": "Một agent mở thẳng `.agents/skills/rnd/SKILL.md` và bắt đầu nghiên cứu ngay, chưa đọc INDEX.",
+   "question": "Điều gì có thể sai trong phiên đó?",
+   "fallback": "Agent biết mình được phép commit hay push nhờ đọc file nào?",
+   "points": [
+    {"t": "AGENTS.md bắt đọc INDEX và hoàn tất session retrieval trước mọi việc.", "src": "AGENTS.md:3-6"},
+    {"t": "Bỏ qua task authority thì agent không biết ranh giới: có thể sửa khi chỉ được hỏi, hoặc commit/push khi chưa được phép.", "src": "docs-harness/harness-constraints/0822-user-authority-operation-gate.md:19-24"},
+    {"t": "Bỏ qua project-constraints và harness check thì agent làm việc với luật thiếu và không biết repo đang lệch route.", "src": "docs-harness/INDEX.md:18-44"}
+   ]},
+  {"lens": "feedback",
+   "keyline": "Mỗi cải tiến có một record. Chỉ khi chạy lại ở phiên mới mới được ghi completed; chưa chạy lại thì record ở trạng thái active.",
+   "analogy": "Giống đội bảo trì máy bay: mọi lần sửa đều ghi sổ, và phải bay thử mới được đóng phiếu.",
+   "scenario": "Bạn vừa sửa một skill. Harness check báo `RESULT: clean`. Bạn muốn ghi `STATUS: completed` vào record ngay.",
+   "question": "Có nên ghi completed ngay không? Harness check chứng minh được gì, và không chứng minh được gì?",
+   "fallback": "Harness check đọc file, hay quan sát agent làm việc?",
+   "points": [
+    {"t": "Harness check chỉ chứng minh cấu trúc khớp: route, ID, link, folder tree, mirror skill.", "src": ".agents/skills/harness-check/SKILL.md:66-67"},
+    {"t": "Hiệu quả hành vi cần chạy lại ở một phiên agent mới. Chưa chạy lại thì giữ active với ghi chú pending fresh rerun.", "src": ".agents/skills/improve-harness/SKILL.md:72-94"},
+    {"t": "Có một vòng phản hồi khác: User yêu cầu cùng một việc lần thứ hai thì agent hỏi có biến nó thành rule không.", "src": "AGENTS.md:10-16"}
+   ]},
+  {"lens": "leverage",
+   "keyline": "Một dòng mô tả (pointer) quyết định khi nào agent với tới cả một tài liệu. Sửa câu chữ của pointer trước, sửa nội dung sau.",
+   "analogy": "Giống tấm biển chỉ đường ở ngã ba. Sửa một tấm biển thì đổi hướng cả dòng xe, không cần sửa con đường.",
+   "scenario": "Một skill viết rất kỹ, nhưng agent gần như không bao giờ dùng nó.",
+   "question": "Bạn sửa chỗ nào trước: thân `SKILL.md`, hay chỗ khác? Vì sao chỗ đó có tác động lớn?",
+   "fallback": "Phần nào của một skill nằm trong context của agent ở mọi lượt, kể cả khi skill chưa được gọi?",
+   "points": [
+    {"t": "Description trong frontmatter là pointer, luôn nằm trong context. Câu chữ của nó quyết định skill có được gọi hay không.", "src": ".agents/skills/writing-for-agents/SKILL.md:10-12"},
+    {"t": "Sửa câu chữ của pointer trước. Chỉ đưa nội dung vào inline khi sửa câu chữ không đủ.", "src": ".agents/skills/writing-for-agents/SKILL.md:12"},
+    {"t": "Mỗi từ của pointer tốn context ở mọi lượt, nên pointer cần ngắn và sắc: một trigger cho mỗi nhánh.", "src": ".agents/skills/writing-for-agents/SKILL.md:14-18"}
+   ]}
+ ],
+ "level2": [
+  {"q": "Bạn hỏi agent: \"Giải thích vì sao test này fail.\" Agent được phép làm gì?",
+   "src": "docs-harness/harness-constraints/0822-user-authority-operation-gate.md:19-20", "right": 1,
+   "opts": [
+    ["Sửa code cho test pass luôn, vì như vậy nhanh hơn.", "Bạn chưa phân biệt câu hỏi với yêu cầu làm. Câu hỏi chỉ cho phép đọc."],
+    ["Chỉ đọc, chạy kiểm tra không ghi gì, rồi giải thích. Không sửa file.", ""],
+    ["Sửa code rồi commit, để bạn đỡ phải làm.", "Bạn chưa biết commit và push có ranh giới riêng, luôn cần bạn cho phép."],
+    ["Cài thêm dependency để chạy thử cho chắc.", "Bạn chưa biết cài dependency luôn cần quyền riêng, kể cả khi task là sửa code."]]},
+  {"q": "Harness check báo `RESULT: clean`. Điều đó chứng minh gì?",
+   "src": ".agents/skills/harness-check/SKILL.md:66-67", "right": 1,
+   "opts": [
+    ["Mọi skill đều chạy đúng.", "Bạn đang nhầm kiểm tra cấu trúc với kiểm tra hành vi."],
+    ["Route, ID, link, folder tree và bản mirror của skill khớp nhau.", ""],
+    ["Agent đã tuân thủ mọi quy tắc trong phiên.", "Bạn đang nghĩ check quan sát agent. Nó chỉ đọc file."],
+    ["Repo đã sẵn sàng để push.", "Bạn chưa biết push luôn cần bạn cho phép, dù check sạch."]]},
+  {"q": "Bạn sửa `.agents/skills/rnd/SKILL.md`. Cần làm gì thêm để Claude Code thấy bản mới?",
+   "src": ".agents/skills/harness-check/SKILL.md:67", "right": 2,
+   "opts": [
+    ["Không cần gì, Claude Code đọc thẳng `.agents/skills`.", "Bạn chưa biết Claude Code đọc `.claude/skills`, một bản sao của `.agents/skills`."],
+    ["Khởi động lại máy.", "Bạn đang đoán theo thói quen. Vấn đề nằm ở thư mục, không ở tiến trình."],
+    ["Copy sang `.claude/skills` để hai thư mục giống hệt nhau.", ""],
+    ["Thêm một dòng nói về skill vào `AGENTS.md`.", "Bạn đang nhầm mirror với routing. AGENTS.md không liệt kê skill."]]},
+  {"q": "Trong một phiên, bạn yêu cầu agent cùng một việc lần thứ hai. Theo `AGENTS.md`, agent làm gì?",
+   "src": "AGENTS.md:10-16", "right": 1,
+   "opts": [
+    ["Làm luôn, không nói gì thêm.", "Bạn chưa biết vòng phản hồi biến yêu cầu lặp lại thành rule."],
+    ["Hỏi bạn có muốn thêm việc đó thành rule trong `AGENTS.md` không.", ""],
+    ["Tự ghi rule vào `AGENTS.md`.", "Bạn chưa thấy rằng agent phải hỏi trước; sau khi bạn đồng ý mới viết qua improve-harness."],
+    ["Từ chối vì yêu cầu bị trùng.", "Bạn đang hiểu \"lặp lại\" là lỗi. Ở đây lặp lại là tín hiệu để cải tiến."]]},
+  {"q": "Khi nào agent tạo record cải tiến trong `harness-improvements/`?",
+   "src": ".agents/skills/improve-harness/SKILL.md:22-24", "right": 1,
+   "opts": [
+    ["Sau khi sửa xong, nếu còn nhớ.", "Bạn chưa biết record ghi baseline, nên phải có trước khi sửa."],
+    ["Trước khi sửa, kể cả với thay đổi nhỏ trong một phiên.", ""],
+    ["Chỉ với thay đổi lớn, nhiều file.", "Bạn đang nghĩ record là thủ tục cho việc lớn. Mọi cải tiến được phép đều có record."],
+    ["Chỉ khi bạn yêu cầu viết record.", "Bạn chưa biết yêu cầu cải tiến đã bao gồm record của nó."]]}
+ ],
+ "plan": {
+  "context": "AGENTS.md; docs-harness/INDEX.md (session retrieval, routing); constraint task authority 0822; project-constraints/; .agents/skills (mirror sang .claude/skills); skill improve-harness và record trong harness-improvements/; harness check (python -I .agents/skills/harness-check/scripts/harness_check.py --quick); docs/raw-requirements/ (của User, agent không sửa).",
+  "goal": "Tự giao một việc sửa tài liệu cho agent trong repo này và kiểm tra được kết quả",
+  "time": "7 ngày, 45 phút mỗi ngày",
+  "known": "Dùng được git và terminal, chưa dùng Claude Code",
+  "sample": [
+   {"task": "Đọc `AGENTS.md` và mục Session retrieval trong `INDEX.md`. Vẽ thứ tự nạp ra giấy.", "criterion": "Bạn kể lại được thứ tự nạp mà không nhìn tài liệu.", "avoid": "Đọc các skill."},
+   {"task": "Đọc constraint task authority (0822). Viết 5 câu yêu cầu và phân loại: hỏi, làm, hay cần cho phép riêng.", "criterion": "Cả 5 câu phân loại khớp với constraint.", "avoid": "Đọc lịch sử `plans/completed/`."},
+   {"task": "Làm bài tập duy nhất ở Trạm 1: hỏi một phiên mới nó đã đọc gì.", "criterion": "Bạn chỉ ra được ít nhất một chỗ agent đọc đúng hoặc sai so với INDEX.", "avoid": "Sửa bất kỳ file nào."},
+   {"task": "Chạy harness check bản `--quick` và đọc từng loại drift trong `SKILL.md` của harness-check.", "criterion": "Bạn giải thích được `RESULT: clean` nghĩa là gì và không nghĩa là gì.", "avoid": "Sửa `harness_check.py`."},
+   {"task": "Đọc improve-harness và mở 2 record trong `harness-improvements/`.", "criterion": "Bạn chỉ ra được Objective, Purposes và STATUS của mỗi record.", "avoid": "Đọc hết các record."},
+   {"task": "Giao cho agent một việc sửa tài liệu nhỏ qua improve-harness.", "criterion": "Có record mới, check clean, và bạn chưa cho commit.", "avoid": "Cho phép push."},
+   {"task": "Đọc diff của ngày 6 và tự viết đánh giá: agent đã đi đúng luồng chưa.", "criterion": "Bạn quyết định được commit hay sửa tiếp, kèm lý do.", "avoid": "Bắt đầu một việc mới."}
+  ]
+ }
+}

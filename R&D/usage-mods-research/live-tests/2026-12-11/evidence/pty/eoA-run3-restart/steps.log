@@ -1,0 +1,7 @@
+spawning: ['C:\\Users\\DEV\\.local\\bin\\claude.exe', '--setting-sources', 'local', '--plugin-dir', 'C:/Users/DEV/.claude/local-marketplaces/nhatanhai-usage-mods/plugins/nhatanhai-effort-optimizer', '--model', 'sonnet', '--debug-file', 'C:/Users/DEV/AppData/Local/Temp/claude/0ed3496d66f1fae8/cee8dc8f-8ad5-40f1-9491-eb079ad1cec8/scratchpad/modtest/pty/eoA-debug.log']
+spawned pid 43868
+wait 'auto mode|shift\\+tab': ok 0.5s
+snap boot
+snap after6
+reader stop: EOFError('Pty is closed')
+done

@@ -1,0 +1,1108 @@
+diff --git a/Services/Basket/YGZ.Basket.Api/Controllers/BasketController.cs b/Services/Basket/YGZ.Basket.Api/Controllers/BasketController.cs
+index 9394d086e285f611733f181ae9c2c936d0964b3b..34a89650ed533b2e21e80300ddb7280ab8c09f60 100644
+--- a/Services/Basket/YGZ.Basket.Api/Controllers/BasketController.cs
++++ b/Services/Basket/YGZ.Basket.Api/Controllers/BasketController.cs
+@@ -1,8 +1,10 @@
+ ﻿using MapsterMapper;
+ using MediatR;
++using Microsoft.AspNetCore.Authorization;
+ using Microsoft.AspNetCore.Mvc;
+ using NSwag.Annotations;
+ using YGZ.Basket.Api.Contracts;
++using YGZ.Basket.Application.Abstractions.Data;
+ using YGZ.Basket.Application.ShoppingCarts.Commands.CheckoutBasket;
+ using YGZ.Basket.Application.ShoppingCarts.Commands.CheckoutBasketWithBlockchain;
+ using YGZ.Basket.Application.ShoppingCarts.Commands.DeleteBasket;
+@@ -13,6 +15,7 @@ using YGZ.Basket.Application.ShoppingCarts.Commands.StoreEventItem;
+ using YGZ.Basket.Application.ShoppingCarts.Commands.SyncBasket;
+ using YGZ.Basket.Application.ShoppingCarts.Queries.GetBasket;
+ using YGZ.Basket.Application.ShoppingCarts.Queries.GetCheckoutBasket;
++using YGZ.BuildingBlocks.Shared.Contracts.Baskets;
+ using YGZ.BuildingBlocks.Shared.Extensions;
+
+ namespace YGZ.Basket.Api.Controllers;
+@@ -28,12 +31,14 @@ public class BasketController : ApiController
+     private readonly ILogger<BasketController> _logger;
+     private readonly ISender _sender;
+     private readonly IMapper _mapper;
++    private readonly ICheckoutJournal _journal;
+
+-    public BasketController(ILogger<BasketController> logger, ISender sender, IMapper mapper)
++    public BasketController(ILogger<BasketController> logger, ISender sender, IMapper mapper, ICheckoutJournal journal)
+     {
+         _logger = logger;
+         _sender = sender;
+         _mapper = mapper;
++        _journal = journal;
+     }
+
+     [HttpPost()]
+@@ -116,7 +121,7 @@ public class BasketController : ApiController
+
+         var result = await _sender.Send(cmd, cancellationToken);
+
+-        return result.Match(onSuccess: result => Ok(result), onFailure: HandleFailure);
++        return result.Match(onSuccess: CheckoutResult, onFailure: HandleFailure);
+     }
+
+     [HttpPost("checkout/blockchain")]
+@@ -127,10 +132,29 @@ public class BasketController : ApiController
+
+         var result = await _sender.Send(cmd, cancellationToken);
+
+-        return result.Match(onSuccess: result => Ok(result), onFailure: HandleFailure);
++        return result.Match(onSuccess: CheckoutResult, onFailure: HandleFailure);
+     }
+
++    [Authorize]
++    [HttpGet("checkout/{orderId:guid}")]
++    public async Task<IActionResult> GetCheckoutStatus(Guid orderId, CancellationToken cancellationToken)
++    {
++        var response = await _journal.FindAsync(orderId, cancellationToken);
++        return response is null ? NotFound() : CheckoutResult(response);
++    }
+
++    private IActionResult CheckoutResult(CheckoutBasketResponse response)
++    {
++        if (response.Status != "Pending")
++        {
++            return Ok(response);
++        }
++
++        var path = Request.Path.ToString();
++        var checkoutIndex = path.LastIndexOf("/checkout", StringComparison.OrdinalIgnoreCase);
++        var prefix = checkoutIndex >= 0 ? path[..checkoutIndex] : path.TrimEnd('/');
++        return Accepted($"{Request.PathBase}{prefix}/checkout/{response.OrderId}", response);
++    }
+
+     [HttpDelete()]
+     //[ProtectedResource(Resources.RESOURCE_USERS, Scopes.DELETE_OWN)]
+diff --git b/Services/Basket/YGZ.Basket.Application/Abstractions/Data/ICheckoutJournal.cs b/Services/Basket/YGZ.Basket.Application/Abstractions/Data/ICheckoutJournal.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..80bd81c7f029fc124522563d22db8cc11e64e919
+--- /dev/null
++++ b/Services/Basket/YGZ.Basket.Application/Abstractions/Data/ICheckoutJournal.cs
+@@ -0,0 +1,21 @@
++using System.Security.Cryptography;
++using System.Text.Json;
++using YGZ.BuildingBlocks.Shared.Abstractions.Result;
++using YGZ.BuildingBlocks.Shared.Contracts.Baskets;
++using YGZ.BuildingBlocks.Messaging.IntegrationEvents.BasketService;
++
++namespace YGZ.Basket.Application.Abstractions.Data;
++
++public interface ICheckoutJournal
++{
++    Task<Result<CheckoutBasketResponse>?> ReplayAsync(Guid id, string requestHash, CancellationToken token);
++    Task<Result<CheckoutBasketResponse>> AcceptAsync(BasketCheckoutIntegrationEvent message,
++        string requestHash, CheckoutBasketResponse prepared, CancellationToken token);
++    Task<CheckoutBasketResponse?> FindAsync(Guid id, CancellationToken token);
++}
++
++public static class CheckoutIntent
++{
++    public static string Hash<T>(T request) =>
++        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(request)));
++}
+diff --git a/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs b/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs
+index 1ca79daac6b8bb458cf81f8d588a8b4ba0f792b2..bcd914b7f61fd45833a1b1d3e1709db6069066e7 100644
+--- a/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs
++++ b/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs
+@@ -1,5 +1,4 @@
+ ﻿using Grpc.Core;
+-using MassTransit;
+ using Microsoft.AspNetCore.Http;
+ using Microsoft.Extensions.Logging;
+ using YGZ.Basket.Application.Abstractions.Data;
+@@ -25,7 +24,7 @@ public sealed record CheckoutBasketHandler : ICommandHandler<CheckoutBasketComma
+ {
+     private readonly ILogger<CheckoutBasketHandler> _logger;
+     private readonly IBasketRepository _basketRepository;
+-    private readonly IPublishEndpoint _publishIntegrationEvent;
++    private readonly ICheckoutJournal _journal;
+     private readonly DiscountProtoService.DiscountProtoServiceClient _discountProtoServiceClient;
+     private readonly CatalogProtoService.CatalogProtoServiceClient _catalogProtoServiceClient;
+     private readonly IUserHttpContext _userContext;
+@@ -37,7 +36,7 @@ public sealed record CheckoutBasketHandler : ICommandHandler<CheckoutBasketComma
+     private const string _defaultBranchId = "664357a235e84033bbd0e6b6";
+
+     public CheckoutBasketHandler(IBasketRepository basketRepository,
+-                                 IPublishEndpoint publishEndpoint,
++                                 ICheckoutJournal journal,
+                                  IUserHttpContext userContext,
+                                  ITenantHttpContext tenantContext,
+                                  DiscountProtoService.DiscountProtoServiceClient discountProtoServiceClient,
+@@ -48,7 +47,7 @@ public sealed record CheckoutBasketHandler : ICommandHandler<CheckoutBasketComma
+                                  CatalogProtoService.CatalogProtoServiceClient catalogProtoServiceClient)
+     {
+         _basketRepository = basketRepository;
+-        _publishIntegrationEvent = publishEndpoint;
++        _journal = journal;
+         _userContext = userContext;
+         _tenantContext = tenantContext;
+         _discountProtoServiceClient = discountProtoServiceClient;
+@@ -74,6 +73,16 @@ public sealed record CheckoutBasketHandler : ICommandHandler<CheckoutBasketComma
+         var tenantId = _tenantContext.GetTenantId() ?? _defaultTenantId;
+         var branchId = _tenantContext.GetBranchId() ?? _defaultBranchId;
+
++        var requestHash = CheckoutIntent.Hash(request);
++        if (request.CheckoutId is Guid checkoutId)
++        {
++            var replay = await _journal.ReplayAsync(checkoutId, requestHash, cancellationToken);
++            if (replay is not null)
++            {
++                return replay;
++            }
++        }
++
+         // 1. check basket
+         // 1.1. return error if cart is empty or null
+         // 1.2. return error if no items selected
+@@ -399,19 +408,15 @@ public sealed record CheckoutBasketHandler : ICommandHandler<CheckoutBasketComma
+                 return Errors.Payment.Invalid;
+         }
+
+-        _logger.LogWarning("###[CommandHandler:{CommandHandler}][IntegrationEvent:{IntegrationEvent}]### Parameters: {@Parameters}",
+-            nameof(CheckoutBasketHandler), nameof(BasketCheckoutIntegrationEvent), integrationEventMessage);
+-        await _publishIntegrationEvent.Publish(integrationEventMessage, cancellationToken);
+-
+-        await _basketRepository.DeleteSelectedItemsBasketAsync(userEmail, cancellationToken);
+-
+-        return new CheckoutBasketResponse()
++        var preparedResponse = new CheckoutBasketResponse()
+         {
+             OrderId = orderId.ToString(),
+             CartItems = checkoutShoppingCart.CartItems.Select(item => item.ToResponse()).ToList(),
+             PaymentRedirectUrl = paymentRedirectUrl,
+             OrderDetailsRedirectUrl = orderDetailsRedirectUrl
+         };
++
++        return await _journal.AcceptAsync(integrationEventMessage, requestHash, preparedResponse, cancellationToken);
+     }
+
+     private ShoppingCart HandleFinalCart(ShoppingCart cart, CouponModel coupon)
+diff --git a/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs b/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs
+index 82691ad50b0c0df1787ed1ee137c8c0dfc28c4a0..e6ddb5affcbae04db4d9ba6ea42038976939c3c3 100644
+--- a/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs
++++ b/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs
+@@ -1,5 +1,4 @@
+ ﻿using Grpc.Core;
+-using MassTransit;
+ using Microsoft.Extensions.Logging;
+ using YGZ.Basket.Application.Abstractions.Data;
+ using YGZ.Basket.Domain.Core.Errors;
+@@ -22,7 +21,7 @@ public class CheckoutBasketWithBlockchainHandler : ICommandHandler<CheckoutBaske
+ {
+     private readonly ILogger<CheckoutBasketWithBlockchainHandler> _logger;
+     private readonly IBasketRepository _basketRepository;
+-    private readonly IPublishEndpoint _publishIntegrationEvent;
++    private readonly ICheckoutJournal _journal;
+     private readonly DiscountProtoService.DiscountProtoServiceClient _discountProtoServiceClient;
+     private readonly CatalogProtoService.CatalogProtoServiceClient _catalogProtoServiceClient;
+     private readonly IUserHttpContext _userContext;
+@@ -31,7 +30,7 @@ public class CheckoutBasketWithBlockchainHandler : ICommandHandler<CheckoutBaske
+     private const string _defaultBranchId = "664357a235e84033bbd0e6b6";
+
+     public CheckoutBasketWithBlockchainHandler(IBasketRepository basketRepository,
+-                                               IPublishEndpoint publishEndpoint,
++                                               ICheckoutJournal journal,
+                                                IUserHttpContext userContext,
+                                                ITenantHttpContext tenantContext,
+                                                DiscountProtoService.DiscountProtoServiceClient discountProtoServiceClient,
+@@ -39,7 +38,7 @@ public class CheckoutBasketWithBlockchainHandler : ICommandHandler<CheckoutBaske
+                                                ILogger<CheckoutBasketWithBlockchainHandler> logger)
+     {
+         _basketRepository = basketRepository;
+-        _publishIntegrationEvent = publishEndpoint;
++        _journal = journal;
+         _userContext = userContext;
+         _tenantContext = tenantContext;
+         _discountProtoServiceClient = discountProtoServiceClient;
+@@ -58,6 +57,23 @@ public class CheckoutBasketWithBlockchainHandler : ICommandHandler<CheckoutBaske
+         var tenantId = _tenantContext.GetTenantId() ?? _defaultTenantId;
+         var branchId = _tenantContext.GetBranchId() ?? _defaultBranchId;
+
++        var parseOrderIdResult = Guid.TryParse(request.CryptoUUID, out var orderId);
++
++        if (!parseOrderIdResult || orderId == Guid.Empty)
++        {
++            _logger.LogError(":::[Handler Error]::: Method: {MethodName}, Error message: {Message}, Parameters: {@Parameters}",
++                nameof(Handle), "Invalid crypto UUID format", new { cryptoUUID = request.CryptoUUID, userEmail });
++
++            return Errors.Basket.InvalidCryptoUUID;
++        }
++
++        var requestHash = CheckoutIntent.Hash(request);
++        var replay = await _journal.ReplayAsync(orderId, requestHash, cancellationToken);
++        if (replay is not null)
++        {
++            return replay;
++        }
++
+         // 1. check basket
+         // 1.1. return error if cart is empty or null
+         // 1.2. return error if no items selected
+@@ -297,17 +313,6 @@ public class CheckoutBasketWithBlockchainHandler : ICommandHandler<CheckoutBaske
+             }
+         }
+
+-
+-        var parseOrderIdResult = Guid.TryParse(request.CryptoUUID, out var orderId);
+-
+-        if (!parseOrderIdResult || orderId == Guid.Empty)
+-        {
+-            _logger.LogError(":::[Handler Error]::: Method: {MethodName}, Error message: {Message}, Parameters: {@Parameters}",
+-                nameof(Handle), "Invalid crypto UUID format", new { cryptoUUID = request.CryptoUUID, userEmail });
+-
+-            return Errors.Basket.InvalidCryptoUUID;
+-        }
+-
+         var orderItems = checkoutShoppingCart.CartItems
+             .Select(x => x.ToCheckoutItemIntegrationEvent())
+             .ToList();
+@@ -340,20 +345,14 @@ public class CheckoutBasketWithBlockchainHandler : ICommandHandler<CheckoutBaske
+             }
+         };
+
+-
+-
+-        _logger.LogWarning("###[CommandHandler:{CommandHandler}][IntegrationEvent:{IntegrationEvent}]### Parameters: {@Parameters}", 
+-            nameof(CheckoutBasketWithBlockchainHandler), nameof(BasketCheckoutIntegrationEvent), integrationEventMessage);
+-        await _publishIntegrationEvent.Publish(integrationEventMessage, cancellationToken);
+-
+-        await _basketRepository.DeleteSelectedItemsBasketAsync(userEmail, cancellationToken);
+-
+-        return new CheckoutBasketResponse()
++        var preparedResponse = new CheckoutBasketResponse()
+         {
+             OrderId = orderId.ToString(),
+             CartItems = checkoutShoppingCart.CartItems.Select(item => item.ToResponse()).ToList(),
+             OrderDetailsRedirectUrl = $"/account/orders/{orderId}"
+         };
++
++        return await _journal.AcceptAsync(integrationEventMessage, requestHash, preparedResponse, cancellationToken);
+     }
+
+     private ShoppingCart HandleFinalCart(ShoppingCart cart, CouponModel coupon)
+diff --git a/Services/Basket/YGZ.Basket.Infrastructure/DependencyInjection.cs b/Services/Basket/YGZ.Basket.Infrastructure/DependencyInjection.cs
+index 63516cbb72414fc330b7875756ed4c81bec2f6b8..f4c220c6eb70cb0991177edb1c92b90848652dad 100644
+--- a/Services/Basket/YGZ.Basket.Infrastructure/DependencyInjection.cs
++++ b/Services/Basket/YGZ.Basket.Infrastructure/DependencyInjection.cs
+@@ -1,4 +1,5 @@
+ ﻿using Marten;
++using YGZ.Basket.Infrastructure.Persistence;
+ using Microsoft.Extensions.Configuration;
+ using Microsoft.Extensions.DependencyInjection;
+ using Weasel.Core;
+@@ -29,6 +30,9 @@ public static class DependencyInjection
+         services.Configure<MomoSettings>(configuration.GetSection(MomoSettings.SettingKey));
+         services.Configure<WebClientSettings>(configuration.GetSection(WebClientSettings.SettingKey));
+
++        services.AddScoped<ICheckoutJournal, CheckoutJournal>();
++        services.AddScoped<CheckoutStore>();
++        services.AddHostedService<CheckoutDispatcher>();
+         services.AddScoped<IBasketRepository, BasketRepository>();
+         services.Decorate<IBasketRepository, CachedBasketRepository>();
+         services.AddScoped<ISKUPriceCache, SKUPriceCacheRepository>();
+@@ -58,7 +62,8 @@ public static class DependencyInjection
+         {
+             options.Connection(connectionString);
+             options.AutoCreateSchemaObjects = AutoCreate.CreateOrUpdate;
+-            options.Schema.For<ShoppingCart>().Identity(x => x.UserEmail);
++            options.Schema.For<ShoppingCart>().Identity(x => x.UserEmail).UseOptimisticConcurrency(true);
++            options.Schema.For<PendingCheckout>().UseOptimisticConcurrency(true);
+
+         }).UseLightweightSessions();
+
+diff --git b/Services/Basket/YGZ.Basket.Infrastructure/Persistence/CheckoutDispatcher.cs b/Services/Basket/YGZ.Basket.Infrastructure/Persistence/CheckoutDispatcher.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..914c506525a5a3eb1bb6d5829ff05ee606dee2fd
+--- /dev/null
++++ b/Services/Basket/YGZ.Basket.Infrastructure/Persistence/CheckoutDispatcher.cs
+@@ -0,0 +1,50 @@
++using MassTransit;
++using Microsoft.Extensions.DependencyInjection;
++using Microsoft.Extensions.Hosting;
++using Microsoft.Extensions.Logging;
++using YGZ.BuildingBlocks.Messaging.IntegrationEvents.BasketService;
++
++namespace YGZ.Basket.Infrastructure.Persistence;
++
++// The checkout document is also the durable outbox. A crashed dispatcher
++// loses only its lease. A request timeout never authorizes a cart restore.
++public sealed class CheckoutDispatcher(IServiceScopeFactory scopes, ILogger<CheckoutDispatcher> log)
++    : BackgroundService
++{
++    protected override async Task ExecuteAsync(CancellationToken token)
++    {
++        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(2));
++        do
++        {
++            try { await DispatchAsync(token); }
++            catch (Exception ex) when (!token.IsCancellationRequested)
++            { log.LogWarning(ex, "Checkout polling failed, retrying"); }
++        } while (await timer.WaitForNextTickAsync(token));
++    }
++
++    public async Task DispatchAsync(CancellationToken token)
++    {
++        await using var listScope = scopes.CreateAsyncScope();
++        var due = await listScope.ServiceProvider.GetRequiredService<CheckoutStore>().DueAsync(token);
++        await Parallel.ForEachAsync(due, new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = token },
++            async (id, ct) => {
++                try
++                {
++                    await using var scope = scopes.CreateAsyncScope();
++                    var services = scope.ServiceProvider;
++                    var queue = services.GetRequiredService<CheckoutStore>();
++                    var checkout = await queue.LeaseAsync(id, ct);
++                    if (checkout == null) return;
++                    var reply = checkout.Cart.PromotionType == "COUPON"
++                        ? (await services.GetRequiredService<IRequestClient<CheckoutSubmission>>()
++                            .GetResponse<CheckoutOutcome>(new CheckoutSubmission(checkout), ct)).Message
++                        : (await services.GetRequiredService<IRequestClient<OrderWork>>()
++                            .GetResponse<CheckoutOutcome>(new OrderWork(id, null, checkout, false), ct)).Message;
++                    if (reply.OrderId != id) throw new InvalidOperationException("Mismatched checkout receipt");
++                    await queue.CompleteAsync(reply, ct);
++                }
++                catch (Exception ex) when (!ct.IsCancellationRequested)
++                { log.LogWarning(ex, "Checkout {OrderId} stays pending until the next attempt", id); }
++            });
++    }
++}
+diff --git b/Services/Basket/YGZ.Basket.Infrastructure/Persistence/CheckoutJournal.cs b/Services/Basket/YGZ.Basket.Infrastructure/Persistence/CheckoutJournal.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..84809d9eac9b77ca22d19f52b2b495d477250143
+--- /dev/null
++++ b/Services/Basket/YGZ.Basket.Infrastructure/Persistence/CheckoutJournal.cs
+@@ -0,0 +1,174 @@
++using Marten;
++using Microsoft.Extensions.Caching.Distributed;
++using Microsoft.Extensions.Logging;
++using YGZ.Basket.Application.Abstractions.Data;
++using YGZ.Basket.Domain.ShoppingCart;
++using YGZ.Basket.Domain.ShoppingCart.Entities;
++using YGZ.BuildingBlocks.Messaging.IntegrationEvents.BasketService;
++using YGZ.BuildingBlocks.Shared.Abstractions.HttpContext;
++using YGZ.BuildingBlocks.Shared.Abstractions.Result;
++using YGZ.BuildingBlocks.Shared.Contracts.Baskets;
++using YGZ.BuildingBlocks.Shared.Errors;
++
++namespace YGZ.Basket.Infrastructure.Persistence;
++
++public sealed class PendingCheckout
++{
++    public Guid Id { get; init; }
++    public required string RequestHash { get; init; }
++    public required BasketCheckoutIntegrationEvent Message { get; init; }
++    public required List<ShoppingCartItem> Selected { get; init; }
++    public required List<CartItemResponse> Items { get; init; }
++    public string? PaymentUrl { get; init; }
++    public string? DetailsUrl { get; init; }
++    public string Status { get; set; } = CheckoutOutcome.Pending;
++    public long NextAttempt { get; set; } = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
++    public bool InvalidateCache { get; set; } = true;
++
++    public CheckoutBasketResponse Response() => new() {
++        OrderId = Id.ToString(), CartItems = Items, Status = Status,
++        PaymentRedirectUrl = Status == CheckoutOutcome.Confirmed ? PaymentUrl : null,
++        OrderDetailsRedirectUrl = Status == CheckoutOutcome.Confirmed ? DetailsUrl : null
++    };
++}
++
++public sealed class CheckoutJournal(IDocumentStore store, CheckoutStore queue,
++    IUserHttpContext user, ITenantHttpContext tenant) : ICheckoutJournal
++{
++    bool Owns(BasketCheckoutIntegrationEvent message) =>
++        message.CustomerId == user.GetUserId() && message.CustomerEmail == user.GetUserEmail()
++        && message.TenantId == (tenant.GetTenantId() ?? "664355f845e56534956be32b")
++        && message.BranchId == (tenant.GetBranchId() ?? "664357a235e84033bbd0e6b6");
++
++    static Error Conflict() => Error.BadRequest("Checkout.Conflict", "Checkout key or basket changed", "BasketService");
++
++    public async Task<CheckoutBasketResponse?> FindAsync(Guid id, CancellationToken token)
++    {
++        await using var session = store.QuerySession();
++        var entry = await session.LoadAsync<PendingCheckout>(id, token);
++        return entry != null && Owns(entry.Message) ? entry.Response() : null;
++    }
++
++    public async Task<Result<CheckoutBasketResponse>?> ReplayAsync(Guid id, string requestHash, CancellationToken token)
++    {
++        await using var session = store.QuerySession();
++        var entry = await session.LoadAsync<PendingCheckout>(id, token);
++        if (entry == null) return null;
++        if (!Owns(entry.Message) || requestHash != entry.RequestHash)
++            return Result<CheckoutBasketResponse>.Failure(Conflict());
++        return Result<CheckoutBasketResponse>.Success(entry.Response());
++    }
++
++    public async Task<Result<CheckoutBasketResponse>> AcceptAsync(BasketCheckoutIntegrationEvent message,
++        string requestHash, CheckoutBasketResponse prepared, CancellationToken token)
++    {
++        if (!Owns(message) || message.OrderId == Guid.Empty) return Conflict();
++        var existing = await ReplayAsync(message.OrderId, requestHash, token);
++        if (existing != null) return existing;
++        await using var session = store.LightweightSession();
++        // Reload the durable basket because price calculation mutates the caller's copy.
++        var cart = await session.LoadAsync<ShoppingCart>(message.CustomerEmail, token);
++        if (cart == null) return Conflict();
++        var selected = new List<ShoppingCartItem>();
++        foreach (var item in message.Cart.OrderItems)
++        {
++            var line = cart.CartItems.SingleOrDefault(x => x.SkuId == item.SkuId && x.IsSelected);
++            if (line == null || line.ModelId != item.ModelId || line.Quantity != item.Quantity ||
++                line.UnitPrice != item.UnitPrice || line.IsOutOfStock || selected.Contains(line)) return Conflict();
++            selected.Add(line);
++        }
++        if (selected.Count == 0) return Conflict();
++        var entry = new PendingCheckout {
++            Id = message.OrderId, Message = message, RequestHash = requestHash,
++            Selected = selected, Items = prepared.CartItems,
++            PaymentUrl = prepared.PaymentRedirectUrl, DetailsUrl = prepared.OrderDetailsRedirectUrl
++        };
++        cart.CartItems.RemoveAll(selected.Contains);
++        session.Update(cart);
++        session.Insert(entry);
++        try { await session.SaveChangesAsync(token); }
++        catch (Exception) when (!token.IsCancellationRequested)
++        {
++            // A concurrent submission can win the unique ID. Re-read its committed result.
++            var winner = await ReplayAsync(message.OrderId, requestHash, token);
++            if (winner != null) return winner;
++            throw;
++        }
++        await queue.InvalidateAsync(entry.Id, token);
++        return entry.Response();
++    }
++}
++
++public sealed class CheckoutStore(IDocumentStore store, IDistributedCache cache, ILogger<CheckoutStore> log)
++{
++    public async Task InvalidateAsync(Guid id, CancellationToken token)
++    {
++        try
++        {
++            await using var session = store.LightweightSession();
++            var entry = await session.LoadAsync<PendingCheckout>(id, token);
++            if (entry == null || !entry.InvalidateCache) return;
++            await cache.RemoveAsync(entry.Message.CustomerEmail, token);
++            entry.InvalidateCache = false;
++            session.Update(entry);
++            await session.SaveChangesAsync(token);
++        }
++        catch (Exception ex) when (!token.IsCancellationRequested)
++        {
++            log.LogWarning(ex, "Will retry basket cache invalidation for checkout {OrderId}", id);
++        }
++    }
++
++    public async Task<List<Guid>> DueAsync(CancellationToken token)
++    {
++        await using var session = store.QuerySession();
++        var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
++        var due = await session.Query<PendingCheckout>()
++            .Where(x => (x.Status == CheckoutOutcome.Pending || x.InvalidateCache) && x.NextAttempt <= now)
++            .OrderBy(x => x.NextAttempt).Take(32).Select(x => x.Id).ToListAsync(token);
++        return due.ToList();
++    }
++
++    public async Task<BasketCheckoutIntegrationEvent?> LeaseAsync(Guid id, CancellationToken token)
++    {
++        await using var session = store.LightweightSession();
++        var entry = await session.LoadAsync<PendingCheckout>(id, token);
++        if (entry == null || entry.NextAttempt > DateTimeOffset.UtcNow.ToUnixTimeSeconds()) return null;
++        entry.NextAttempt = DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 30;
++        session.Update(entry);
++        await session.SaveChangesAsync(token);
++        if (entry.InvalidateCache) await InvalidateAsync(id, token);
++        return entry.Status == CheckoutOutcome.Pending ? entry.Message : null;
++    }
++
++    public async Task CompleteAsync(CheckoutOutcome reply, CancellationToken token)
++    {
++        if (reply.Status is not (CheckoutOutcome.Confirmed or CheckoutOutcome.Failed)) return;
++        await using var session = store.LightweightSession();
++        var entry = await session.LoadAsync<PendingCheckout>(reply.OrderId, token);
++        if (entry == null || entry.Status != CheckoutOutcome.Pending) return;
++        if (reply.Status == CheckoutOutcome.Failed)
++        {
++            var email = entry.Message.CustomerEmail;
++            var cart = await session.LoadAsync<ShoppingCart>(email, token);
++            var fresh = cart == null;
++            cart ??= new ShoppingCart { UserEmail = email };
++            foreach (var line in entry.Selected)
++            {
++                var newer = cart.CartItems.FirstOrDefault(x=>x.SkuId == line.SkuId);
++                if (newer == null) cart.CartItems.Add(line);
++                else newer.Quantity = checked(newer.Quantity + line.Quantity);
++            }
++            cart.CartItems = cart.CartItems.OrderBy(x=>x.Order).ToList();
++            if (fresh) session.Insert(cart);
++            else session.Update(cart);
++            entry.InvalidateCache = true;
++        }
++        entry.Status = reply.Status;
++        entry.Selected.Clear();
++        session.Update(entry);
++        // Marten checks versions on both documents. A lost race rolls back the entire restore.
++        await session.SaveChangesAsync(token);
++        if (entry.InvalidateCache) await InvalidateAsync(entry.Id, token);
++    }
++}
+diff --git b/Services/BuildingBlocks/YGZ.BuildingBlocks.Messaging/IntegrationEvents/BasketService/CheckoutDelivery.cs b/Services/BuildingBlocks/YGZ.BuildingBlocks.Messaging/IntegrationEvents/BasketService/CheckoutDelivery.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4869dabd7c5492fa57aabb1f4fa6512242d6224f
+--- /dev/null
++++ b/Services/BuildingBlocks/YGZ.BuildingBlocks.Messaging/IntegrationEvents/BasketService/CheckoutDelivery.cs
+@@ -0,0 +1,15 @@
++namespace YGZ.BuildingBlocks.Messaging.IntegrationEvents.BasketService;
++
++// A reply must refer to the same durable order key. Missing is a probe
++// result only. Only an explicit failure permits compensation.
++public sealed record CheckoutSubmission(BasketCheckoutIntegrationEvent Checkout);
++public sealed record OrderWork(Guid OrderId, string? CouponId,
++    BasketCheckoutIntegrationEvent? Checkout, bool ProbeOnly);
++public sealed record CheckoutOutcome(Guid OrderId, string Status)
++{
++    public const string Pending = "Pending";
++    public const string Confirmed = "Confirmed";
++    public const string Failed = "Failed";
++    public const string Missing = "Missing";
++    public const string Conflict = "Conflict";
++}
+diff --git a/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Contracts/Baskets/CheckoutBasketResponse.cs b/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Contracts/Baskets/CheckoutBasketResponse.cs
+index 4606add974fab9609208f77dd024f0b8979444c8..61b3723849001b7453e8b80a04c5a75695bf6127 100644
+--- a/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Contracts/Baskets/CheckoutBasketResponse.cs
++++ b/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Contracts/Baskets/CheckoutBasketResponse.cs
+@@ -9,6 +9,7 @@ namespace YGZ.BuildingBlocks.Shared.Contracts.Baskets;
+ public sealed record CheckoutBasketResponse()
+ {
+     public required string OrderId { get; init; }
++    public string Status { get; init; } = "Pending";
+     public required List<CartItemResponse> CartItems { get; init; }
+     public string? PaymentRedirectUrl { get; init; }
+     public string? OrderDetailsRedirectUrl { get; init; }
+diff --git b/Services/Discount/YGZ.Discount.Application/Coupons/CheckoutConsumer.cs b/Services/Discount/YGZ.Discount.Application/Coupons/CheckoutConsumer.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..90b77aa401103c5255225f50dfda3532b93e67ff
+--- /dev/null
++++ b/Services/Discount/YGZ.Discount.Application/Coupons/CheckoutConsumer.cs
+@@ -0,0 +1,114 @@
++using System.Text.Json;
++using MassTransit;
++using MediatR;
++using Microsoft.EntityFrameworkCore;
++using Microsoft.Extensions.DependencyInjection;
++using Microsoft.Extensions.Hosting;
++using Microsoft.Extensions.Logging;
++using YGZ.BuildingBlocks.Messaging.IntegrationEvents.BasketService;
++using YGZ.Discount.Application.Coupons.Commands.UpdateCouponQuantity;
++using YGZ.Discount.Infrastructure.Persistence;
++
++namespace YGZ.Discount.Application.Coupons;
++
++public sealed class CheckoutConsumer(CouponCoordinator coordinator) : IConsumer<CheckoutSubmission>
++{
++    public async Task Consume(ConsumeContext<CheckoutSubmission> context)
++    {
++        var result = await coordinator.ProcessAsync(context.Message.Checkout, context.CancellationToken);
++        await context.RespondAsync(result);
++    }
++}
++
++public sealed class CouponCoordinator(DiscountDbContext db, ISender sender, IRequestClient<OrderWork> ordering)
++{
++    async Task<string> RequestAsync(OrderWork request, CancellationToken ct)
++    {
++        var reply = (await ordering.GetResponse<CheckoutOutcome>(request, ct)).Message;
++        if (reply.OrderId != request.OrderId) throw new InvalidOperationException("Mismatched order response");
++        return reply.Status;
++    }
++
++    public async Task<CheckoutOutcome> ProcessAsync(BasketCheckoutIntegrationEvent message, CancellationToken ct)
++    {
++        var id = message.OrderId;
++        var work = new OrderWork(id, message.Cart.PromotionId, message, true);
++        async Task<bool> Debit()
++        {
++            var result = await sender.Send(new UseCouponCommand { CouponId = message.Cart.PromotionId! }, ct);
++            if (result.IsFailure && result.Error.Code == "Coupon.UseFailed")
++                throw new InvalidOperationException("Debit unavailable");
++            return result.IsSuccess && result.Response;
++        }
++        async Task<bool> Exists() => await RequestAsync(work, ct) switch {
++            CheckoutOutcome.Confirmed => true,
++            CheckoutOutcome.Missing => false,
++            _ => throw new InvalidOperationException("Order ownership or state unresolved")
++        };
++        async Task<bool> Save() => await RequestAsync(work with { ProbeOnly = false }, ct) switch {
++            CheckoutOutcome.Confirmed => true,
++            CheckoutOutcome.Failed => false,
++            _ => throw new InvalidOperationException("Order outcome unresolved")
++        };
++        var outcome = await CouponClaims.Deliver(db, message, Debit, Exists, Save);
++        return new CheckoutOutcome(id, outcome switch {
++            "committed" or "replayed" or "recovered" => CheckoutOutcome.Confirmed,
++            "rejected" or "unavailable" or "invalid" => CheckoutOutcome.Failed,
++            _ => CheckoutOutcome.Conflict
++        });
++    }
++
++    public async Task RecoverAsync(HeldClaim claim, CancellationToken ct)
++    {
++        if (claim.Payload != null)
++        {
++            var message = JsonSerializer.Deserialize<BasketCheckoutIntegrationEvent>(claim.Payload);
++            if (message == null || message.OrderId != claim.OrderId ||
++                message.Cart.PromotionId != claim.CouponId.ToString())
++                throw new InvalidOperationException("Claim identity mismatch");
++            await ProcessAsync(message, ct);
++            return;
++        }
++
++        // An older claim has no replay data. Never infer a rollback from a missing response.
++        var state = await RequestAsync(new OrderWork(claim.OrderId, claim.CouponId.ToString(), null, true), ct);
++        if (state != CheckoutOutcome.Confirmed)
++            throw new InvalidOperationException("Legacy claim requires an authoritative order result");
++        await db.Database.ExecuteSqlInterpolatedAsync($"""
++            UPDATE coupon_claims SET state='confirmed'
++            WHERE order_id={claim.OrderId} AND coupon_id={claim.CouponId} AND state='held'
++            """,ct);
++    }
++}
++
++public sealed class HeldCouponReconciler(IServiceScopeFactory scopes, ILogger<HeldCouponReconciler> log)
++    : BackgroundService
++{
++    protected override async Task ExecuteAsync(CancellationToken token)
++    {
++        var ready = false;
++        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(2));
++        do
++        {
++            try
++            {
++                await using var scope = scopes.CreateAsyncScope();
++                var db = scope.ServiceProvider.GetRequiredService<DiscountDbContext>();
++                if (!ready) { await CouponClaims.Initialize(db); ready = true; }
++                var batch = await CouponClaims.LeaseDueAsync(db, token);
++                await Parallel.ForEachAsync(batch, new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = token },
++                    async (claim,ct) => {
++                        try
++                        {
++                            await using var unit = scopes.CreateAsyncScope();
++                            await unit.ServiceProvider.GetRequiredService<CouponCoordinator>().RecoverAsync(claim, ct);
++                        }
++                        catch (Exception ex) when (!ct.IsCancellationRequested)
++                        { log.LogWarning(ex, "Unresolved coupon claim for order {OrderId}", claim.OrderId); }
++                    });
++            }
++            catch (Exception ex) when (!token.IsCancellationRequested)
++            { log.LogWarning(ex, "Coupon recovery scan failed, retrying"); }
++        } while (await timer.WaitForNextTickAsync(token));
++    }
++}
+diff --git a/Services/Discount/YGZ.Discount.Application/DependencyInjection.cs b/Services/Discount/YGZ.Discount.Application/DependencyInjection.cs
+index 133b8b477069bf2b9c0ac05b277f86a0ffec2188..70bdcd7f995c6e2cad0cf95982d88a98adb04e6f 100644
+--- a/Services/Discount/YGZ.Discount.Application/DependencyInjection.cs
++++ b/Services/Discount/YGZ.Discount.Application/DependencyInjection.cs
+@@ -1,4 +1,5 @@
+ ﻿using System.Reflection;
++using YGZ.Discount.Application.Coupons;
+ using Microsoft.Extensions.Configuration;
+ using Microsoft.Extensions.DependencyInjection;
+ using Microsoft.FeatureManagement;
+@@ -13,6 +14,9 @@ public static class DependencyInjection
+     {
+         var assembly = Assembly.GetExecutingAssembly();
+
++        services.AddScoped<CouponCoordinator>();
++        services.AddHostedService<HeldCouponReconciler>();
++
+         // Add MediatR
+         services.AddMediatR(configuration => configuration.RegisterServicesFromAssembly(assembly));
+
+diff --git a/Services/Discount/YGZ.Discount.Infrastructure/Persistence/CouponClaims.cs b/Services/Discount/YGZ.Discount.Infrastructure/Persistence/CouponClaims.cs
+index c9719b672065b66df722be90dc51bad4e524e6cd..31cc4c500dba71c2b72b1ba5055a519741b4bfbe 100644
+--- a/Services/Discount/YGZ.Discount.Infrastructure/Persistence/CouponClaims.cs
++++ b/Services/Discount/YGZ.Discount.Infrastructure/Persistence/CouponClaims.cs
+@@ -5,17 +5,37 @@ using YGZ.BuildingBlocks.Messaging.IntegrationEvents.BasketService;
+
+ namespace YGZ.Discount.Infrastructure.Persistence;
+
+-// Phase 11 pilot. The local checkout host binds debit to the current Discount context,
+-// and invokes the real Ordering consumer with a separate context and transaction.
++public sealed class HeldClaim
++{
++    public Guid OrderId { get; set; }
++    public Guid CouponId { get; set; }
++    public string? Payload { get; set; }
++}
++
+ public static class CouponClaims
+ {
+     public static Task Initialize(DiscountDbContext db) => db.Database.ExecuteSqlRawAsync("""
+-        CREATE TABLE coupon_claims (
++        CREATE TABLE IF NOT EXISTS coupon_claims (
+             order_id uuid PRIMARY KEY, coupon_id uuid NOT NULL REFERENCES "Coupons"("Id"),
+             intent text NOT NULL, state text NOT NULL CHECK (state IN ('held','confirmed','released'))
+-        )
++        );
++        ALTER TABLE coupon_claims ADD COLUMN IF NOT EXISTS payload text;
++        ALTER TABLE coupon_claims ADD COLUMN IF NOT EXISTS retry_at timestamptz NOT NULL DEFAULT now();
++        CREATE INDEX IF NOT EXISTS ix_coupon_claims_due ON coupon_claims(retry_at) WHERE state='held';
+         """);
+
++    // Lease a bounded batch. Locks held by live deliveries or another replica are skipped.
++    public static Task<List<HeldClaim>> LeaseDueAsync(DiscountDbContext db, CancellationToken token) =>
++        db.Database.SqlQueryRaw<HeldClaim>("""
++            WITH due AS (
++                SELECT order_id FROM coupon_claims WHERE state='held' AND retry_at<=now()
++                ORDER BY retry_at, order_id LIMIT 32 FOR UPDATE SKIP LOCKED
++            )
++            UPDATE coupon_claims c SET retry_at=now()+interval '30 seconds'
++            FROM due WHERE c.order_id=due.order_id AND c.state='held'
++            RETURNING c.order_id AS "OrderId", c.coupon_id AS "CouponId", c.payload AS "Payload"
++            """).ToListAsync(token);
++
+     public static async Task<string> Deliver(DiscountDbContext db, BasketCheckoutIntegrationEvent message,
+         Func<Task<bool>> debit, Func<Task<bool>> orderExists, Func<Task<bool>> save)
+     {
+@@ -36,8 +56,9 @@ public static class CouponClaims
+         await using (var tx = await db.Database.BeginTransactionAsync())
+         {
+             var added = await db.Database.ExecuteSqlInterpolatedAsync($"""
+-                INSERT INTO coupon_claims(order_id,coupon_id,intent,state)
+-                VALUES ({key},{coupon},{intent},'held') ON CONFLICT (order_id) DO NOTHING
++                INSERT INTO coupon_claims(order_id,coupon_id,intent,state,payload,retry_at)
++                VALUES ({key},{coupon},{intent},'held',{JsonSerializer.Serialize(message)},now()+interval '3 seconds')
++                ON CONFLICT (order_id) DO NOTHING
+                 """);
+             if (added == 1)
+             {
+@@ -74,7 +95,7 @@ public static class CouponClaims
+         }
+         var result = committed ? "confirmed" : "released";
+         var changed = await db.Database.ExecuteSqlInterpolatedAsync($"""
+-            UPDATE coupon_claims SET state={result} WHERE order_id={key} AND state='held'
++            UPDATE coupon_claims SET state={result},payload=NULL WHERE order_id={key} AND state='held'
+             """);
+         if (changed != 1) throw new InvalidOperationException("Missing pending claim");
+         await finish.CommitAsync();
+diff --git a/Services/Ordering/YGZ.Ordering.Application/Orders/Events/Integrations/BasketCheckoutIntegrationEventHandler.cs b/Services/Ordering/YGZ.Ordering.Application/Orders/Events/Integrations/BasketCheckoutIntegrationEventHandler.cs
+index 014cfa676f02d603dbf8e85799359d0227f6aaf0..6660c8605ef30d50f56a3eccf352166b221938f8 100644
+--- a/Services/Ordering/YGZ.Ordering.Application/Orders/Events/Integrations/BasketCheckoutIntegrationEventHandler.cs
++++ b/Services/Ordering/YGZ.Ordering.Application/Orders/Events/Integrations/BasketCheckoutIntegrationEventHandler.cs
+@@ -1,6 +1,4 @@
+-﻿
+-
+-using MassTransit;
++﻿using MassTransit;
+ using MediatR;
+ using Microsoft.Extensions.Logging;
+ using YGZ.BuildingBlocks.Messaging.IntegrationEvents.BasketService;
+@@ -40,7 +38,7 @@ public class BasketCheckoutIntegrationEventHandler : IConsumer<BasketCheckoutInt
+         }
+     }
+
+-    private CreateOrderCommand MapToCreateOrderCommand(BasketCheckoutIntegrationEvent context)
++    internal static CreateOrderCommand MapToCreateOrderCommand(BasketCheckoutIntegrationEvent context)
+     {
+         var shippingAddress = new ShippingAddressCommand
+         {
+diff --git b/Services/Ordering/YGZ.Ordering.Application/Orders/Events/Integrations/CheckoutOrderConsumer.cs b/Services/Ordering/YGZ.Ordering.Application/Orders/Events/Integrations/CheckoutOrderConsumer.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4642711686b7e0b19defd10ec149dfc0aba53be9
+--- /dev/null
++++ b/Services/Ordering/YGZ.Ordering.Application/Orders/Events/Integrations/CheckoutOrderConsumer.cs
+@@ -0,0 +1,60 @@
++using System.Data.Common;
++using MassTransit;
++using MediatR;
++using YGZ.BuildingBlocks.Messaging.IntegrationEvents.BasketService;
++using YGZ.Ordering.Application.Abstractions.Data;
++using YGZ.Ordering.Domain.Orders.ValueObjects;
++
++namespace YGZ.Ordering.Application.Orders.Events.Integrations;
++
++public sealed class CheckoutOrderConsumer(IGenericRepository<Order, OrderId> orders, ISender sender)
++    : IConsumer<OrderWork>
++{
++    public async Task Consume(ConsumeContext<OrderWork> context)
++    {
++        var request = context.Message;
++        var message = request.Checkout;
++        var key = request.OrderId;
++        var ct = context.CancellationToken;
++        async Task<string> Inspect()
++        {
++            var existing = await orders.GetByIdAsync(OrderId.Of(key), cancellationToken: ct);
++            if (existing is null) return CheckoutOutcome.Missing;
++            if (request.CouponId != null && existing.PromotionId != request.CouponId)
++                return CheckoutOutcome.Conflict;
++            if (message != null && (!Guid.TryParse(message.CustomerId, out var owner) ||
++                existing.CustomerId.Value != owner ||
++                existing.TenantId?.Value != message.TenantId || existing.BranchId?.Value != message.BranchId ||
++                existing.TotalAmount != message.Cart.TotalAmount || existing.PromotionId != message.Cart.PromotionId))
++                return CheckoutOutcome.Conflict;
++            return CheckoutOutcome.Confirmed;
++        }
++
++        if (key == Guid.Empty || (message != null && message.OrderId != key) ||
++            (!request.ProbeOnly && message == null))
++        {
++            await context.RespondAsync(new CheckoutOutcome(key, CheckoutOutcome.Conflict));
++            return;
++        }
++        var state = await Inspect();
++        if (!request.ProbeOnly && state == CheckoutOutcome.Missing)
++        {
++            try
++            {
++                var command = BasketCheckoutIntegrationEventHandler.MapToCreateOrderCommand(message!);
++                var result = await sender.Send(command, ct);
++                state = await Inspect();
++                if (state == CheckoutOutcome.Missing)
++                    state = result.IsFailure ? CheckoutOutcome.Failed : CheckoutOutcome.Pending;
++            }
++            catch (Exception ex) when (ex.GetBaseException() is DbException { SqlState: "23514" })
++            {
++                // A constraint rejection rolled back the insert. Still verify the order
++                // because an earlier request may already have committed.
++                state = await Inspect();
++                if (state == CheckoutOutcome.Missing) state = CheckoutOutcome.Failed;
++            }
++        }
++        await context.RespondAsync(new CheckoutOutcome(key, state));
++    }
++}
+diff --git a/apps/client/src/app/(pages)/(privates)/checkout/_components/blockchain-payment-model.tsx b/apps/client/src/app/(pages)/(privates)/checkout/_components/blockchain-payment-model.tsx
+index 955ebbdf6e6eb30a17d36b2d603b70a6ee293884..de7f0f7cf2acd7bacc5ee9665083c7617d4800a0 100644
+--- a/apps/client/src/app/(pages)/(privates)/checkout/_components/blockchain-payment-model.tsx
++++ b/apps/client/src/app/(pages)/(privates)/checkout/_components/blockchain-payment-model.tsx
+@@ -10,8 +10,6 @@ import { CheckoutFormType } from '~/domain/schemas/basket.schema';
+ import { LoadingOverlay } from '~/components/client/loading-overlay';
+ import { TCheckoutResponse } from '../page';
+ import { useRouter } from 'next/navigation';
+-import { useDispatch } from 'react-redux';
+-import { CleanSelectedItems } from '~/infrastructure/redux/features/cart.slice';
+
+ interface BlockchainPaymentModelProps {
+    form: UseFormReturn<CheckoutFormType>;
+@@ -29,8 +27,6 @@ const BlockchainPaymentModel = ({
+    const router = useRouter();
+    const [processing, setProcessing] = useState(false);
+
+-   const dispatch = useDispatch();
+-
+    const {
+       createPaymentOrder,
+       isLoading: isLoadingBlockchain,
+@@ -68,8 +64,6 @@ const BlockchainPaymentModel = ({
+          });
+
+          if (checkoutResult.isSuccess) {
+-            dispatch(CleanSelectedItems());
+-
+             if (
+                (checkoutResult.data as unknown as TCheckoutResponse)
+                   .payment_redirect_url
+@@ -102,7 +96,11 @@ const BlockchainPaymentModel = ({
+
+    return (
+       <>
+-         <LoadingOverlay isLoading={isLoading} fullScreen />
++         <LoadingOverlay
++            isLoading={isLoading}
++            fullScreen
++            text={isLoadingBasket ? 'Waiting for order confirmation…' : undefined}
++         />
+          {/* Overlay with blur effect */}
+          <div
+             className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm transition-opacity"
+diff --git a/apps/client/src/app/(pages)/(privates)/checkout/page.tsx b/apps/client/src/app/(pages)/(privates)/checkout/page.tsx
+index 6af7ea6a002b65f9873fe292c38662d044d41b91..f3bb542e282457e680342eefbf755febc377d52f 100644
+--- a/apps/client/src/app/(pages)/(privates)/checkout/page.tsx
++++ b/apps/client/src/app/(pages)/(privates)/checkout/page.tsx
+@@ -37,8 +37,6 @@ import BlockchainPaymentModel from './_components/blockchain-payment-model';
+ import { EPaymentType } from '~/domain/enums/payment-type.enum';
+ import { useSolana } from '~/components/providers/solana-provider';
+ import { toast } from 'sonner';
+-import { CleanSelectedItems } from '~/infrastructure/redux/features/cart.slice';
+-import { useDispatch } from 'react-redux';
+ import { TCheckoutBasketItem } from '~/domain/types/basket.type';
+
+ const fakeData = [
+@@ -110,8 +108,6 @@ const CheckoutPage = () => {
+
+    const { isConnected } = useSolana();
+
+-   const dispatch = useDispatch();
+-
+    const handleClosePaymentModal = () => {
+       setDisplayPaymentBlockchainModel(false);
+    };
+@@ -127,6 +123,7 @@ const CheckoutPage = () => {
+    const {
+       getCheckoutItemsAsync,
+       checkoutBasketAsync,
++      checkoutBasketMutationState,
+       getCheckoutItemsQueryState,
+       isLoading: isLoadingBasket,
+    } = useBasketService();
+@@ -224,8 +221,6 @@ const CheckoutPage = () => {
+       const result = await checkoutBasketAsync(data);
+
+       if (result.isSuccess) {
+-         dispatch(CleanSelectedItems());
+-
+          if (
+             (result.data as unknown as TCheckoutResponse).payment_redirect_url
+          ) {
+@@ -284,7 +279,11 @@ const CheckoutPage = () => {
+             'font-SFProDisplay w-full flex flex-col items-center justify-start bg-white',
+          )}
+       >
+-         <LoadingOverlay isLoading={isLoading} fullScreen />
++         <LoadingOverlay
++            isLoading={isLoading}
++            fullScreen
++            text={checkoutBasketMutationState.isLoading ? 'Waiting for order confirmation…' : undefined}
++         />
+          {displayPaymentBlockchainModel && (
+             <BlockchainPaymentModel
+                form={form}
+diff --git a/apps/client/src/infrastructure/services/basket.service.ts b/apps/client/src/infrastructure/services/basket.service.ts
+index 08225d2ced8f3a35a5601d642a6ba7303b7756d0..ebfa9ab198351e8df03258f94e5c915d9cfa7b14 100644
+--- a/apps/client/src/infrastructure/services/basket.service.ts
++++ b/apps/client/src/infrastructure/services/basket.service.ts
+@@ -2,6 +2,8 @@ import { createApi } from '@reduxjs/toolkit/query/react';
+ import { BaseQueryApi, FetchArgs } from '@reduxjs/toolkit/query';
+ import { setLogout } from '~/infrastructure/redux/features/auth.slice';
+ import { baseQuery } from './base-query';
++import { SyncCart } from '~/infrastructure/redux/features/cart.slice';
++import { awaitCheckout, type CheckoutReply } from './confirm-checkout';
+ import {
+    IStoreEventItemPayload,
+    TCheckoutBasket,
+@@ -29,6 +31,44 @@ const baseQueryHandler = async (
+    return result;
+ };
+
++const submitCheckout = (blockchain: boolean) =>
++   async (payload: unknown, api: BaseQueryApi, options: unknown) => {
++      const route = '/api/v1/baskets/checkout';
++      const request = payload as { checkout_id?: string };
++      const post = await baseQueryHandler({
++         url: blockchain ? route + '/blockchain' : route,
++         method: 'POST',
++         body: blockchain ? payload : {
++            ...request,
++            checkout_id: request.checkout_id ?? crypto.randomUUID(),
++         },
++      }, api, options);
++      if (post.error) return { error: post.error };
++      const initial = post.data as CheckoutReply;
++      try {
++         const result = await awaitCheckout(initial, async (id) => {
++            const status = await baseQueryHandler({
++               url: route + '/' + encodeURIComponent(id),
++               method: 'GET',
++               cache: 'no-store',
++            }, api, options);
++            if (status.error) throw status.error;
++            return status.data as CheckoutReply;
++         }, api.signal);
++         // The server merges any items added while checkout was pending.
++         const cart = await baseQueryHandler(
++            { url: '/api/v1/baskets', method: 'GET', cache: 'no-store' },
++            api,
++            options,
++         );
++         if (cart.data) api.dispatch(SyncCart(cart.data as TCart));
++         if (result.status === 'Confirmed') return { data: result };
++         return { error: { status: 'CUSTOM_ERROR' as const, error: 'Checkout failed. Your basket has been restored.', data: result } };
++      } catch {
++         return { error: { status: 'CUSTOM_ERROR' as const, error: 'Checkout status unavailable. Check your orders before retrying.', data: initial } };
++      }
++   };
++
+ export const basketApi = createApi({
+    reducerPath: 'basket-api',
+    tagTypes: ['Baskets'],
+@@ -95,20 +135,12 @@ export const basketApi = createApi({
+          }),
+          invalidatesTags: ['Baskets'],
+       }),
+-      checkoutBasket: builder.mutation<unknown, unknown>({
+-         query: (payload: unknown) => ({
+-            url: `/api/v1/baskets/checkout`,
+-            method: 'POST',
+-            body: payload,
+-         }),
++      checkoutBasket: builder.mutation<CheckoutReply, unknown>({
++         queryFn: submitCheckout(false),
+          invalidatesTags: ['Baskets'],
+       }),
+-      checkoutBasketWithBlockchain: builder.mutation<unknown, unknown>({
+-         query: (payload: unknown) => ({
+-            url: `/api/v1/baskets/checkout/blockchain`,
+-            method: 'POST',
+-            body: payload,
+-         }),
++      checkoutBasketWithBlockchain: builder.mutation<CheckoutReply, unknown>({
++         queryFn: submitCheckout(true),
+          invalidatesTags: ['Baskets'],
+       }),
+    }),
+diff --git b/apps/client/src/infrastructure/services/confirm-checkout.ts b/apps/client/src/infrastructure/services/confirm-checkout.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..d9f711e2e2c7c630de9704f62fce5d7e00006684
+--- /dev/null
++++ b/apps/client/src/infrastructure/services/confirm-checkout.ts
+@@ -0,0 +1,44 @@
++export interface CheckoutReply {
++   order_id: string;
++   status: 'Pending' | 'Confirmed' | 'Failed';
++   payment_redirect_url: string | null;
++   order_details_redirect_url: string | null;
++}
++
++function wait(signal: AbortSignal, ms: number) {
++   return new Promise<void>((resolve, reject) => {
++      if (signal.aborted) return reject(signal.reason);
++      const cancel = () => {
++         clearTimeout(timer);
++         reject(signal.reason);
++      };
++      const timer = setTimeout(() => {
++         signal.removeEventListener('abort', cancel);
++         resolve();
++      }, ms);
++      signal.addEventListener('abort', cancel, { once: true });
++   });
++}
++
++// Poll the known order only. A status check never submits another checkout.
++export async function awaitCheckout(
++   initial: CheckoutReply,
++   read: (id: string) => Promise<CheckoutReply>,
++   signal: AbortSignal,
++) {
++   const id = initial.order_id;
++   let result = initial;
++   let delay = 1000;
++   const deadline = Date.now() + 120_000;
++   while (result.status === 'Pending') {
++      if (Date.now() >= deadline) throw new Error('Checkout still pending');
++      await wait(signal, delay);
++      result = await read(id);
++      if (result.order_id !== id) throw new Error('Unexpected checkout ID');
++      delay = Math.min(5000, delay * 2);
++   }
++   if (result.status !== 'Confirmed' && result.status !== 'Failed') {
++      throw new Error('Unknown checkout status');
++   }
++   return result;
++}

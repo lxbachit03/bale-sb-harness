@@ -1,0 +1,3 @@
+interface:
+  display_name: "Formal Verification"
+  short_description: "Choose and combine TLA+, Z3, Lean and Rocq checks"

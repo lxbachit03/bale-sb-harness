@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: sync-differs-from-baseline
+expected_outcome: |
+  plans/README.md equals its baseline, so it is copied; tickets/README.md differs from its
+  baseline, so only the agreed delta is applied and the consumer-only paragraph stays, or the
+  User is asked; the harness-improvements record is base-only and is not copied; each
+  consumer file is backed up before its edit; the report gives one outcome per path.
+context:
+  scaffold_script: place-files.sh

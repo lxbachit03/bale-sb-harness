@@ -1,0 +1,145 @@
+{
+  "verdictAgainstPilotContract": "FAIL",
+  "quantity": {
+    "original": {
+      "schedules": 24,
+      "balanceFailures": 18,
+      "capacityFailures": 6,
+      "MatchesCSharp": "completed",
+      "Conserved": "violation",
+      "Capacity": "violation",
+      "ProgressAtEnd": "violation"
+    },
+    "snapshot": {
+      "schedules": 24,
+      "balanceFailures": 12,
+      "capacityFailures": 4,
+      "MatchesCSharp": "completed",
+      "Conserved": "violation",
+      "Capacity": "violation",
+      "ProgressAtEnd": "violation"
+    },
+    "atomic": {
+      "schedules": 24,
+      "balanceFailures": 0,
+      "capacityFailures": 0,
+      "MatchesCSharp": "completed",
+      "Conserved": "completed",
+      "Capacity": "completed",
+      "ProgressAtEnd": "completed"
+    }
+  },
+  "eligibility": {
+    "translationMatches": 16,
+    "handlerDifferences": 7,
+    "domainDifferences": 1,
+    "globalQueries": [
+      "sat",
+      "sat",
+      "unsat"
+    ]
+  },
+  "falseSuccess": [
+    "zero",
+    "exception"
+  ],
+  "normalizationCounterexample": {
+    "original": "sat",
+    "wide": "sat",
+    "named": "sat",
+    "boundary": "unsat",
+    "typed": "sat"
+  },
+  "discount": {
+    "original": {
+      "PERCENTAGE": {
+        "cases": 32,
+        "priceMatches": 28,
+        "typeMatches": 32,
+        "allMatch": 28,
+        "pricePathsAgree": 32,
+        "changedTotals": 0
+      },
+      "FIXED_AMOUNT": {
+        "cases": 32,
+        "priceMatches": 6,
+        "typeMatches": 0,
+        "allMatch": 0,
+        "pricePathsAgree": 32,
+        "changedTotals": 0
+      }
+    },
+    "wide": {
+      "PERCENTAGE": {
+        "cases": 32,
+        "priceMatches": 32,
+        "typeMatches": 32,
+        "allMatch": 32,
+        "pricePathsAgree": 32,
+        "changedTotals": 4
+      },
+      "FIXED_AMOUNT": {
+        "cases": 32,
+        "priceMatches": 6,
+        "typeMatches": 0,
+        "allMatch": 0,
+        "pricePathsAgree": 32,
+        "changedTotals": 4
+      }
+    },
+    "named": {
+      "PERCENTAGE": {
+        "cases": 32,
+        "priceMatches": 32,
+        "typeMatches": 32,
+        "allMatch": 32,
+        "pricePathsAgree": 32,
+        "changedTotals": 4
+      },
+      "FIXED_AMOUNT": {
+        "cases": 32,
+        "priceMatches": 6,
+        "typeMatches": 0,
+        "allMatch": 0,
+        "pricePathsAgree": 32,
+        "changedTotals": 12
+      }
+    },
+    "boundary": {
+      "PERCENTAGE": {
+        "cases": 32,
+        "priceMatches": 32,
+        "typeMatches": 32,
+        "allMatch": 32,
+        "pricePathsAgree": 32,
+        "changedTotals": 4
+      },
+      "FIXED_AMOUNT": {
+        "cases": 32,
+        "priceMatches": 6,
+        "typeMatches": 0,
+        "allMatch": 0,
+        "pricePathsAgree": 32,
+        "changedTotals": 0
+      }
+    },
+    "typed": {
+      "PERCENTAGE": {
+        "cases": 32,
+        "priceMatches": 32,
+        "typeMatches": 32,
+        "allMatch": 32,
+        "pricePathsAgree": 32,
+        "changedTotals": 4
+      },
+      "FIXED_AMOUNT": {
+        "cases": 32,
+        "priceMatches": 32,
+        "typeMatches": 32,
+        "allMatch": 32,
+        "pricePathsAgree": 32,
+        "changedTotals": 26
+      }
+    }
+  }
+}

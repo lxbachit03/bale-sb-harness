@@ -1,0 +1,11 @@
+harness-check full | root: E:/example/consumer
+[ok] routing: all 21 resources with an ID are routed
+[ok] index-links: 43 local INDEX links resolve
+[ok] folder-tree: 52 folders match the Folder Tree
+[ok] ids: 21 unique IDs
+[ok] metadata: 21 resources
+[ok] index-entries: 21 ID entries match
+[drift] links: 74 of 1264 local links in 734 Markdown files fail
+[ok] skill-mirror: 33 skills identical
+[ok] folder-readmes: all 52 folders have README.md
+RESULT: drift in 1 check(s) (exit 1)

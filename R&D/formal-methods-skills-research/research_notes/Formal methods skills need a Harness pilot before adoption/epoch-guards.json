@@ -1,0 +1,33 @@
+{
+  "sources": {
+    "../.agents/skills/tla-workflows/references/worker-orders.md": "a6069bdceb900de1974ca9095c0fd2e8086316198388e8250c05d318bfdc2d4f",
+    "../.agents/skills/tla-workflows/scripts/epoch.py": "93cb325ff745cd316f732386c506919df47a3192107d8586039768e9330227c4"
+  },
+  "facts": [
+    "active", "current_pending", "older_pending", "known_order",
+    "fields_match", "stored_current", "claim_matches", "unanswered"
+  ],
+  "exclude": {},
+  "actions": {
+    "issue_order": {
+      "allow": {"slot_available": ["active", "!current_pending"]},
+      "deny": {
+        "no_active_grant": ["!active"],
+        "pending_duplicate": ["current_pending"]
+      }
+    },
+    "submit_order": {
+      "allow": {
+        "current_order": ["active", "known_order", "fields_match", "stored_current", "claim_matches", "unanswered"]
+      },
+      "deny": {
+        "no_active_grant": ["!active"],
+        "unknown_order": ["!known_order"],
+        "wrong_fields": ["!fields_match"],
+        "stale_order": ["!stored_current"],
+        "wrong_version": ["!claim_matches"],
+        "already_submitted": ["!unanswered"]
+      }
+    }
+  }
+}

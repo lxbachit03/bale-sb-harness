@@ -1,0 +1,49 @@
+u ▐▛███▛█  Claude Code v2.1.341
+▝▜██████▀  Sonnet 5.5 · Claude Pro
+ ▝▝   ▝▝   ~\AppData\Local\Temp\claude\0ed3496d66f1fae8\cee8dc8f-8ad5-40f1-9491-eb079ad1cec8\scratchpad\modtest\proj
+
+⚠ Code Mode (experimental) is on
+
+▎ Debug mode enabled · logging to
+▎ C:\Users\DEV\AppData\Local\Temp\claude\0ed3496d66f1fae8\cee8dc8f-8ad5-40f1-9491-eb079ad1cec8\scratchpad\modtest\pty\eoA-debug.log
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← 2 agents                                                                               ◐ medium · /effort
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

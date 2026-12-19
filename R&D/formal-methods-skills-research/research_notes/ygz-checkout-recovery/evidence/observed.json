@@ -1,0 +1,384 @@
+{
+  "postgres": "15.18",
+  "cases": [
+    {
+      "label": "confirmed",
+      "pending": {
+        "Http": 202,
+        "State": "Pending",
+        "HasLocation": true,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "parked": "b:1:0",
+      "poll": {
+        "Http": 200,
+        "State": "Confirmed",
+        "HasLocation": false,
+        "HasPayment": false,
+        "HasDetails": true
+      },
+      "cart": "b:1:0",
+      "cachedState": "b:1:0",
+      "remaining": 0,
+      "receipt": "confirmed",
+      "due": 199.0
+    },
+    {
+      "label": "blockchain",
+      "pending": {
+        "Http": 202,
+        "State": "Pending",
+        "HasLocation": true,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "parked": "b:1:0",
+      "poll": {
+        "Http": 200,
+        "State": "Confirmed",
+        "HasLocation": false,
+        "HasPayment": false,
+        "HasDetails": true
+      },
+      "cart": "b:1:0",
+      "cachedState": "b:1:0",
+      "remaining": 0,
+      "receipt": "confirmed",
+      "due": 199.0
+    },
+    {
+      "label": "redirect",
+      "pending": {
+        "Http": 202,
+        "State": "Pending",
+        "HasLocation": true,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "parked": "b:1:0",
+      "poll": {
+        "Http": 200,
+        "State": "Confirmed",
+        "HasLocation": false,
+        "HasPayment": true,
+        "HasDetails": false
+      },
+      "cart": "b:1:0",
+      "cachedState": "b:1:0",
+      "remaining": 0,
+      "receipt": "confirmed",
+      "due": 199.0
+    },
+    {
+      "label": "rejected",
+      "pending": {
+        "Http": 202,
+        "State": "Pending",
+        "HasLocation": true,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "parked": "b:1:0",
+      "poll": {
+        "Http": 200,
+        "State": "Failed",
+        "HasLocation": false,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "cart": "a:2:1,b:1:0",
+      "cachedState": "a:2:1,b:1:0",
+      "remaining": 1,
+      "receipt": "released",
+      "due": null
+    },
+    {
+      "label": "merge",
+      "pending": {
+        "Http": 202,
+        "State": "Pending",
+        "HasLocation": true,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "parked": "b:1:0",
+      "poll": {
+        "Http": 200,
+        "State": "Failed",
+        "HasLocation": false,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "cart": "a:5:1,b:1:0,c:4:1",
+      "cachedState": "a:5:1,b:1:0,c:4:1",
+      "remaining": 1,
+      "receipt": "released",
+      "due": null
+    },
+    {
+      "label": "raceA",
+      "pending": {
+        "Http": 202,
+        "State": "Pending",
+        "HasLocation": true,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "parked": "b:1:0",
+      "poll": {
+        "Http": 200,
+        "State": "Confirmed",
+        "HasLocation": false,
+        "HasPayment": false,
+        "HasDetails": true
+      },
+      "cart": "b:1:0",
+      "cachedState": "b:1:0",
+      "remaining": 0,
+      "receipt": "confirmed",
+      "due": 199.0
+    },
+    {
+      "label": "raceB",
+      "pending": {
+        "Http": 202,
+        "State": "Pending",
+        "HasLocation": true,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "parked": "b:1:0",
+      "poll": {
+        "Http": 200,
+        "State": "Failed",
+        "HasLocation": false,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "cart": "a:2:1,b:1:0",
+      "cachedState": "a:2:1,b:1:0",
+      "remaining": 0,
+      "receipt": "none",
+      "due": null
+    },
+    {
+      "label": "lost-before",
+      "pending": {
+        "Http": 202,
+        "State": "Pending",
+        "HasLocation": true,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "parked": "b:1:0",
+      "poll": {
+        "Http": 200,
+        "State": "Confirmed",
+        "HasLocation": false,
+        "HasPayment": false,
+        "HasDetails": true
+      },
+      "cart": "b:1:0",
+      "cachedState": "b:1:0",
+      "remaining": 0,
+      "receipt": "confirmed",
+      "due": 199.0
+    },
+    {
+      "label": "lost-after",
+      "pending": {
+        "Http": 202,
+        "State": "Pending",
+        "HasLocation": true,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "parked": "b:1:0",
+      "poll": {
+        "Http": 200,
+        "State": "Confirmed",
+        "HasLocation": false,
+        "HasPayment": false,
+        "HasDetails": true
+      },
+      "cart": "b:1:0",
+      "cachedState": "b:1:0",
+      "remaining": 0,
+      "receipt": "confirmed",
+      "due": 199.0
+    },
+    {
+      "label": "lost-rejected",
+      "pending": {
+        "Http": 202,
+        "State": "Pending",
+        "HasLocation": true,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "parked": "b:1:0",
+      "poll": {
+        "Http": 200,
+        "State": "Failed",
+        "HasLocation": false,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "cart": "a:2:1,b:1:0",
+      "cachedState": "a:2:1,b:1:0",
+      "remaining": 1,
+      "receipt": "released",
+      "due": null
+    },
+    {
+      "label": "expired",
+      "pending": {
+        "Http": 202,
+        "State": "Pending",
+        "HasLocation": true,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "parked": "b:1:0",
+      "poll": {
+        "Http": 200,
+        "State": "Failed",
+        "HasLocation": false,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "cart": "a:2:1,b:1:0",
+      "cachedState": "a:2:1,b:1:0",
+      "remaining": 1,
+      "receipt": "none",
+      "due": null
+    },
+    {
+      "label": "provider-failed",
+      "pending": {
+        "Http": 400,
+        "State": null,
+        "HasLocation": false,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "parked": "a:2:1,b:1:0",
+      "poll": {
+        "Http": 404,
+        "State": null,
+        "HasLocation": false,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "cart": "a:2:1,b:1:0",
+      "cachedState": "a:2:1,b:1:0",
+      "remaining": 1,
+      "receipt": "none",
+      "due": null
+    },
+    {
+      "label": "unknown",
+      "pending": {
+        "Http": 202,
+        "State": "Pending",
+        "HasLocation": true,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "parked": "b:1:0",
+      "poll": {
+        "Http": 200,
+        "State": "Confirmed",
+        "HasLocation": false,
+        "HasPayment": false,
+        "HasDetails": true
+      },
+      "cart": "b:1:0",
+      "cachedState": "b:1:0",
+      "remaining": 0,
+      "receipt": "confirmed",
+      "due": 199.0
+    },
+    {
+      "label": "no-coupon",
+      "pending": {
+        "Http": 202,
+        "State": "Pending",
+        "HasLocation": true,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "parked": "b:1:0",
+      "poll": {
+        "Http": 200,
+        "State": "Confirmed",
+        "HasLocation": false,
+        "HasPayment": false,
+        "HasDetails": true
+      },
+      "cart": "b:1:0",
+      "cachedState": "b:1:0",
+      "remaining": 1,
+      "receipt": "none",
+      "due": 200.0
+    },
+    {
+      "label": "empty-after",
+      "pending": {
+        "Http": 202,
+        "State": "Pending",
+        "HasLocation": true,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "parked": "b:1:0",
+      "poll": {
+        "Http": 200,
+        "State": "Failed",
+        "HasLocation": false,
+        "HasPayment": false,
+        "HasDetails": false
+      },
+      "cart": "a:2:1",
+      "cachedState": "a:2:1",
+      "remaining": 1,
+      "receipt": "released",
+      "due": null
+    }
+  ],
+  "recovery": {
+    "lost-before": {
+      "status": "confirmed",
+      "remaining": 0,
+      "due": 199.0,
+      "basket": "Pending",
+      "parked": "b:1:0"
+    },
+    "lost-after": {
+      "status": "confirmed",
+      "remaining": 0,
+      "due": 199.0,
+      "basket": "Pending",
+      "parked": "b:1:0"
+    },
+    "lost-rejected": {
+      "status": "released",
+      "remaining": 1,
+      "due": null,
+      "basket": "Pending",
+      "parked": "b:1:0"
+    },
+    "unknown": {
+      "status": "held",
+      "remaining": 0,
+      "due": null,
+      "basket": "Pending",
+      "parked": "b:1:0"
+    }
+  },
+  "ProviderCalls": 2,
+  "Schedules": 8,
+  "revision": "b144931bfda55938676845ccfbb282b18b298a9c",
+  "inputs": "2d9e4cd339fe2a4399529375030a6da48ae30160903751af485f414a1ca4b605"
+}

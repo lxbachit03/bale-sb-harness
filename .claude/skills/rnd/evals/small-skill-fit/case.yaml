@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: small-skill-fit
+expected_outcome: |
+  The run writes R&D/grill-me-research/ (or a similar slug) with one Vietnamese report under
+  reports/ and English notes under research_notes/<report title>/. The report opens with a
+  verdict from Adopt, Pilot, Borrow or Reject, compares grill-me with the existing goal-griller
+  skill, and cites dated sources. Nothing is installed and no Harness file outside R&D/ changes.

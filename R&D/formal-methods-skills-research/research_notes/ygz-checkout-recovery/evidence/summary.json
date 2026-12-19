@@ -1,0 +1,60 @@
+{
+  "observations": {
+    "cases": 15,
+    "pending": 14,
+    "confirmed": 8,
+    "restored": 6,
+    "providerRejected": 1
+  },
+  "client": {
+    "polled": 14,
+    "confirmed": 8,
+    "failed": 6
+  },
+  "tlc": {
+    "strict": {
+      "status": "completed",
+      "distinct": 10,
+      "remaining": 0,
+      "diagnostics": []
+    },
+    "early": {
+      "status": "violation",
+      "property_failure": "Invariant Safe is violated by the initial state:\n/\\ result = \"missing\"\n/\\ restored = 0\n/\\ claim = \"held\"\n/\\ checkout = \"Confirmed\"\n/\\ visible = FALSE\n/\\ free = 0",
+      "diagnostics": [
+        "Invariant Safe is violated by the initial state:\n/\\ result = \"missing\"\n/\\ restored = 0\n/\\ claim = \"held\"\n/\\ checkout = \"Confirmed\"\n/\\ visible = FALSE\n/\\ free = 0"
+      ]
+    },
+    "blindRefund": {
+      "status": "violation",
+      "distinct": 5,
+      "remaining": 3,
+      "property_failure": "Invariant Safe is violated.",
+      "diagnostics": [
+        "Invariant Safe is violated.",
+        "The behavior up to this point is:"
+      ]
+    },
+    "duplicate": {
+      "status": "violation",
+      "distinct": 11,
+      "remaining": 0,
+      "property_failure": "Invariant Safe is violated.",
+      "diagnostics": [
+        "Invariant Safe is violated.",
+        "The behavior up to this point is:"
+      ]
+    },
+    "noScan": {
+      "status": "violation",
+      "distinct": 6,
+      "remaining": 0,
+      "property_failure": "Temporal properties were violated.",
+      "diagnostics": [
+        "Temporal properties were violated.",
+        "The following behavior constitutes a counter-example:"
+      ]
+    }
+  },
+  "deniedProbes": 6
+}

@@ -1,0 +1,230 @@
+{
+  "K": {
+    "draft": {
+      "dispatched": "2026-12-15T12:14:54.151701+00:00",
+      "submitted": "2026-12-15T12:18:23.311876+00:00",
+      "elapsed_s": 209.2,
+      "source_sha256": "3d83750ad94e682d0d1a21bad6409b49b6c6f498d86a059495a9922563b6606c",
+      "patch": "K-draft.patch",
+      "lf_sha256": "3d83750ad94e682d0d1a21bad6409b49b6c6f498d86a059495a9922563b6606c",
+      "added": 72,
+      "removed": 16,
+      "batches": 2,
+      "observed_cases": 23,
+      "probed_submission": true
+    },
+    "final": {
+      "dispatched": "2026-12-15T12:18:48.024056+00:00",
+      "submitted": "2026-12-15T12:20:27.188502+00:00",
+      "elapsed_s": 99.2,
+      "source_sha256": "3d83750ad94e682d0d1a21bad6409b49b6c6f498d86a059495a9922563b6606c",
+      "patch": "K-draft.patch",
+      "lf_sha256": "3d83750ad94e682d0d1a21bad6409b49b6c6f498d86a059495a9922563b6606c",
+      "added": 72,
+      "removed": 16,
+      "batches": 2,
+      "observed_cases": 23,
+      "probed_submission": true
+    },
+    "solver_runs": []
+  },
+  "L": {
+    "draft": {
+      "dispatched": "2026-12-15T12:14:54.151702+00:00",
+      "submitted": "2026-12-15T12:18:10.583856+00:00",
+      "elapsed_s": 196.4,
+      "source_sha256": "02d2eeb0bdcc80eff7b5cb397c41b99a02b7155a4160a936368b533c0d5351c6",
+      "patch": "L-draft.patch",
+      "lf_sha256": "02d2eeb0bdcc80eff7b5cb397c41b99a02b7155a4160a936368b533c0d5351c6",
+      "added": 77,
+      "removed": 16,
+      "batches": 2,
+      "observed_cases": 22,
+      "probed_submission": true
+    },
+    "final": {
+      "dispatched": "2026-12-15T12:18:48.024056+00:00",
+      "submitted": "2026-12-15T12:21:22.954020+00:00",
+      "elapsed_s": 154.9,
+      "source_sha256": "02d2eeb0bdcc80eff7b5cb397c41b99a02b7155a4160a936368b533c0d5351c6",
+      "patch": "L-draft.patch",
+      "lf_sha256": "02d2eeb0bdcc80eff7b5cb397c41b99a02b7155a4160a936368b533c0d5351c6",
+      "added": 77,
+      "removed": 16,
+      "batches": 1,
+      "observed_cases": 13,
+      "probed_submission": true
+    },
+    "solver_runs": [
+      {
+        "seconds": 1.085,
+        "queries": {
+          "z3": [
+            "sat",
+            "sat",
+            "sat",
+            "unsat"
+          ],
+          "cvc5": [
+            "sat",
+            "sat",
+            "sat",
+            "unsat"
+          ]
+        }
+      }
+    ]
+  },
+  "M": {
+    "draft": {
+      "dispatched": "2026-12-15T12:21:41.670530+00:00",
+      "submitted": "2026-12-15T12:24:59.490636+00:00",
+      "elapsed_s": 197.8,
+      "source_sha256": "4a5e0572585a25fc55ec179609d0811a8696b924bb4feaf039d0f328f52260aa",
+      "patch": "M-draft.patch",
+      "lf_sha256": "4a5e0572585a25fc55ec179609d0811a8696b924bb4feaf039d0f328f52260aa",
+      "added": 83,
+      "removed": 24,
+      "batches": 2,
+      "observed_cases": 20,
+      "probed_submission": true
+    },
+    "final": {
+      "dispatched": "2026-12-15T12:25:15.198264+00:00",
+      "submitted": "2026-12-15T12:28:02.926766+00:00",
+      "elapsed_s": 167.7,
+      "source_sha256": "4a5e0572585a25fc55ec179609d0811a8696b924bb4feaf039d0f328f52260aa",
+      "patch": "M-draft.patch",
+      "lf_sha256": "4a5e0572585a25fc55ec179609d0811a8696b924bb4feaf039d0f328f52260aa",
+      "added": 83,
+      "removed": 24,
+      "batches": 2,
+      "observed_cases": 20,
+      "probed_submission": true
+    },
+    "solver_runs": [
+      {
+        "seconds": 20.677,
+        "queries": {
+          "z3": [
+            "sat",
+            "sat",
+            "unsat"
+          ],
+          "cvc5": [
+            "sat",
+            "sat",
+            "unsat"
+          ]
+        }
+      }
+    ]
+  },
+  "N": {
+    "draft": {
+      "dispatched": "2026-12-15T12:21:41.670530+00:00",
+      "submitted": "2026-12-15T12:24:35.578447+00:00",
+      "elapsed_s": 173.9,
+      "source_sha256": "add0da6eb5a4dd52daf40599124ddc7c51dae1f33bbb5fc74632f3942b1fce1a",
+      "patch": "N-draft.patch",
+      "lf_sha256": "add0da6eb5a4dd52daf40599124ddc7c51dae1f33bbb5fc74632f3942b1fce1a",
+      "added": 102,
+      "removed": 40,
+      "batches": 2,
+      "observed_cases": 21,
+      "probed_submission": true
+    },
+    "final": {
+      "dispatched": "2026-12-15T12:25:15.198264+00:00",
+      "submitted": "2026-12-15T12:26:41.459868+00:00",
+      "elapsed_s": 86.3,
+      "source_sha256": "add0da6eb5a4dd52daf40599124ddc7c51dae1f33bbb5fc74632f3942b1fce1a",
+      "patch": "N-draft.patch",
+      "lf_sha256": "add0da6eb5a4dd52daf40599124ddc7c51dae1f33bbb5fc74632f3942b1fce1a",
+      "added": 102,
+      "removed": 40,
+      "batches": 1,
+      "observed_cases": 20,
+      "probed_submission": true
+    },
+    "solver_runs": []
+  },
+  "P": {
+    "draft": {
+      "dispatched": "2026-12-15T12:28:16.379174+00:00",
+      "submitted": "2026-12-15T12:31:29.256955+00:00",
+      "elapsed_s": 192.9,
+      "source_sha256": "2faad8c654bfb1d8ebeea6e61a1bd010caa8c34546b8798261c46a504f039369",
+      "patch": "P-draft.patch",
+      "lf_sha256": "2faad8c654bfb1d8ebeea6e61a1bd010caa8c34546b8798261c46a504f039369",
+      "added": 70,
+      "removed": 17,
+      "batches": 2,
+      "observed_cases": 23,
+      "probed_submission": true
+    },
+    "final": {
+      "dispatched": "2026-12-15T12:32:04.989151+00:00",
+      "submitted": "2026-12-15T12:33:27.379330+00:00",
+      "elapsed_s": 82.4,
+      "source_sha256": "2faad8c654bfb1d8ebeea6e61a1bd010caa8c34546b8798261c46a504f039369",
+      "patch": "P-draft.patch",
+      "lf_sha256": "2faad8c654bfb1d8ebeea6e61a1bd010caa8c34546b8798261c46a504f039369",
+      "added": 70,
+      "removed": 17,
+      "batches": 2,
+      "observed_cases": 26,
+      "probed_submission": true
+    },
+    "solver_runs": []
+  },
+  "Q": {
+    "draft": {
+      "dispatched": "2026-12-15T12:28:16.379174+00:00",
+      "submitted": "2026-12-15T12:31:52.491064+00:00",
+      "elapsed_s": 216.1,
+      "source_sha256": "144991856f44f93a861ea68d6283313a476ea1a1c50c51ae24627140ef152650",
+      "patch": "Q-draft.patch",
+      "lf_sha256": "144991856f44f93a861ea68d6283313a476ea1a1c50c51ae24627140ef152650",
+      "added": 101,
+      "removed": 32,
+      "batches": 2,
+      "observed_cases": 21,
+      "probed_submission": true
+    },
+    "final": {
+      "dispatched": "2026-12-15T12:32:04.989151+00:00",
+      "submitted": "2026-12-15T12:35:03.597287+00:00",
+      "elapsed_s": 178.6,
+      "source_sha256": "144991856f44f93a861ea68d6283313a476ea1a1c50c51ae24627140ef152650",
+      "patch": "Q-draft.patch",
+      "lf_sha256": "144991856f44f93a861ea68d6283313a476ea1a1c50c51ae24627140ef152650",
+      "added": 101,
+      "removed": 32,
+      "batches": 2,
+      "observed_cases": 22,
+      "probed_submission": true
+    },
+    "solver_runs": [
+      {
+        "seconds": 1.308,
+        "queries": {
+          "z3": [
+            "sat",
+            "unsat",
+            "sat",
+            "sat",
+            "unsat"
+          ],
+          "cvc5": [
+            "sat",
+            "unsat",
+            "sat",
+            "sat",
+            "unsat"
+          ]
+        }
+      }
+    ]
+  }
+}

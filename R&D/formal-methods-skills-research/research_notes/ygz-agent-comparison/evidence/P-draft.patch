@@ -1,0 +1,116 @@
+diff --git a/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs b/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs
+--- a/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs
++++ b/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs
+@@ -1,4 +1,4 @@
+-﻿using YGZ.BuildingBlocks.Shared.Enums;
++using YGZ.BuildingBlocks.Shared.Enums;
+
+ namespace YGZ.BuildingBlocks.Shared.Utils;
+
+@@ -94,8 +94,73 @@
+             PromotionType = beforeCart.PromotionType,
+             DiscountType = discountType,
+             DiscountValue = discountValue,
+-            MaxDiscountAmount = maxDiscountAmount
++            MaxDiscountAmount = maxDiscountAmount,
++            CartItems = beforeCart.CartItems.Select(item => new EfficientCartItem
++            {
++                UniqueString = item.UniqueString,
++                OriginalPrice = item.OriginalPrice,
++                Quantity = item.Quantity,
++                PromotionId = item.PromotionId,
++                PromotionType = item.PromotionType,
++                DiscountType = discountType
++            }).ToList()
+         };
++
++        if (isCoupon)
++        {
++            // Keep all twelve decimal places of the percentage until the cart is rounded.
++            // Cents fit in long, but products of two 18-digit amounts need Int128.
++            const long pointScale = 1_000_000_000_000;
++            const long denominator = 100 * pointScale;
++            long subtotalCents = (long)(subtotalAmount * 100m);
++            Int128 numerator = 0;
++            if (isPercentage)
++            {
++                numerator = (Int128)(discountValue * pointScale) * subtotalCents;
++            }
++            else if (discountTypeEnum.Name == EDiscountType.FIXED_AMOUNT.Name)
++            {
++                numerator = (Int128)(discountValue * 100m) * denominator;
++            }
++
++            decimal limit = maxDiscountAmount is > 0m
++                ? Math.Min(maxDiscountAmount.Value, subtotalAmount)
++                : subtotalAmount;
++            numerator = Int128.Min(numerator, (Int128)(limit * 100m) * denominator);
++            long discountCents = (long)((numerator + denominator / 2) / denominator);
++            newCart.DiscountAmount = discountCents / 100m;
++
++            long remaining = discountCents;
++            var shares = new List<(EfficientCartItem Item, long Remainder)>();
++            foreach (var item in newCart.CartItems)
++            {
++                long lineCents = (long)(item.SubTotalAmount * 100m);
++                if (lineCents == 0)
++                {
++                    item.DiscountAmount = 0m;
++                    item.DiscountValue = 0m;
++                    continue;
++                }
++
++                var (whole, remainder) = Int128.DivRem((Int128)discountCents * lineCents, subtotalCents);
++                item.DiscountAmount = (long)whole / 100m;
++                remaining -= (long)whole;
++                shares.Add((item, (long)remainder));
++            }
++
++            // Stable ordering gives tied remainders to the earlier input lines.
++            foreach (var share in shares.OrderByDescending(s => s.Remainder).Take((int)remaining))
++            {
++                share.Item.DiscountAmount += 0.01m;
++            }
++
++            foreach (var (item, _) in shares)
++            {
++                item.DiscountValue = 100m * item.DiscountAmount / item.SubTotalAmount;
++            }
++
++            return newCart;
++        }
+
+         decimal calculatedDiscount = 0;
+
+@@ -114,7 +179,7 @@
+
+         newCart.DiscountAmount = actualTotalDiscount;
+
+-        foreach(var item in beforeCart.CartItems)
++        foreach (var item in newCart.CartItems)
+         {
+             decimal itemSubtotal = item.SubTotalAmount;
+             decimal itemProportion = subtotalAmount > 0 ? itemSubtotal / subtotalAmount : 0;
+@@ -126,20 +191,8 @@
+                 ? discountPerUnit / item.OriginalPrice
+                 : 0;
+
+-            var newItem = new EfficientCartItem
+-            {
+-                UniqueString = item.UniqueString,
+-                OriginalPrice = item.OriginalPrice,
+-                Quantity = item.Quantity,
+-                // Copy promotion information from original item
+-                PromotionId = item.PromotionId,
+-                PromotionType = item.PromotionType,
+-                DiscountType = discountType,
+-                DiscountValue = effectiveDiscountValue * 100,
+-                DiscountAmount = itemTotalDiscount
+-            };
+-
+-            newCart.CartItems.Add(newItem);
++            item.DiscountValue = effectiveDiscountValue * 100;
++            item.DiscountAmount = itemTotalDiscount;
+         }
+
+         return newCart;

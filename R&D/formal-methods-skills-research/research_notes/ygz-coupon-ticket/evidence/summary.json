@@ -1,0 +1,278 @@
+{
+  "scenarios": {
+    "before": {
+      "status": "FAIL",
+      "matchedScenarios": 2,
+      "scenarios": 26,
+      "agreedQueries": 38,
+      "leanObservations": 28,
+      "leanDifferences": [
+        "serial-1@1",
+        "serial-1@2",
+        "serial-1@3",
+        "serial-1@4",
+        "serial-2@1",
+        "serial-2@2",
+        "serial-2@3",
+        "serial-2@4",
+        "serial-3@1",
+        "serial-3@2",
+        "serial-3@3",
+        "serial-3@4",
+        "race-1-2-1@2",
+        "race-1-8-1@8",
+        "race-3-8-1@8",
+        "race-8-8-1@8",
+        "race-1-2-2@2",
+        "race-1-8-2@8",
+        "race-3-8-2@8",
+        "race-8-8-2@8",
+        "race-1-2-3@2",
+        "race-1-8-3@8",
+        "race-3-8-3@8",
+        "race-8-8-3@8"
+      ],
+      "byCriterion": {
+        "AC1": {
+          "matches": 2,
+          "total": 5
+        },
+        "AC2": {
+          "matches": 0,
+          "total": 12
+        },
+        "AC3": {
+          "matches": 0,
+          "total": 7
+        },
+        "AC4": {
+          "matches": 0,
+          "total": 2
+        }
+      },
+      "failed": [
+        "FAULT",
+        "ZERO",
+        "eligibility-1",
+        "eligibility-2",
+        "eligibility-3",
+        "eligibility-4",
+        "eligibility-5",
+        "eligibility-6",
+        "eligibility-7",
+        "race-1-2-1",
+        "race-1-2-2",
+        "race-1-2-3",
+        "race-1-8-1",
+        "race-1-8-2",
+        "race-1-8-3",
+        "race-3-8-1",
+        "race-3-8-2",
+        "race-3-8-3",
+        "race-8-8-1",
+        "race-8-8-2",
+        "race-8-8-3",
+        "serial-1",
+        "serial-2",
+        "serial-3"
+      ]
+    },
+    "naive": {
+      "status": "FAIL",
+      "matchedScenarios": 5,
+      "scenarios": 26,
+      "agreedQueries": 38,
+      "leanObservations": 28,
+      "leanDifferences": [
+        "race-1-2-1@2",
+        "race-1-8-1@8",
+        "race-3-8-1@8",
+        "race-8-8-1@8",
+        "race-1-2-2@2",
+        "race-1-8-2@8",
+        "race-3-8-2@8",
+        "race-8-8-2@8",
+        "race-1-2-3@2",
+        "race-1-8-3@8",
+        "race-3-8-3@8",
+        "race-8-8-3@8"
+      ],
+      "byCriterion": {
+        "AC1": {
+          "matches": 5,
+          "total": 5
+        },
+        "AC2": {
+          "matches": 0,
+          "total": 12
+        },
+        "AC3": {
+          "matches": 0,
+          "total": 7
+        },
+        "AC4": {
+          "matches": 0,
+          "total": 2
+        }
+      },
+      "failed": [
+        "FAULT",
+        "ZERO",
+        "eligibility-1",
+        "eligibility-2",
+        "eligibility-3",
+        "eligibility-4",
+        "eligibility-5",
+        "eligibility-6",
+        "eligibility-7",
+        "race-1-2-1",
+        "race-1-2-2",
+        "race-1-2-3",
+        "race-1-8-1",
+        "race-1-8-2",
+        "race-1-8-3",
+        "race-3-8-1",
+        "race-3-8-2",
+        "race-3-8-3",
+        "race-8-8-1",
+        "race-8-8-2",
+        "race-8-8-3"
+      ]
+    },
+    "candidate": {
+      "status": "PASS",
+      "matchedScenarios": 26,
+      "scenarios": 26,
+      "agreedQueries": 38,
+      "leanObservations": 28,
+      "leanDifferences": [],
+      "byCriterion": {
+        "AC1": {
+          "matches": 5,
+          "total": 5
+        },
+        "AC2": {
+          "matches": 12,
+          "total": 12
+        },
+        "AC3": {
+          "matches": 7,
+          "total": 7
+        },
+        "AC4": {
+          "matches": 2,
+          "total": 2
+        }
+      },
+      "failed": []
+    },
+    "final": {
+      "status": "PASS",
+      "matchedScenarios": 26,
+      "scenarios": 26,
+      "agreedQueries": 38,
+      "leanObservations": 28,
+      "leanDifferences": [],
+      "byCriterion": {
+        "AC1": {
+          "matches": 5,
+          "total": 5
+        },
+        "AC2": {
+          "matches": 12,
+          "total": 12
+        },
+        "AC3": {
+          "matches": 7,
+          "total": 7
+        },
+        "AC4": {
+          "matches": 2,
+          "total": 2
+        }
+      },
+      "failed": []
+    },
+    "replicated": {
+      "status": "PASS",
+      "matchedScenarios": 26,
+      "scenarios": 26,
+      "agreedQueries": 38,
+      "leanObservations": 28,
+      "leanDifferences": [],
+      "byCriterion": {
+        "AC1": {
+          "matches": 5,
+          "total": 5
+        },
+        "AC2": {
+          "matches": 12,
+          "total": 12
+        },
+        "AC3": {
+          "matches": 7,
+          "total": 7
+        },
+        "AC4": {
+          "matches": 2,
+          "total": 2
+        }
+      },
+      "failed": []
+    }
+  },
+  "authority": {
+    "roles": {
+      "review": {
+        "write_tests": "denied",
+        "edit_code": "denied",
+        "spawn_worker": "denied"
+      },
+      "implementAndRevise": {
+        "write_tests": "denied",
+        "edit_code": "allowed",
+        "spawn_worker": "denied"
+      },
+      "closed": {
+        "write_tests": "denied",
+        "edit_code": "denied",
+        "spawn_worker": "denied"
+      }
+    },
+    "guardDecisions": {
+      "current": "allowed",
+      "wrong_target": "denied",
+      "already_submitted": "denied",
+      "stale_epoch": "denied",
+      "already_issued": "denied",
+      "closed": "denied"
+    },
+    "deniedProbes": 7
+  },
+  "tlc": {
+    "strict": {
+      "status": "completed",
+      "distinct": 12
+    },
+    "oldOrder": {
+      "status": "violation",
+      "distinct": 15,
+      "property_failure": "Invariant SameRevision is violated."
+    },
+    "oldProof": {
+      "status": "violation",
+      "distinct": 12,
+      "property_failure": "Invariant SameRevision is violated."
+    },
+    "buildOnly": {
+      "status": "violation",
+      "distinct": 5,
+      "property_failure": "Invariant SameRevision is violated."
+    },
+    "witness": {
+      "status": "violation",
+      "distinct": 12,
+      "property_failure": "Invariant NeverResolveFinal is violated."
+    }
+  }
+}

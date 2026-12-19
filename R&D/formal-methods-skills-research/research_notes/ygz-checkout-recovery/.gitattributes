@@ -1,0 +1,2 @@
+# Preserve the trailing space in the removed phase 11 logger line for Git.
+checkout-recovery.patch text eol=lf whitespace=-blank-at-eol

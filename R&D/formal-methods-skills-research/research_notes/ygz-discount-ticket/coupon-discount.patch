@@ -1,0 +1,216 @@
+diff --git a/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs b/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs
+index f5f0c2ef7214ee64d0681c6a49fb277a7a3f6043..b597ec81455773762e869092f2f0fc95c899fb7d 100644
+--- a/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs
++++ b/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs
+@@ -446,14 +446,6 @@ public sealed record CheckoutBasketHandler : ICommandHandler<CheckoutBasketComma
+         var discountTypeName = discountType?.Name ?? EDiscountType.UNKNOWN.Name;
+         var discountValue = (decimal)(coupon.DiscountValue ?? 0);
+
+-        // Convert discount value from decimal form (0.1 = 10%) to percentage form (10 = 10%)
+-        // CalculateEfficientCart expects percentage form for PERCENTAGE discount type
+-        // If value is between 0 and 1 (exclusive), it's in decimal form and needs conversion
+-        if (discountType == EDiscountType.PERCENTAGE && discountValue > 0 && discountValue < 1)
+-        {
+-            discountValue = discountValue * 100m;
+-        }
+-
+         var maxDiscountAmount = coupon.MaxDiscountAmount.HasValue ? (decimal?)coupon.MaxDiscountAmount.Value : null;
+
+         var afterCart = CalculatePrice.CalculateEfficientCart(
+diff --git a/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs b/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs
+index fe7c083de45fc193d8b1f871a6962dbddbfbee65..1fa57b79e9538edd608869b44886a94c4ee89e3f 100644
+--- a/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs
++++ b/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs
+@@ -390,14 +390,6 @@ public class CheckoutBasketWithBlockchainHandler : ICommandHandler<CheckoutBaske
+         var discountTypeName = discountType?.Name ?? EDiscountType.UNKNOWN.Name;
+         var discountValue = (decimal)(coupon.DiscountValue ?? 0);
+
+-        // Convert discount value from decimal form (0.1 = 10%) to percentage form (10 = 10%)
+-        // CalculateEfficientCart expects percentage form for PERCENTAGE discount type
+-        // If value is between 0 and 1 (exclusive), it's in decimal form and needs conversion
+-        if (discountType == EDiscountType.PERCENTAGE && discountValue > 0 && discountValue < 1)
+-        {
+-            discountValue = discountValue * 100m;
+-        }
+-
+         var maxDiscountAmount = coupon.MaxDiscountAmount.HasValue ? (decimal?)coupon.MaxDiscountAmount.Value : null;
+
+         var afterCart = CalculatePrice.CalculateEfficientCart(
+diff --git a/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetBasket/GetBasketHandler.cs b/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetBasket/GetBasketHandler.cs
+index 19877af8416194f2851f8002a4c188d0f385dd4e..6bee969c32cee9fd00f22d97546ed819ea5fda2d 100644
+--- a/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetBasket/GetBasketHandler.cs
++++ b/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetBasket/GetBasketHandler.cs
+@@ -191,17 +191,6 @@ public class GetBasketHandler : IQueryHandler<GetBasketQuery, GetBasketResponse>
+                 // 4.1.4 - Apply discount only to selected items, but keep all items in cart
+                 finalCart = HandleFinalCartWithSelectedItemsOnly(finalCart, coupon, selectedItems);
+
+-                // Set coupon applied information with discount details
+-                var discountType = ConvertGrpcEnumToNormalEnum.ConvertToEDiscountType(coupon.DiscountType.ToString());
+-                var discountTypeName = discountType?.Name ?? EDiscountType.UNKNOWN.Name;
+-                var discountValue = (decimal)(coupon.DiscountValue ?? 0);
+-
+-                // Convert discount value from decimal form (0.1 = 10%) to percentage form (10 = 10%) for display
+-                if (discountType == EDiscountType.PERCENTAGE && discountValue > 0 && discountValue < 1)
+-                {
+-                    discountValue = discountValue * 100m;
+-                }
+-
+                 // Convert from gRPC Timestamp (UTC+7) back to UTC DateTime
+                 // ToTimestampUtc adds 7 hours, so we subtract 7 hours when converting back
+                 var expiredDateUtc = coupon.ExpiredDate?.ToDateTime();
+@@ -212,8 +201,8 @@ public class GetBasketHandler : IQueryHandler<GetBasketQuery, GetBasketResponse>
+                 finalCart.SetCouponApplied(
+                     errorMessage: null,
+                     title: coupon.Title ?? null,
+-                    discountType: discountTypeName,
+-                    discountValue: (double?)discountValue,
++                    discountType: finalCart.DiscountType,
++                    discountValue: (double?)finalCart.DiscountValue,
+                     maxDiscountAmount: coupon.MaxDiscountAmount.HasValue ? coupon.MaxDiscountAmount.Value : null,
+                     description: coupon.Description ?? null,
+                     expiredDate: expiredDate);
+@@ -258,14 +247,6 @@ public class GetBasketHandler : IQueryHandler<GetBasketQuery, GetBasketResponse>
+         var discountTypeName = discountType?.Name ?? EDiscountType.UNKNOWN.Name;
+         var discountValue = (decimal)(coupon.DiscountValue ?? 0);
+
+-        // Convert discount value from decimal form (0.1 = 10%) to percentage form (10 = 10%)
+-        // CalculateEfficientCart expects percentage form for PERCENTAGE discount type
+-        // If value is between 0 and 1 (exclusive), it's in decimal form and needs conversion
+-        if (discountType == EDiscountType.PERCENTAGE && discountValue > 0 && discountValue < 1)
+-        {
+-            discountValue = discountValue * 100m;
+-        }
+-
+         var maxDiscountAmount = coupon.MaxDiscountAmount.HasValue ? (decimal?)coupon.MaxDiscountAmount.Value : null;
+
+         var afterCart = CalculatePrice.CalculateEfficientCart(
+@@ -337,14 +318,6 @@ public class GetBasketHandler : IQueryHandler<GetBasketQuery, GetBasketResponse>
+         var discountTypeName = discountType?.Name ?? EDiscountType.UNKNOWN.Name;
+         var discountValue = (decimal)(coupon.DiscountValue ?? 0);
+
+-        // Convert discount value from decimal form (0.1 = 10%) to percentage form (10 = 10%)
+-        // CalculateEfficientCart expects percentage form for PERCENTAGE discount type
+-        // If value is between 0 and 1 (exclusive), it's in decimal form and needs conversion
+-        if (discountType == EDiscountType.PERCENTAGE && discountValue > 0 && discountValue < 1)
+-        {
+-            discountValue = discountValue * 100m;
+-        }
+-
+         var maxDiscountAmount = coupon.MaxDiscountAmount.HasValue ? (decimal?)coupon.MaxDiscountAmount.Value : null;
+
+         var afterCart = CalculatePrice.CalculateEfficientCart(
+diff --git a/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetCheckoutBasket/GetCheckoutBasketHandler.cs b/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetCheckoutBasket/GetCheckoutBasketHandler.cs
+index 40f9cad19af2180b9f877aee48f5924d03bbacdb..02404dbdf395cfef884f6cac71ed0595d7525899 100644
+--- a/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetCheckoutBasket/GetCheckoutBasketHandler.cs
++++ b/Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetCheckoutBasket/GetCheckoutBasketHandler.cs
+@@ -302,22 +302,9 @@ public class GetCheckoutBasketHandler : IQueryHandler<GetCheckoutBasketQuery, Ge
+             }
+             else
+             {
+-                finalCart = HandleFinalCart(finalCart, couponGrpc);
+-
+                 // 4.1.4 - Apply discount to selected items (cart already filtered to selected items only)
+                 finalCart = HandleFinalCart(finalCart, couponGrpc);
+
+-                // Set coupon applied information with discount details
+-                var discountType = ConvertGrpcEnumToNormalEnum.ConvertToEDiscountType(couponGrpc.DiscountType.ToString());
+-                var discountTypeName = discountType?.Name ?? EDiscountType.UNKNOWN.Name;
+-                var discountValue = (decimal)(couponGrpc.DiscountValue ?? 0);
+-
+-                // Convert discount value from decimal form (0.1 = 10%) to percentage form (10 = 10%) for display
+-                if (discountType == EDiscountType.PERCENTAGE && discountValue > 0 && discountValue < 1)
+-                {
+-                    discountValue = discountValue * 100m;
+-                }
+-
+                 // Convert from gRPC Timestamp (UTC+7) back to UTC DateTime
+                 // ToTimestampUtc adds 7 hours, so we subtract 7 hours when converting back
+                 var expiredDateUtc = couponGrpc.ExpiredDate?.ToDateTime();
+@@ -328,8 +315,8 @@ public class GetCheckoutBasketHandler : IQueryHandler<GetCheckoutBasketQuery, Ge
+                 finalCart.SetCouponApplied(
+                     errorMessage: null,
+                     title: couponGrpc.Title ?? null,
+-                    discountType: discountTypeName,
+-                    discountValue: (double?)discountValue,
++                    discountType: finalCart.DiscountType,
++                    discountValue: (double?)finalCart.DiscountValue,
+                     maxDiscountAmount: couponGrpc.MaxDiscountAmount.HasValue ? (double?)couponGrpc.MaxDiscountAmount.Value : null,
+                     description: couponGrpc.Description ?? null,
+                     expiredDate: expiredDate);
+@@ -478,14 +465,6 @@ public class GetCheckoutBasketHandler : IQueryHandler<GetCheckoutBasketQuery, Ge
+         var discountTypeName = discountType?.Name ?? EDiscountType.UNKNOWN.Name;
+         var discountValue = (decimal)(coupon.DiscountValue ?? 0);
+
+-        // Convert discount value from decimal form (0.1 = 10%) to percentage form (10 = 10%)
+-        // CalculateEfficientCart expects percentage form for PERCENTAGE discount type
+-        // If value is between 0 and 1 (exclusive), it's in decimal form and needs conversion
+-        if (discountType == EDiscountType.PERCENTAGE && discountValue > 0 && discountValue < 1)
+-        {
+-            discountValue = discountValue * 100m;
+-        }
+-
+         var maxDiscountAmount = coupon.MaxDiscountAmount.HasValue ? (decimal?)coupon.MaxDiscountAmount.Value : null;
+
+         var afterCart = CalculatePrice.CalculateEfficientCart(
+diff --git a/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs b/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs
+index 0dd96e9ccd10815708d012a2b071f99de0a134b6..a74048dec5102269c3d54385575e25cfa5a5484b 100644
+--- a/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs
++++ b/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs
+@@ -73,6 +73,17 @@ public static class CalculatePrice
+             throw new ArgumentException("Invalid discount type");
+         }
+
++        // Coupon types share SmartEnum value 0. Use their names and preserve event pricing.
++        bool isCoupon = beforeCart.PromotionType == EPromotionType.COUPON.Name;
++        bool isPercentage = isCoupon
++            ? discountTypeEnum.Name == EDiscountType.PERCENTAGE.Name
++            : discountTypeEnum.Equals(EDiscountType.PERCENTAGE);
++
++        if (isCoupon && isPercentage && discountValue > 0m && discountValue <= 1m)
++        {
++            discountValue *= 100m;
++        }
++
+         // Use SubTotalAmount as base for discount calculation (before any previous discounts)
+         decimal subtotalAmount = beforeCart.SubTotalAmount;
+
+@@ -88,10 +99,11 @@ public static class CalculatePrice
+
+         decimal calculatedDiscount = 0;
+
+-        if(discountTypeEnum.Equals(EDiscountType.PERCENTAGE))
++        if (isPercentage)
+         {
+             calculatedDiscount = subtotalAmount * (discountValue / 100m);
+-        } else if(discountTypeEnum.Equals(EDiscountType.FIXED_AMOUNT))
++        }
++        else if (discountTypeEnum.Name == EDiscountType.FIXED_AMOUNT.Name)
+         {
+             calculatedDiscount = discountValue;
+         }
+diff --git a/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/ConvertGrpcEnumToNormalEnum.cs b/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/ConvertGrpcEnumToNormalEnum.cs
+index 3cb3a63592ca787eea1bb81fb0fd00e3d2ab3273..ffe82beb4c9edf1b5fe57f18ffd62bff477dd714 100644
+--- a/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/ConvertGrpcEnumToNormalEnum.cs
++++ b/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/ConvertGrpcEnumToNormalEnum.cs
+@@ -10,7 +10,7 @@ public static class ConvertGrpcEnumToNormalEnum
+         return discountTypeGrpc switch
+         {
+             DiscountGrpcEnumConstants.DISCOUNT_TYPE_PERCENTAGE_GRPC_ENUM => EDiscountType.PERCENTAGE,
+-            DiscountGrpcEnumConstants.DISCOUNT_TYPE_FIXED_AMOUNT_GRPC_ENUM => EDiscountType.FIXED_AMOUNT,
++            "DiscountTypeFixed" or DiscountGrpcEnumConstants.DISCOUNT_TYPE_FIXED_AMOUNT_GRPC_ENUM => EDiscountType.FIXED_AMOUNT,
+             _ => EDiscountType.UNKNOWN
+         };
+     }
+diff --git a/Services/Discount/YGZ.Discount.Grpc/GrpcServices/DiscountService.cs b/Services/Discount/YGZ.Discount.Grpc/GrpcServices/DiscountService.cs
+index 875b95f36882b0f488b21cc23dcec39aef4aba5d..1a13116080092cdf1c53c735abc81ed88f0b0c4b 100644
+--- a/Services/Discount/YGZ.Discount.Grpc/GrpcServices/DiscountService.cs
++++ b/Services/Discount/YGZ.Discount.Grpc/GrpcServices/DiscountService.cs
+@@ -502,7 +502,7 @@ public class DiscountService : DiscountProtoService.DiscountProtoServiceBase
+         return discountType.ToUpper() switch
+         {
+             "PERCENTAGE" => EDiscountTypeGrpc.DiscountTypePercentage,
+-            "FIXED" => EDiscountTypeGrpc.DiscountTypeFixed,
++            "FIXED_AMOUNT" or "FIXED" => EDiscountTypeGrpc.DiscountTypeFixed,
+             _ => EDiscountTypeGrpc.DiscountTypeUnknown
+         };
+     }

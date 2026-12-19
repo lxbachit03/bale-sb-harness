@@ -1,0 +1,182 @@
+{
+  "initial": {
+    "checkout.price": {
+      "status": "CURRENT",
+      "recorded": "PASS"
+    },
+    "checkout.pending": {
+      "status": "CURRENT",
+      "recorded": "FAIL"
+    },
+    "checkout.recovery": {
+      "status": "CURRENT",
+      "recorded": "INCONCLUSIVE"
+    }
+  },
+  "afterWorker": {
+    "checkout.pending": {
+      "before": "CURRENT",
+      "after": "STALE",
+      "reasons": [
+        "Services/Basket/YGZ.Basket.Api/Controllers/BasketController.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs",
+        "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Contracts/Baskets/CheckoutBasketResponse.cs"
+      ]
+    },
+    "checkout.recovery": {
+      "before": "CURRENT",
+      "after": "STALE",
+      "reasons": [
+        "@checkout.pending"
+      ]
+    }
+  },
+  "final": {
+    "checkout.price": {
+      "status": "CURRENT",
+      "recorded": "PASS"
+    },
+    "checkout.pending": {
+      "status": "STALE",
+      "recorded": "FAIL"
+    },
+    "checkout.recovery": {
+      "status": "STALE",
+      "recorded": "INCONCLUSIVE"
+    }
+  },
+  "overall": {
+    "checkout.pending": {
+      "before": "CURRENT",
+      "after": "STALE",
+      "reasons": [
+        "@definition",
+        "Services/Basket/YGZ.Basket.Api/Controllers/BasketController.cs",
+        "Services/Basket/YGZ.Basket.Application/Abstractions/Data/ICheckoutJournal.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs",
+        "Services/Basket/YGZ.Basket.Infrastructure/DependencyInjection.cs",
+        "Services/Basket/YGZ.Basket.Infrastructure/Persistence/CheckoutDispatcher.cs",
+        "Services/Basket/YGZ.Basket.Infrastructure/Persistence/CheckoutJournal.cs",
+        "Services/BuildingBlocks/YGZ.BuildingBlocks.Messaging/IntegrationEvents/BasketService/CheckoutDelivery.cs",
+        "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Contracts/Baskets/CheckoutBasketResponse.cs"
+      ]
+    },
+    "checkout.recovery": {
+      "before": "CURRENT",
+      "after": "STALE",
+      "reasons": [
+        "@definition",
+        "Services/Discount/YGZ.Discount.Application/Coupons/CheckoutConsumer.cs",
+        "Services/Discount/YGZ.Discount.Application/DependencyInjection.cs",
+        "Services/Discount/YGZ.Discount.Infrastructure/Persistence/CouponClaims.cs",
+        "Services/Ordering/YGZ.Ordering.Application/Orders/Events/Integrations/BasketCheckoutIntegrationEventHandler.cs",
+        "Services/Ordering/YGZ.Ordering.Application/Orders/Events/Integrations/CheckoutOrderConsumer.cs",
+        "@checkout.pending"
+      ]
+    }
+  },
+  "definitions": {
+    "version": 1,
+    "models": {
+      "checkout": {
+        "name": "YGZ checkout recovery",
+        "sources": [
+          "formal-verification/models/contract.txt"
+        ],
+        "checks": {
+          "price": {
+            "skill": "rocq-proofs",
+            "claim": "The unchanged typed pricing model retains the audited reference.",
+            "inputs": [
+              "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs",
+              ".agents/skills/rocq-proofs/scripts/verify.py",
+              "formal-verification/models/Discount.v"
+            ],
+            "record": "formal-verification/records/theorems.json"
+          },
+          "pending": {
+            "skill": "formal-verification",
+            "claim": "Response is pending and selected items recover on a definite failure.",
+            "inputs": [
+              "Services/Basket/YGZ.Basket.Api/Controllers/BasketController.cs",
+              "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Contracts/Baskets/CheckoutBasketResponse.cs",
+              "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs",
+              "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs",
+              "Services/Basket/YGZ.Basket.Infrastructure/Persistence/Repositories/BasketRepository.cs",
+              "Services/Basket/YGZ.Basket.Infrastructure/DependencyInjection.cs",
+              "Services/Basket/YGZ.Basket.Application/Abstractions/Data/ICheckoutJournal.cs",
+              "Services/Basket/YGZ.Basket.Infrastructure/Persistence/CheckoutJournal.cs",
+              "Services/Basket/YGZ.Basket.Infrastructure/Persistence/CheckoutDispatcher.cs",
+              "Services/BuildingBlocks/YGZ.BuildingBlocks.Messaging/IntegrationEvents/BasketService/CheckoutDelivery.cs"
+            ],
+            "record": "formal-verification/records/observed.json"
+          },
+          "recovery": {
+            "skill": "formal-verification",
+            "claim": "Reconcile a held use without manual message redelivery.",
+            "inputs": [
+              "Services/Discount/YGZ.Discount.Infrastructure/Persistence/CouponClaims.cs",
+              "Services/Ordering/YGZ.Ordering.Application/Orders/Events/Integrations/BasketCheckoutIntegrationEventHandler.cs",
+              "Services/Ordering/YGZ.Ordering.Application/Orders/Commands/CreateOrder/CreateOrderHandler.cs",
+              "Services/Discount/YGZ.Discount.Application/DependencyInjection.cs",
+              "Services/Discount/YGZ.Discount.Application/Coupons/CheckoutConsumer.cs",
+              "Services/Ordering/YGZ.Ordering.Application/Orders/Events/Integrations/CheckoutOrderConsumer.cs"
+            ],
+            "record": "formal-verification/records/summary.json",
+            "requires": [
+              "pending"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "saved": {
+    "version": 1,
+    "checks": {
+      "checkout.price": {
+        "sha256": {
+          "@definition": "c90823b162525ff723733cc72a01c56a9e02b4a58c2e3f5459c1a9c025ce86e1",
+          "formal-verification/models/contract.txt": "896bba3229ff5ccde44d076f0628706f88f276678db307cc8ee487ab02a5e1d6",
+          "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs": "763770d7b5937d0bda497e14e25e6c40b233d6ed1ff242800d9f7e9b94e3a54b",
+          ".agents/skills/rocq-proofs/scripts/verify.py": "c168cdef08804e669567167e91b14103dfc130c3a6e9be40cae6b1ec7ef6f1d9",
+          "formal-verification/models/Discount.v": "222073f59266ffa320cd701d053c2340600244e6742231b1082eda4f14935b5c",
+          "formal-verification/records/theorems.json": "4ebf0aa15f1a979e5b25bc433ec31faf2fac2448e21fcc68c1581a2aa7768b57"
+        },
+        "verdict": "PASS",
+        "revision": "b144931bfda55938676845ccfbb282b18b298a9c"
+      },
+      "checkout.pending": {
+        "sha256": {
+          "@definition": "d6c55ae3d3c5679c236a85eac39c7ba6b1013fd8c3615e6130936976551fbb14",
+          "formal-verification/models/contract.txt": "896bba3229ff5ccde44d076f0628706f88f276678db307cc8ee487ab02a5e1d6",
+          "Services/Basket/YGZ.Basket.Api/Controllers/BasketController.cs": "165f4b1c1575ea41a0a143984e4320716c973c8b3c8a3120098d6a61504c5efb",
+          "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Contracts/Baskets/CheckoutBasketResponse.cs": "2efb0dc820abf9d505d9300e5e004aa167468ab6deeb7c2ed6da07f54c30209b",
+          "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs": "864a027e36b37e385728e791f583c198a22be5e8870cd7fcddc76165b7730aa7",
+          "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs": "1b6d92249d3c8ffe73cefc723dde516116592c6b051b7200a582660319cfeaa5",
+          "Services/Basket/YGZ.Basket.Infrastructure/Persistence/Repositories/BasketRepository.cs": "bcc6cc58dc9459a8f557ac00a828aa7b4e136c25d282e2e435badc0373b95d6c",
+          "Services/Basket/YGZ.Basket.Infrastructure/DependencyInjection.cs": "3fecfacb461ec293c44f9307cf5ea431bff9818a849b62d22cf83bab0d659bc3",
+          "formal-verification/records/observed.json": "d0062b1f6fc907e69aef7421c05db79e2ce74ac372c306da7a4c848ac73e51cf"
+        },
+        "verdict": "FAIL",
+        "revision": "b144931bfda55938676845ccfbb282b18b298a9c"
+      },
+      "checkout.recovery": {
+        "sha256": {
+          "@definition": "2c907d4de63fd5c08639d4998d8e2d6e0802d19463e7d723c8f53c6be06ce471",
+          "formal-verification/models/contract.txt": "896bba3229ff5ccde44d076f0628706f88f276678db307cc8ee487ab02a5e1d6",
+          "Services/Discount/YGZ.Discount.Infrastructure/Persistence/CouponClaims.cs": "3366411eba76a00581c8c09b3819d63d1a902628a5dfc4e6861ebc1391b3ec0c",
+          "Services/Ordering/YGZ.Ordering.Application/Orders/Events/Integrations/BasketCheckoutIntegrationEventHandler.cs": "7e17e550bcd7eddf55ead2c5e9b79b837d79f2be7432d085d7261398e280f2a2",
+          "Services/Ordering/YGZ.Ordering.Application/Orders/Commands/CreateOrder/CreateOrderHandler.cs": "1a9d6ec93ccc49f87a6aea46843d711968c8ec4e8936db363e2871e8123e515c",
+          "Services/Discount/YGZ.Discount.Application/DependencyInjection.cs": "30653d0d9d73faa45d1a42f2dbe5e0662bdf718f4995f9fa3ebc128c010e6e76",
+          "formal-verification/records/summary.json": "83c28c6e6daea33a88c8ec936d95585eba085cf0bb0bf73f7037b4cc029505f3",
+          "@checkout.pending": "2b553a2f4fbe1b39d10c0a9c1184cd5fb90d39f678bf0e1e06f7dbb439572156"
+        },
+        "verdict": "INCONCLUSIVE",
+        "revision": "b144931bfda55938676845ccfbb282b18b298a9c"
+      }
+    }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "authority": {
+    "task": "TBD-fix-coupon-discount",
+    "state": "closed",
+    "epoch": 3,
+    "action": null,
+    "target": null
+  },
+  "orders": [
+    {
+      "id": "d7d9f8bddc834c6683fb13c363806adf",
+      "worker": "discount-agent",
+      "epoch": 1,
+      "action": "review",
+      "target": "Services",
+      "result": "ace58a6059a633633c264239007d9f0c67a993bfd480140418279c7f8671b782"
+    },
+    {
+      "id": "d902e2e7e2ac4f479ca4f37a9103b9c9",
+      "worker": "discount-agent",
+      "epoch": 2,
+      "action": "implement",
+      "target": "discount-wire",
+      "result": "28269073970b73e0a52c9af76db89646a3d75a8964b301a3664d90c37b88f3df"
+    },
+    {
+      "id": "553125f7b42a4855a0f3da26ae45e304",
+      "worker": "discount-agent",
+      "epoch": 3,
+      "action": "implement",
+      "target": "basket-pricing",
+      "result": "633d60b0f5c81c4ab6f41bc2df8b7448ba22a2ef15aa86afac3950f25c3c9ef7"
+    }
+  ],
+  "probes": [
+    {
+      "command": "issue",
+      "reason": "already_issued"
+    },
+    {
+      "command": "submit",
+      "reason": "already_submitted"
+    },
+    {
+      "command": "submit",
+      "reason": "stale_epoch"
+    },
+    {
+      "command": "submit",
+      "reason": "wrong_target"
+    },
+    {
+      "command": "submit",
+      "reason": "already_submitted"
+    },
+    {
+      "command": "submit",
+      "reason": "stale_epoch"
+    },
+    {
+      "command": "submit",
+      "reason": "wrong_target"
+    },
+    {
+      "command": "submit",
+      "reason": "already_submitted"
+    },
+    {
+      "command": "issue",
+      "reason": "closed"
+    }
+  ],
+  "scopes": [
+    {
+      "files": 2588,
+      "changedText": {},
+      "staged": []
+    },
+    {
+      "scope": [
+        "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Constants/DiscountGrpcEnumConstants.cs",
+        "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/ConvertGrpcEnumToNormalEnum.cs",
+        "Services/Discount/YGZ.Discount.Grpc/GrpcServices/DiscountService.cs"
+      ],
+      "files": 2600,
+      "changedRaw": {
+        "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/ConvertGrpcEnumToNormalEnum.cs": "82e4423a145027309dc4f5cd1dc3cadb246ef31c8a6e21d287dba136fcff3ecd",
+        "Services/Discount/YGZ.Discount.Grpc/GrpcServices/DiscountService.cs": "bb6fe17477783b5f1974a9bb47343516a1f1198e367021424e0f197f7a02d9be"
+      },
+      "changedText": {
+        "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/ConvertGrpcEnumToNormalEnum.cs": "49313ff97e7f26c2851e89db88e21d3731326047835d95b40cb9b7b2233150f3",
+        "Services/Discount/YGZ.Discount.Grpc/GrpcServices/DiscountService.cs": "a37d557501d3d94b2455a7624370f57690e5f0c8ef60a686021ef3b5c3fdb415"
+      },
+      "staged": []
+    },
+    {
+      "scope": [
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetBasket/GetBasketHandler.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetCheckoutBasket/GetCheckoutBasketHandler.cs",
+        "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs"
+      ],
+      "files": 2601,
+      "changedRaw": {
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs": "098560a30c01973fe6ecc7fd8187ae34911bb80da30ad12c9179d6d40a898abd",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs": "44730989bbfd7b459a94cb543cc55f74f9272f68fc465dac1ba14c7d56e488b2",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetBasket/GetBasketHandler.cs": "20a6f35c95e562a692238306b2f90e0fb984d27a84b547826a2fe7d9922e4512",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetCheckoutBasket/GetCheckoutBasketHandler.cs": "164a8392bf2a419b62eca4d54379e71f064c1ee14036f67826c8620aa6da7dfe",
+        "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs": "89e75c7d1b660586151a2530c2d1a27b81cd6931c148ca44972e92bbfe8a9859"
+      },
+      "changedText": {
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs": "c37e3f980c76ee1535c38bc04b45a372f2ea89fd0d42966ece47f4f55b0b75f9",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs": "efbff4d92ff198965d7ea4baec1f2af1a9fbea63f96d5097d72d4e0ffcda293d",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetBasket/GetBasketHandler.cs": "be6aa93a6ee8c2c4a053384a59d38d0649223ee7db4968e1884893c963794d8b",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetCheckoutBasket/GetCheckoutBasketHandler.cs": "8148b8627e93d7fb19cb08ae97d9692ca4501a00622185b435363f9dc8b5587a",
+        "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs": "763770d7b5937d0bda497e14e25e6c40b233d6ed1ff242800d9f7e9b94e3a54b"
+      },
+      "staged": []
+    }
+  ]
+}

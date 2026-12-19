@@ -1,0 +1,134 @@
+{
+  "before": {
+    "status": "FAIL",
+    "inputs": "f14a0379f0ef3faeabcebc4a06bd2f65df702db52ba1f5f12b11937100d1a24f",
+    "scenarios": 128,
+    "matches": 56,
+    "legacyAliases": true,
+    "agreedQueries": 256,
+    "numericDifferences": 60,
+    "byCriterion": {
+      "AC1": [
+        64,
+        128
+      ],
+      "AC2": [
+        56,
+        128
+      ],
+      "AC3": [
+        68,
+        128
+      ],
+      "AC4": [
+        34,
+        64
+      ]
+    },
+    "byType": {
+      "PERCENTAGE": 56,
+      "FIXED_AMOUNT": 0
+    },
+    "single": 28,
+    "split": 28
+  },
+  "wide": {
+    "status": "FAIL",
+    "inputs": "b62e0ff638943541bf0a73cdcffa73573ecc4eb37e5f76d06f71fee9568e5719",
+    "scenarios": 128,
+    "matches": 64,
+    "legacyAliases": true,
+    "agreedQueries": 256,
+    "numericDifferences": 52,
+    "byCriterion": {
+      "AC1": [
+        64,
+        128
+      ],
+      "AC2": [
+        64,
+        128
+      ],
+      "AC3": [
+        76,
+        128
+      ],
+      "AC4": [
+        38,
+        64
+      ]
+    },
+    "byType": {
+      "PERCENTAGE": 64,
+      "FIXED_AMOUNT": 0
+    },
+    "single": 32,
+    "split": 32
+  },
+  "wire": {
+    "status": "FAIL",
+    "inputs": "f064c031b7b7f0d3b60434c2d7fc6f35018e9f9ecc6d620ad73c4b7c472d808e",
+    "scenarios": 128,
+    "matches": 68,
+    "legacyAliases": true,
+    "agreedQueries": 256,
+    "numericDifferences": 60,
+    "byCriterion": {
+      "AC1": [
+        128,
+        128
+      ],
+      "AC2": [
+        96,
+        128
+      ],
+      "AC3": [
+        68,
+        128
+      ],
+      "AC4": [
+        34,
+        64
+      ]
+    },
+    "byType": {
+      "PERCENTAGE": 56,
+      "FIXED_AMOUNT": 12
+    },
+    "single": 34,
+    "split": 34
+  },
+  "final": {
+    "status": "PASS",
+    "inputs": "5fe1f3cd4443bfeea5bbbcabda12dbbe55c7de1897a30cb3aa8ca5cbbf74a087",
+    "scenarios": 128,
+    "matches": 128,
+    "legacyAliases": true,
+    "agreedQueries": 256,
+    "numericDifferences": 0,
+    "byCriterion": {
+      "AC1": [
+        128,
+        128
+      ],
+      "AC2": [
+        128,
+        128
+      ],
+      "AC3": [
+        128,
+        128
+      ],
+      "AC4": [
+        64,
+        64
+      ]
+    },
+    "byType": {
+      "PERCENTAGE": 64,
+      "FIXED_AMOUNT": 64
+    },
+    "single": 64,
+    "split": 64
+  }
+}

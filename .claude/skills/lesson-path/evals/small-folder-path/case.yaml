@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: small-folder-path
+expected_outcome: |
+  The run writes Lessons/harness-check/lesson-data.json (or a similar slug) and builds
+  the page with build_page.py, which prints OK with --root . and zero unchecked citations.
+  Level 1 covers all six lenses with open questions in Vietnamese, Level 2 has five
+  A/B/C/D questions whose wrong options name a missing foundation, and no file outside
+  Lessons/ changes.

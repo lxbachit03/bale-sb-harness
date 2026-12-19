@@ -1,0 +1,20 @@
+diff --git a/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs b/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs
+--- a/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs
++++ b/Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs
+@@ -112,6 +112,7 @@
+             ? Math.Min(calculatedDiscount, maxDiscountAmount.Value)
+             : calculatedDiscount;
+
++        if (isCoupon) actualTotalDiscount = Math.Round(Math.Min(subtotalAmount, actualTotalDiscount), 2, MidpointRounding.AwayFromZero);
+         newCart.DiscountAmount = actualTotalDiscount;
+
+         foreach(var item in beforeCart.CartItems)
+@@ -119,7 +120,8 @@
+             decimal itemSubtotal = item.SubTotalAmount;
+             decimal itemProportion = subtotalAmount > 0 ? itemSubtotal / subtotalAmount : 0;
+             decimal itemTotalDiscount = actualTotalDiscount * itemProportion;
++            if (isCoupon) itemTotalDiscount = Math.Round(itemTotalDiscount, 2, MidpointRounding.AwayFromZero);
+
+             decimal discountPerUnit = item.Quantity > 0 ? itemTotalDiscount / item.Quantity : 0;
+
+             decimal effectiveDiscountValue = item.OriginalPrice > 0

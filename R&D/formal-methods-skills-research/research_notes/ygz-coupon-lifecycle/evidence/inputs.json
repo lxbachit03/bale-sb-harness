@@ -1,0 +1,54 @@
+{
+  "ygz": "b144931bfda55938676845ccfbb282b18b298a9c",
+  "harness": "7d152dbd819a21d5c52298c193251e4021bd06c8",
+  "builds": {
+    "combined": "7cb0210d08833152f3beb548c244a759e6c32d12ac4b5f6f9215f4017ca91fa0",
+    "direct": "7cb0210d08833152f3beb548c244a759e6c32d12ac4b5f6f9215f4017ca91fa0",
+    "coordinated": "9618b6c896532eb18df49c3f72fe5664c0fa58b63da638bf29c81c34b4e630a6"
+  },
+  "files": {
+    "../ygz-coupons/Discount.v": "222073f59266ffa320cd701d053c2340600244e6742231b1082eda4f14935b5c",
+    "../ygz-coupons/adapter.ml": "aedffe6f638d17dd96825255d03b8303b7ab5f9cb0bb6d242252b65056ed280f",
+    "../ygz-coupons/verify.py": "a05dc44485b0815f17e04b16269c8156809d19f3c34fd674adccf41a0f6aa93b",
+    "../ygz-coupons/capture.py": "563f4ff6e251841ad3d8d38f531db485018c422732b0f1e8a91a1105151406de",
+    "../ygz-coupon-ticket/observe.py": "bac2f6091aa5ee0a3a42c81ee9389ce6c2ec3772471dce3292d170946eeee1b4",
+    "../ygz-coupon-ticket/workflow.py": "25723f31c290fdf14a120a9cc7f466493dfc499f5e078845721b92463a7c82c3",
+    "../ygz-coupon-ticket/coupon-quantity.patch": "53e2e226b1ab36d374cc4f6d26d880a0e8032b76ab9fb4e2106dfc0294122339",
+    "../ygz-discount-ticket/coupon-discount.patch": "fe432d164a71a9235e01a4f0f758bb9d5de63b139efaa8d2abdeb8352a062f1e",
+    "../ygz-discount-ticket/capture.py": "54cba375674022ecf423f3d4b9bf68212707c2322c4e9d50bdc0bb267c356c4b",
+    "capture.py": "c473136ccdedf9d300c8053b9d9571903cd375f6a50a972809a4f3d516c75806",
+    "Adapters.cs": "58df20d3787e21665f877f8282f214a71b8fd0c96a62d33cb0f361721295bdf9",
+    "Observe.cs": "fe9d78d82d2f6656ed4780fb969e1d785256a7a16fb6ee30d53f576567920c9e",
+    "models.py": "348a41a265f78a6ad290568c950b80391ec991f8a174b521cfaf899f324e721c",
+    "Lifecycle.lean": "2a6aa5eca02af2c3350c6b04185ce528505bd9fdf08a1d19743315b4c5024057",
+    "Lifecycle.tla": "9badaf8540edb674ce029cf63d7d06079cc44e50dcc83525e98aa6d114432bbe",
+    "coupon-lifecycle.patch": "abd77f9a847215c78c55cf4c7f00dafff0a71df9d9fcb61f6ec87a1bcd2819b9",
+    "verify.py": "09208c95320cc8779423d188b5263409c775768793ffcdff11d4db460bf0435e",
+    "replay.py": "cef43ebae1b542a31d0fce359ad681c15f6cf65491af72c29152a24e027ced05",
+    "evidence/agent.json": "8c5f5b46b007820767b2c75774736d29725d13432a7b3f91a2890b72522f4b91",
+    "evidence/review.md": "2e87c778d176cd6349f4eb59154e75d483d71767e42e9dd0853176d6b1fee363",
+    "evidence/registry.json": "5e977332928377ed219b8023d6aca8ff0cd95b7487978806fdd43684483f07c0",
+    "evidence/combined.json": "c3d4e5d59525f0450e125351959ced4684bbfe97ed8f555a9d0022b55b5dcb0d",
+    "evidence/direct.json": "7fa7e9387bf1430fa342fb570def279ea63a15b7c81d2595c41e8f34114b669a",
+    "evidence/coordinated.json": "d0062b1f6fc907e69aef7421c05db79e2ce74ac372c306da7a4c848ac73e51cf"
+  },
+  "worker": {
+    "Services/Basket/YGZ.Basket.Api/Contracts/CheckoutBasketRequest.cs": "d95d546eb2f477e3eb9f337efe0fe4a3382236de2118a502e808ccf8c3f07109",
+    "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketCommand.cs": "be07e04be4139b629a2042799c8ef98c6b5f45fc0513bf384e7c1076d635caf8",
+    "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs": "864a027e36b37e385728e791f583c198a22be5e8870cd7fcddc76165b7730aa7",
+    "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs": "1b6d92249d3c8ffe73cefc723dde516116592c6b051b7200a582660319cfeaa5"
+  },
+  "coordinator": {
+    "Services/Discount/YGZ.Discount.Infrastructure/Persistence/CouponClaims.cs": "3366411eba76a00581c8c09b3819d63d1a902628a5dfc4e6861ebc1391b3ec0c"
+  },
+  "predecessorInputs": {
+    "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs": "c37e3f980c76ee1535c38bc04b45a372f2ea89fd0d42966ece47f4f55b0b75f9",
+    "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs": "efbff4d92ff198965d7ea4baec1f2af1a9fbea63f96d5097d72d4e0ffcda293d",
+    "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetBasket/GetBasketHandler.cs": "be6aa93a6ee8c2c4a053384a59d38d0649223ee7db4968e1884893c963794d8b",
+    "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetCheckoutBasket/GetCheckoutBasketHandler.cs": "8148b8627e93d7fb19cb08ae97d9692ca4501a00622185b435363f9dc8b5587a",
+    "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs": "763770d7b5937d0bda497e14e25e6c40b233d6ed1ff242800d9f7e9b94e3a54b",
+    "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/ConvertGrpcEnumToNormalEnum.cs": "49313ff97e7f26c2851e89db88e21d3731326047835d95b40cb9b7b2233150f3",
+    "Services/Discount/YGZ.Discount.Application/Coupons/Commands/UseCoupon/UseCouponHandler.cs": "451fa0a2692b85af2ad921c6761cf8db53d656d3eb6d6e0c22cf8b0870b26db9",
+    "Services/Discount/YGZ.Discount.Grpc/GrpcServices/DiscountService.cs": "a37d557501d3d94b2455a7624370f57690e5f0c8ef60a686021ef3b5c3fdb415"
+  }
+}

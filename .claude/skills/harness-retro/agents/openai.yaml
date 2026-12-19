@@ -1,0 +1,5 @@
+interface:
+  display_name: "Harness Retro"
+  short_description: "Run a retrospective and carry it to the base Harness repo in a two-session loop."
+policy:
+  allow_implicit_invocation: false

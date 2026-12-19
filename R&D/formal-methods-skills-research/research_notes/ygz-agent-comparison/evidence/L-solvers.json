@@ -1,0 +1,4 @@
+{
+  "z3": "sat\n((a 2)\n (b 3)\n (c 7)\n (p 250000000001)\n (cap 3)\n (points 25000000000100)\n (discount 3)\n (left 2)\n (x 0)\n (y 1)\n (z 2))\nsat\n((a 3)\n (b 4)\n (c 5)\n (p 500000000000)\n (cap 0)\n (discount 6)\n ((naive a) 2)\n ((naive b) 2)\n ((naive c) 3)\n (left 1)\n (x 2)\n (y 2)\n (z 2))\nsat\n((a 4)\n (b 4)\n (c 4)\n (p 20833333333333)\n (cap 0)\n (discount 2)\n (left 2)\n (late0 0)\n (late1 1)\n (late2 1)\n (x 1)\n (y 1)\n (z 0))\nunsat\n",
+  "cvc5": "sat\n((a 6) (b 2) (c 4) (p 916666666667) (cap 11) (points 91666666666700) (discount 11) (left 2) (x 5) (y 2) (z 4))\nsat\n((a 3) (b 4) (c 5) (p 500000000000) (cap 0) (discount 6) ((naive a) 2) ((naive b) 2) ((naive c) 3) (left 1) (x 2) (y 2) (z 2))\nsat\n((a 4) (b 4) (c 4) (p 375000000000) (cap 0) (discount 5) (left 2) (late0 1) (late1 2) (late2 2) (x 2) (y 2) (z 1))\nunsat\n"
+}

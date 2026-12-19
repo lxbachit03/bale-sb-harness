@@ -1,0 +1,230 @@
+{
+  "definitions": {
+    "version": 1,
+    "models": {
+      "discount": {
+        "name": "YGZ coupon discount",
+        "sources": [
+          "formal-verification/models/contract.txt"
+        ],
+        "checks": {
+          "reference": {
+            "skill": "rocq-proofs",
+            "claim": "Discount.amount matches the piecewise policy and satisfies the stated bounds.",
+            "inputs": [
+              "formal-verification/models/Discount.v",
+              "formal-verification/models/adapter.ml",
+              "formal-verification/models/reference.py",
+              ".agents/skills/rocq-proofs/scripts/verify.py"
+            ],
+            "record": "formal-verification/records/reference.txt"
+          },
+          "wire": {
+            "skill": "formal-verification",
+            "claim": "AC1: the persisted lookup and protobuf payload preserve type, value and ceiling for both kinds.",
+            "inputs": [
+              "Services/Discount/YGZ.Discount.Grpc/GrpcServices/DiscountService.cs",
+              "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/ConvertGrpcEnumToNormalEnum.cs",
+              "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Constants/DiscountGrpcEnumConstants.cs",
+              "Services/Discount/YGZ.Discount.Grpc/Protos/discount.proto",
+              "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Enums/EDiscountType.cs",
+              "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Contracts/Discounts/CouponResponse.cs",
+              "Services/Discount/YGZ.Discount.Domain/Coupon/Coupon.cs",
+              "Services/Discount/YGZ.Discount.Application/Coupons/Queries/GetCouponByCode/GetCouponByCodeHandler.cs",
+              "Services/Discount/YGZ.Discount.Infrastructure/Persistence/DiscountDbContext.cs",
+              "Services/Discount/YGZ.Discount.Infrastructure/Persistence/Configurations/CouponConfiguration.cs",
+              "Services/Discount/YGZ.Discount.Infrastructure/Persistence/Repositories/GenericRepository.cs",
+              "Services/Discount/YGZ.Discount.Grpc/YGZ.Discount.Grpc.csproj",
+              "Services/Basket/YGZ.Basket.Application/YGZ.Basket.Application.csproj",
+              "formal-verification/models/Observe.cs",
+              "formal-verification/models/capture.py",
+              "formal-verification/models/compare.py",
+              "formal-verification/models/database.py",
+              "formal-verification/models/controls.py"
+            ],
+            "record": "formal-verification/records/before.json"
+          },
+          "cart": {
+            "skill": "formal-verification",
+            "claim": "AC2-AC4: both displays, four cart calculations and exact line fixtures match the typed contract.",
+            "inputs": [
+              "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetBasket/GetBasketHandler.cs",
+              "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetCheckoutBasket/GetCheckoutBasketHandler.cs",
+              "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs",
+              "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs",
+              "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs",
+              "Services/Basket/YGZ.Basket.Domain/ShoppingCart/ShoppingCart.cs",
+              "Services/Basket/YGZ.Basket.Domain/ShoppingCart/Entities/ShoppingCartItem.cs",
+              "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Contracts/Baskets/GetBasketResponse.cs"
+            ],
+            "requires": [
+              "wire",
+              "reference"
+            ],
+            "record": "formal-verification/records/cart.json"
+          }
+        }
+      }
+    }
+  },
+  "saved": {
+    "version": 1,
+    "checks": {
+      "discount.reference": {
+        "sha256": {
+          "@definition": "25cc62b50c172bc235fcc06c4c9ab0881158ee39523199152b9ae8e87b3d245a",
+          "formal-verification/models/contract.txt": "7f8c7d96366af9d8addaf700d9f356c7de7bcf86e6dd9a777e3b01c96eb10b9a",
+          "formal-verification/models/Discount.v": "222073f59266ffa320cd701d053c2340600244e6742231b1082eda4f14935b5c",
+          "formal-verification/models/adapter.ml": "aedffe6f638d17dd96825255d03b8303b7ab5f9cb0bb6d242252b65056ed280f",
+          "formal-verification/models/reference.py": "a05dc44485b0815f17e04b16269c8156809d19f3c34fd674adccf41a0f6aa93b",
+          ".agents/skills/rocq-proofs/scripts/verify.py": "c168cdef08804e669567167e91b14103dfc130c3a6e9be40cae6b1ec7ef6f1d9",
+          "formal-verification/records/reference.txt": "032e871d19d0562b953af332fc95f426f4c49cb1d92b1a9cfa7d73872c80895e"
+        },
+        "verdict": "PASS",
+        "revision": "b144931bfda55938676845ccfbb282b18b298a9c"
+      },
+      "discount.wire": {
+        "sha256": {
+          "@definition": "c67fb31cf350d2dbe7e743f541c1923c735415eec50c33bbcf8d9dd66ab50a66",
+          "formal-verification/models/contract.txt": "7f8c7d96366af9d8addaf700d9f356c7de7bcf86e6dd9a777e3b01c96eb10b9a",
+          "Services/Discount/YGZ.Discount.Grpc/GrpcServices/DiscountService.cs": "d83d9721cb3aad575cfcc8d76dd2f975240a5c0e6f7b95f6bbf139d22561a768",
+          "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/ConvertGrpcEnumToNormalEnum.cs": "aa3175ccc456e9141e59a1f3e530a1e56de1866aad747e7fa8d74c3e5f5ecf5e",
+          "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Constants/DiscountGrpcEnumConstants.cs": "7c8998ab2e907e246281b618e237855f4355249ba93cd33ad38bcf8aa11986b7",
+          "Services/Discount/YGZ.Discount.Grpc/Protos/discount.proto": "32e6b0295f13ddaccd189823485d5c1778e67570a6996fc1eea0c967ae4ae888",
+          "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Enums/EDiscountType.cs": "6f1872d5616532bae503eaf1608a50c3538051a78a79424b7472c4f6551e62b8",
+          "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Contracts/Discounts/CouponResponse.cs": "c2321797cf99f08097c1fa5e233fb82201519f07b2df3e8a510d86495f93f1fa",
+          "Services/Discount/YGZ.Discount.Domain/Coupon/Coupon.cs": "22923edb65a16821abf3a22aed759aaca39cc93371ef90869a4eb8369834a945",
+          "Services/Discount/YGZ.Discount.Application/Coupons/Queries/GetCouponByCode/GetCouponByCodeHandler.cs": "d521057c1593a98d3f7ce3de431d91f141a4912f3c6cc4d5bc74751f0a3c6a13",
+          "Services/Discount/YGZ.Discount.Infrastructure/Persistence/DiscountDbContext.cs": "345c4f82a4fc890a001aa48ab56bd5eb3bfb3ad86f097c819b21e5bce5be7506",
+          "Services/Discount/YGZ.Discount.Infrastructure/Persistence/Configurations/CouponConfiguration.cs": "defab02df2b412355a947fc2beb264e51e672586fecbb8340997e6c7a2c3f3bc",
+          "Services/Discount/YGZ.Discount.Infrastructure/Persistence/Repositories/GenericRepository.cs": "25452bd87592c6c4931a4d8916811412623a8693c339c6a3b70152d593b5a85f",
+          "Services/Discount/YGZ.Discount.Grpc/YGZ.Discount.Grpc.csproj": "206118278df24cd83575da26415a00c7db4deaad0698b824e3d0b997d11ea6dc",
+          "Services/Basket/YGZ.Basket.Application/YGZ.Basket.Application.csproj": "14dd08baea235acd9b56c5d68b4c377954c0e0bc5a6fd94e0c504bdf36198aab",
+          "formal-verification/models/Observe.cs": "3aa8d3afe51cd85b12b4d5f5ce9700c4af1ffb44c4f5cf1ed6954f675df5f6e2",
+          "formal-verification/models/capture.py": "54cba375674022ecf423f3d4b9bf68212707c2322c4e9d50bdc0bb267c356c4b",
+          "formal-verification/models/compare.py": "aa0021c95980ff725cafc4bad843c51d211b0ec0044d6cc6bdb6a67cdc766cb9",
+          "formal-verification/models/database.py": "bac2f6091aa5ee0a3a42c81ee9389ce6c2ec3772471dce3292d170946eeee1b4",
+          "formal-verification/models/controls.py": "563f4ff6e251841ad3d8d38f531db485018c422732b0f1e8a91a1105151406de",
+          "formal-verification/records/before.json": "617714f75eed5b4b6d3936cb38a51baa3f4a148b56db7f796fa3b0c1b6134bb1"
+        },
+        "verdict": "FAIL",
+        "revision": "b144931bfda55938676845ccfbb282b18b298a9c"
+      },
+      "discount.cart": {
+        "sha256": {
+          "@definition": "a181143d4c024cfb88df68d48c4c673b2a05f1aa8b3d915480c55c6e6d78b0d1",
+          "formal-verification/models/contract.txt": "7f8c7d96366af9d8addaf700d9f356c7de7bcf86e6dd9a777e3b01c96eb10b9a",
+          "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetBasket/GetBasketHandler.cs": "ea7ebfde7b26422593e0236c9e2353153d5f85d015952093d900680e7de075c7",
+          "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetCheckoutBasket/GetCheckoutBasketHandler.cs": "95540d0b08a4ccb83dac23480b1ad43bf6453781e0e4723b3081c7ef7870f7dc",
+          "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs": "5dbb2f9a2c3bbd0877e6e5435f9fd6f3a6c6c6f2f5a38cb909f05665d5d836dc",
+          "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs": "ccf1834ff6e7d56a29d43a6ee0be3547fa8e1e5fbe589c0a0f571623924759b4",
+          "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs": "820d0415df475bd8d22d6b2062115f9f1455e27945bd7ec9748229609a8aa7bb",
+          "Services/Basket/YGZ.Basket.Domain/ShoppingCart/ShoppingCart.cs": "cac5c8ebf520e578862b4fb702b5783eaf170fb1f1431019afd2c02c42a368ef",
+          "Services/Basket/YGZ.Basket.Domain/ShoppingCart/Entities/ShoppingCartItem.cs": "9df2854d11a357243c160379c44eda902a303da9d80a389e8abb7b133c881f6a",
+          "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Contracts/Baskets/GetBasketResponse.cs": "ae57fd1df7e74827994fad035b5065790562d63074b31b18ae010281bbefd4a8",
+          "formal-verification/records/cart.json": "bcc6e900e7b26d1685aaf8770ea5f682da33767ede0c05721f653056687a27d3",
+          "@discount.wire": "8c9555a105aec09ea8033f952e77c8b487aa7225b7b30ae02b4a9061b460f46d",
+          "@discount.reference": "6a8666f0a21737189120e4a03e6a87ff9aa842622a65191e94e62f7e34cad19e"
+        },
+        "verdict": "FAIL",
+        "revision": "b144931bfda55938676845ccfbb282b18b298a9c"
+      }
+    }
+  },
+  "checks": {
+    "before": {
+      "discount.reference": {
+        "freshness": "CURRENT",
+        "recorded": "PASS"
+      },
+      "discount.wire": {
+        "freshness": "CURRENT",
+        "recorded": "FAIL"
+      },
+      "discount.cart": {
+        "freshness": "CURRENT",
+        "recorded": "FAIL"
+      }
+    },
+    "wire": {
+      "discount.reference": {
+        "freshness": "CURRENT",
+        "recorded": "PASS"
+      },
+      "discount.wire": {
+        "freshness": "STALE",
+        "recorded": "FAIL"
+      },
+      "discount.cart": {
+        "freshness": "STALE",
+        "recorded": "FAIL"
+      }
+    },
+    "final": {
+      "discount.reference": {
+        "freshness": "CURRENT",
+        "recorded": "PASS"
+      },
+      "discount.wire": {
+        "freshness": "STALE",
+        "recorded": "FAIL"
+      },
+      "discount.cart": {
+        "freshness": "STALE",
+        "recorded": "FAIL"
+      }
+    }
+  },
+  "wireOnly": {
+    "discount.wire": {
+      "before": "CURRENT",
+      "after": "STALE",
+      "reasons": [
+        "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/ConvertGrpcEnumToNormalEnum.cs",
+        "Services/Discount/YGZ.Discount.Grpc/GrpcServices/DiscountService.cs"
+      ]
+    },
+    "discount.cart": {
+      "before": "CURRENT",
+      "after": "STALE",
+      "reasons": [
+        "@discount.wire"
+      ]
+    }
+  },
+  "pricingOnly": {
+    "discount.cart": {
+      "before": "STALE",
+      "after": "STALE",
+      "reasons": [
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetBasket/GetBasketHandler.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetCheckoutBasket/GetCheckoutBasketHandler.cs",
+        "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs"
+      ]
+    }
+  },
+  "overall": {
+    "discount.wire": {
+      "before": "CURRENT",
+      "after": "STALE",
+      "reasons": [
+        "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/ConvertGrpcEnumToNormalEnum.cs",
+        "Services/Discount/YGZ.Discount.Grpc/GrpcServices/DiscountService.cs"
+      ]
+    },
+    "discount.cart": {
+      "before": "CURRENT",
+      "after": "STALE",
+      "reasons": [
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetBasket/GetBasketHandler.cs",
+        "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Queries/GetCheckoutBasket/GetCheckoutBasketHandler.cs",
+        "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Utils/CalculatePrice.cs",
+        "@discount.wire"
+      ]
+    }
+  }
+}

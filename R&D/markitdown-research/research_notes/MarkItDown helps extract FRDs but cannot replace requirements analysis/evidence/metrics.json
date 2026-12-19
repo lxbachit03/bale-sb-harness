@@ -1,0 +1,146 @@
+{
+  "sha256": {
+    "pdf": "6830f91d184088303b66858e72c7531fbfa65b851519be8bdc453c93ca08c392",
+    "markitdown": "c5976484257b7f47d50d3ed25cace3ee75c1e291551cefeee7f652d1d569869b",
+    "research": "b56981765156be14f08725b8e964d15a2c807ccc766f3a6357a61a5dfa768927"
+  },
+  "versions": {
+    "markitdown": "0.1.10",
+    "tiktoken": "0.14.0",
+    "pypdf": "6.21.4",
+    "pypdfium2": "5.15.2",
+    "pdfminer.six": "20260107",
+    "pdfplumber": "0.11.11"
+  },
+  "python": "3.14.7",
+  "tokens": {
+    "markitdown_file": {
+      "o200k_base": 30843,
+      "cl100k_base": 31420
+    },
+    "research_file": {
+      "o200k_base": 86583,
+      "cl100k_base": 108132
+    },
+    "markitdown_lf": {
+      "o200k_base": 30675,
+      "cl100k_base": 31331
+    },
+    "research_lf": {
+      "o200k_base": 85957,
+      "cl100k_base": 107425
+    },
+    "reference_text_lf": {
+      "o200k_base": 30065,
+      "cl100k_base": 30715
+    },
+    "research_overview_and_questions_lf": {
+      "o200k_base": 6981,
+      "cl100k_base": 8709
+    },
+    "quotes_only_lf": {
+      "o200k_base": 21429,
+      "cl100k_base": 21785
+    },
+    "example_table_research_lf": {
+      "o200k_base": 269,
+      "cl100k_base": 291
+    },
+    "example_table_markitdown_lf": {
+      "o200k_base": 673,
+      "cl100k_base": 671
+    },
+    "refund_example_research_lf": {
+      "o200k_base": 80,
+      "cl100k_base": 91
+    }
+  },
+  "matched_windows": {
+    "1": {
+      "reference": 16518,
+      "markitdown": 16518,
+      "research": 14573
+    },
+    "5": {
+      "reference": 16138,
+      "markitdown": 15809,
+      "research": 12511
+    },
+    "10": {
+      "reference": 15663,
+      "markitdown": 15169,
+      "research": 11398
+    }
+  },
+  "pages": 97,
+  "pages_with_words": 95,
+  "text_pages_in_reference_order": 85,
+  "same_output_47_97": true,
+  "forms": [
+    2,
+    14,
+    16,
+    17,
+    18,
+    22,
+    23,
+    25,
+    26,
+    47,
+    58,
+    92,
+    97
+  ],
+  "word_count_mismatches": [],
+  "word_order_mismatches": [
+    2,
+    16,
+    17,
+    18,
+    21,
+    22,
+    23,
+    25,
+    26,
+    92
+  ],
+  "inspect_for_strike": [
+    16,
+    21,
+    55,
+    56
+  ],
+  "image_pages": [
+    5,
+    9,
+    12,
+    15,
+    19,
+    20,
+    24,
+    47,
+    50,
+    51,
+    89
+  ],
+  "image_occurrences": 12,
+  "no_reference_words": [
+    47,
+    97
+  ],
+  "stories": {
+    "total": 31,
+    "markitdown": 31,
+    "research": 0
+  },
+  "ac": {
+    "report_groups": 158,
+    "fragments_verified_in_pypdf": 205,
+    "pages_with_quotes": 86,
+    "multi_page_groups": 44,
+    "markitdown_groups_strict": 135,
+    "markitdown_groups_word_order": 140,
+    "markitdown_fragment_order": 187,
+    "linked_pdf_pages_in_report": 88
+  }
+}

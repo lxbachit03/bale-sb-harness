@@ -1,0 +1,3 @@
+interface:
+  display_name: "Z3 Constraints"
+  short_description: "Check permissions and find counterexamples to business rules"

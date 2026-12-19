@@ -1,18 +1,8 @@
-.local/
-__pycache__/
-*.pyc
-.env*
-.venv/
-!/AGENTS.md
-!/docs-harness/
-!/.agents/skills/improve-harness/
-!/.agents/skills/prompt-leverage/
-!/.agents/skills/writing-for-agents/
-!/.claude/skills/improve-harness/
-!/.claude/skills/prompt-leverage/
-!/.claude/skills/writing-for-agents/
-/harness-vault/*
-/self-business-harness/
-/self-development-harness/
-/self-finance-harness/
-/live-agent-harness/
+# No file in this repository is ignored (User decision 2026-10-05, #046).
+# The global excludes file on this machine targets other repositories; this
+# rule re-includes everything it would hide here.
+!*
+
+# Local clones used as test sources; only the README is tracked.
+/mock-sources/*
+!/mock-sources/README.md

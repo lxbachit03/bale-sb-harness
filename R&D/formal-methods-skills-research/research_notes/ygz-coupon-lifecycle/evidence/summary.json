@@ -1,0 +1,473 @@
+{
+  "outcomes": {
+    "combined": {
+      "matched": 3,
+      "cases": 22,
+      "failed": {
+        "fixed": [
+          "balance"
+        ],
+        "percentage": [
+          "balance"
+        ],
+        "fraction": [
+          "balance"
+        ],
+        "capped": [
+          "balance"
+        ],
+        "blockchain": [
+          "balance"
+        ],
+        "redirect": [
+          "balance"
+        ],
+        "race1": [
+          "balance",
+          "stored",
+          "delivery"
+        ],
+        "race2": [
+          "balance",
+          "stored",
+          "delivery"
+        ],
+        "race3": [
+          "balance",
+          "stored",
+          "delivery"
+        ],
+        "payment-failed": [
+          "balance",
+          "stored",
+          "identity",
+          "delivery"
+        ],
+        "retry": [
+          "balance",
+          "stored",
+          "identity",
+          "delivery"
+        ],
+        "retry-after": [
+          "balance",
+          "stored",
+          "identity",
+          "delivery"
+        ],
+        "conflict": [
+          "balance",
+          "delivery"
+        ],
+        "duplicate": [
+          "balance",
+          "delivery"
+        ],
+        "concurrent-duplicate": [
+          "balance",
+          "delivery"
+        ],
+        "lost-ack": [
+          "balance",
+          "delivery"
+        ],
+        "lost-reservation": [
+          "balance",
+          "delivery"
+        ],
+        "expired-event": [
+          "balance",
+          "stored",
+          "delivery"
+        ],
+        "claim-down": [
+          "balance",
+          "stored",
+          "delivery"
+        ]
+      },
+      "storedOrders": 24,
+      "netUses": 0,
+      "balanceFailures": 19,
+      "moneyFailures": 0,
+      "acceptedWithoutAllOrders": [
+        "order-failed"
+      ],
+      "agreedQueries": 66
+    },
+    "direct": {
+      "matched": 13,
+      "cases": 22,
+      "failed": {
+        "payment-failed": [
+          "stored",
+          "identity",
+          "delivery"
+        ],
+        "order-failed": [
+          "balance"
+        ],
+        "retry": [
+          "stored",
+          "identity",
+          "delivery"
+        ],
+        "retry-after": [
+          "stored",
+          "identity",
+          "delivery"
+        ],
+        "conflict": [
+          "balance",
+          "delivery"
+        ],
+        "duplicate": [
+          "balance",
+          "delivery"
+        ],
+        "concurrent-duplicate": [
+          "balance",
+          "delivery"
+        ],
+        "lost-ack": [
+          "balance",
+          "delivery"
+        ],
+        "lost-reservation": [
+          "balance",
+          "delivery"
+        ]
+      },
+      "storedOrders": 19,
+      "netUses": 25,
+      "balanceFailures": 6,
+      "moneyFailures": 0,
+      "acceptedWithoutAllOrders": [
+        "race1",
+        "race2",
+        "race3",
+        "order-failed",
+        "expired-event",
+        "claim-down"
+      ],
+      "agreedQueries": 66
+    },
+    "coordinated": {
+      "matched": 22,
+      "cases": 22,
+      "failed": {},
+      "storedOrders": 16,
+      "netUses": 16,
+      "balanceFailures": 0,
+      "moneyFailures": 0,
+      "acceptedWithoutAllOrders": [
+        "race1",
+        "race2",
+        "race3",
+        "order-failed",
+        "expired-event",
+        "claim-down"
+      ],
+      "agreedQueries": 66
+    }
+  },
+  "lean": [
+    "balance",
+    "reserveOnce",
+    "resolveOnce",
+    "closedKey",
+    "neverFreshAgain",
+    "noSecondHold",
+    "examples"
+  ],
+  "tlc": {
+    "strict": {
+      "distinct": 162,
+      "remaining": 0,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)"
+    },
+    "lastUse": {
+      "distinct": 90,
+      "remaining": 0,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)"
+    },
+    "noDebit": {
+      "violated": "Balanced",
+      "trace": [
+        {
+          "expired": "FALSE",
+          "available": "2",
+          "held": "{}",
+          "stored": "{}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{}",
+          "released": "{}"
+        },
+        {
+          "expired": "FALSE",
+          "available": "2",
+          "held": "{1}",
+          "stored": "{}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{}",
+          "released": "{}"
+        }
+      ]
+    },
+    "noRefund": {
+      "violated": "Balanced",
+      "trace": [
+        {
+          "expired": "FALSE",
+          "available": "2",
+          "held": "{}",
+          "stored": "{}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{}",
+          "released": "{}"
+        },
+        {
+          "expired": "FALSE",
+          "available": "1",
+          "held": "{1}",
+          "stored": "{}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{}",
+          "released": "{}"
+        },
+        {
+          "expired": "FALSE",
+          "available": "1",
+          "held": "{}",
+          "stored": "{}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{}",
+          "released": "{1}"
+        }
+      ]
+    },
+    "repeatDebit": {
+      "violated": "Balanced",
+      "trace": [
+        {
+          "expired": "FALSE",
+          "available": "2",
+          "held": "{}",
+          "stored": "{}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{}",
+          "released": "{}"
+        },
+        {
+          "expired": "FALSE",
+          "available": "1",
+          "held": "{1}",
+          "stored": "{}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{}",
+          "released": "{}"
+        },
+        {
+          "expired": "FALSE",
+          "available": "1",
+          "held": "{1}",
+          "stored": "{}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{1}",
+          "released": "{}"
+        },
+        {
+          "expired": "FALSE",
+          "available": "0",
+          "held": "{1}",
+          "stored": "{}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{1}",
+          "released": "{}"
+        }
+      ]
+    },
+    "blindRefund": {
+      "violated": "Linked",
+      "trace": [
+        {
+          "expired": "FALSE",
+          "available": "2",
+          "held": "{}",
+          "stored": "{}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{}",
+          "released": "{}"
+        },
+        {
+          "expired": "FALSE",
+          "available": "1",
+          "held": "{1}",
+          "stored": "{}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{}",
+          "released": "{}"
+        },
+        {
+          "expired": "FALSE",
+          "available": "1",
+          "held": "{1}",
+          "stored": "{1}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{}",
+          "released": "{}"
+        },
+        {
+          "expired": "FALSE",
+          "available": "1",
+          "held": "{1}",
+          "stored": "{1}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{1}",
+          "released": "{}"
+        },
+        {
+          "expired": "FALSE",
+          "available": "2",
+          "held": "{}",
+          "stored": "{1}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{1}",
+          "released": "{1}"
+        }
+      ]
+    },
+    "ignoreExpiry": {
+      "violated": "Fresh",
+      "trace": [
+        {
+          "expired": "FALSE",
+          "available": "2",
+          "held": "{}",
+          "stored": "{}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{}",
+          "released": "{}"
+        },
+        {
+          "expired": "TRUE",
+          "available": "2",
+          "held": "{}",
+          "stored": "{}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{}",
+          "released": "{}"
+        },
+        {
+          "expired": "TRUE",
+          "available": "1",
+          "held": "{1}",
+          "stored": "{}",
+          "late": "{1}",
+          "confirmed": "{}",
+          "lost": "{}",
+          "released": "{}"
+        }
+      ]
+    },
+    "witness": {
+      "violated": "NeverRecovered",
+      "trace": [
+        {
+          "expired": "FALSE",
+          "available": "2",
+          "held": "{}",
+          "stored": "{}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{}",
+          "released": "{}"
+        },
+        {
+          "expired": "FALSE",
+          "available": "1",
+          "held": "{1}",
+          "stored": "{}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{}",
+          "released": "{}"
+        },
+        {
+          "expired": "FALSE",
+          "available": "1",
+          "held": "{1}",
+          "stored": "{1}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{}",
+          "released": "{}"
+        },
+        {
+          "expired": "FALSE",
+          "available": "1",
+          "held": "{1}",
+          "stored": "{1}",
+          "late": "{}",
+          "confirmed": "{}",
+          "lost": "{1}",
+          "released": "{}"
+        },
+        {
+          "expired": "FALSE",
+          "available": "1",
+          "held": "{}",
+          "stored": "{1}",
+          "late": "{}",
+          "confirmed": "{1}",
+          "lost": "{1}",
+          "released": "{}"
+        }
+      ]
+    }
+  },
+  "handoffs": {
+    "roles": {
+      "review": {
+        "write_tests": "denied",
+        "edit_code": "denied",
+        "spawn_worker": "denied"
+      },
+      "edit": {
+        "write_tests": "denied",
+        "edit_code": "allowed",
+        "spawn_worker": "denied"
+      },
+      "closed": {
+        "write_tests": "denied",
+        "edit_code": "denied",
+        "spawn_worker": "denied"
+      }
+    },
+    "guards": {
+      "current": "allowed",
+      "wrong_target": "denied",
+      "already_submitted": "denied",
+      "stale_epoch": "denied",
+      "already_issued": "denied",
+      "closed": "denied"
+    },
+    "deniedProbes": 9
+  }
+}

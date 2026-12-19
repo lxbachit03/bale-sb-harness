@@ -1,0 +1,77 @@
+{
+  "authority": {
+    "task": "TBD-checkout-recovery",
+    "state": "closed",
+    "epoch": 2,
+    "action": null,
+    "target": null
+  },
+  "orders": [
+    {
+      "id": "2c35d7825b4f4223b6221b668eeedaef",
+      "worker": "recovery-agent",
+      "epoch": 1,
+      "action": "review",
+      "target": "Services",
+      "result": "64814be6c66567a202222a577af58b3807613eb704fd6af4ec8c37ec54aa642e"
+    },
+    {
+      "id": "63a7cb520e514a7b848c3115466b3b8b",
+      "worker": "recovery-agent",
+      "epoch": 2,
+      "action": "implement",
+      "target": "pending-checkout",
+      "result": "3157409f064969dd1d18c64d0d66e5cb9e0605ee11c7a888b21f561eff3151b1"
+    }
+  ],
+  "reviewFiles": 2589,
+  "reviewChanges": [],
+  "worker": {
+    "scope": [
+      "Services/Basket/YGZ.Basket.Api/Controllers/BasketController.cs",
+      "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Contracts/Baskets/CheckoutBasketResponse.cs",
+      "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs",
+      "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs"
+    ],
+    "count": 2594,
+    "changedText": {
+      "Services/Basket/YGZ.Basket.Api/Controllers/BasketController.cs": "0125f8c8ab83ca088ef17200194236b8a56430455d6f48962fd3fca63e31b4d7",
+      "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs": "f343e69e1b1a8d23b2c937050e38dcbff2ffe2a9dafb8934590d2df678b70e2f",
+      "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs": "3a73afce052636acef2d9ac41583f1f915425e38b304b33fef075f15835abf96",
+      "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Contracts/Baskets/CheckoutBasketResponse.cs": "f2faac945715b35ab5aa3ec6e458af9e07b957ddbb4a9ceea68c4e5011c7a33e"
+    },
+    "changedRaw": {
+      "Services/Basket/YGZ.Basket.Api/Controllers/BasketController.cs": "39472cf52936fc3faa64ad01b549f7ea04a64fe4c736bf4fd2a5771118b39bd4",
+      "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasket/CheckoutBasketHandler.cs": "abef970dd8750294c1e6fc43cef4537d50290c16410ff10649590a2058280c24",
+      "Services/Basket/YGZ.Basket.Application/ShoppingCarts/Commands/CheckoutBasketWithBlockchain/CheckoutBasketWithBlockchainHandler.cs": "0bd509ea12262f75addd9a919a09ee16c2fab2c09e41a9451a0e3d80e7841ad9",
+      "Services/BuildingBlocks/YGZ.BuildingBlocks.Shared/Contracts/Baskets/CheckoutBasketResponse.cs": "4f0a03119f0520b38740745d69a63fd7b013717e07e33952adbecd4902101899"
+    },
+    "staged": []
+  },
+  "probes": [
+    {
+      "action": "issue",
+      "reason": "already_issued"
+    },
+    {
+      "action": "submit",
+      "reason": "already_submitted"
+    },
+    {
+      "action": "submit",
+      "reason": "stale_epoch"
+    },
+    {
+      "action": "submit",
+      "reason": "wrong_target"
+    },
+    {
+      "action": "submit",
+      "reason": "already_submitted"
+    },
+    {
+      "action": "issue",
+      "reason": "closed"
+    }
+  ]
+}
