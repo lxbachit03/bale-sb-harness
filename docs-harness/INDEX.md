@@ -89,6 +89,10 @@ missing route. Separate unrelated surveys. Apply [Routing and proof](templates/R
 before editing INDEX or creating, moving or reclassifying a resource.
 Read-only work reports drift without repair.
 
+For learning from a saved lesson or course, use the shared
+[lesson-path skill](../.agents/skills/lesson-path/SKILL.md) after selecting its
+domain. In study mode, it reads the course-root `MENTOR.md` before teaching.
+
 ## Root resources
 
 - [README.md](README.md)
