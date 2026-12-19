@@ -5,4 +5,4 @@ timeout_seconds: 3600
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash, WebFetch, WebSearch, Agent]
 ---
 
-R&D lại Graphify giúp tôi, xem bản mới nhất có hợp harness chưa.
+R&D lại agent-desktop giúp tôi, xem bản mới nhất có hợp harness chưa.

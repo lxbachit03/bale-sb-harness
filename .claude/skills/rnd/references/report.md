@@ -2,8 +2,8 @@
 
 The Vietnamese report of an `rnd` study, at
 `R&D/<slug>-research/reports/<Report title>.md`. The reader is the User, who decides
-from it; agents read the notes. The reference example is
-`R&D/graphify-research/reports/Graphify project evaluation.md`.
+from it; agents read the notes. Store each report at the path above using the
+chosen target slug and report title.
 
 ## Skeleton
 

@@ -26,11 +26,11 @@ R&D/<slug>-research/
 └── research_notes/<Report title>/<topic>.md   # English, one per question
 ```
 
-`<slug>` is the target's short name in lowercase kebab-case (`graphify`).
+`<slug>` is the target's short name in lowercase kebab-case.
 `<Report title>` names the verdict as a claim in English, ASCII characters only
 ("Graphify gains stars fast but does not fit the harness yet"); the notes folder
 repeats it exactly. The report's H1 states the same claim in Vietnamese.
-[R&D/graphify-research/](../../../R&D/graphify-research/) is the reference example.
+Use the output tree above as the canonical layout; choose a folder name from the current target.
 
 ## 1. Scope the target
 
