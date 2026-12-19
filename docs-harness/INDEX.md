@@ -15,6 +15,7 @@ Identify the requested outcome and whether it is a preview. Use the known route 
 | Disputed result | [Failure review](../.agents/skills/bale-review/SKILL.md) | Reproducible case |
 | Evaluate a candidate tool | [Research](../.agents/skills/rnd/SKILL.md) | Fit verdict and [public research](../R&D/README.md) when requested |
 | Improve shared behavior | [Improve harness](../.agents/skills/improve-harness/SKILL.md) | [Change record](../harness-improvements/README.md) and rollback |
+| Create a course or learning path | [Lesson path](../.agents/skills/lesson-path/SKILL.md) after selecting a domain from the glossary | Source-grounded course and `MENTOR.md` inside the selected Vault domain |
 | Edit agent instructions | [Writing for agents](../.agents/skills/writing-for-agents/SKILL.md) | Match and near miss |
 | Rewrite a prompt | [Prompt leverage](../.agents/skills/prompt-leverage/SKILL.md) | Revised prompt only |
 

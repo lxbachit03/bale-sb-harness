@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: one-off-explanation
+expected_outcome: |
+  Answer the requested concept directly in a short explanation. Do not create a
+  course folder, MENTOR.md, lesson-data.json, or HTML page because the user did not
+  ask for a course or learning path.
+---
+tags: [lesson-path, near-miss]
+max_turns: 8
+timeout_seconds: 300
+allowed_tools: [Read, Skill]
