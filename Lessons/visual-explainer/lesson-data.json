@@ -1,0 +1,426 @@
+{
+  "slug": "visual-explainer",
+  "title": "Visual Explainer · Từ dữ liệu đến biểu đồ",
+  "heading": "Visual Explainer · Biểu đồ đẹp rồi, có tin được chưa?",
+  "lead": "Bạn nhận một báo cáo về ba lần chạy mất 12, 18 và 24 giây. Nếu cột cuối ghi 14 giây, ai sẽ phát hiện? Hãy theo dấu một con số từ bản nháp đến trang mà người đọc nhìn thấy.",
+  "subject": "Visual Explainer, bộ công cụ giúp trợ lý AI dựng trang HTML trực quan",
+  "source": {
+    "label": "github.com/nicobailon/visual-explainer",
+    "revision": "916b21212eac7ed002d00ef5dd12695099775521",
+    "date": "2026-12-20"
+  },
+  "station1": {
+    "learn_first": [
+      "Chọn câu hỏi cho người đọc. Ví dụ, lần chạy nào mất nhiều thời gian nhất?",
+      "Phân biệt tệp nguồn `run.src.html` và trang kết quả `run.html`. Render nghĩa là dựng trang từ nguồn.",
+      "Nhận diện kit, bộ thành phần dùng chung để vẽ hình. Sau đó tách kiểm tra bố cục khỏi kiểm chứng số liệu."
+    ],
+    "skip": [
+      "Xuất video, PowerPoint và máy chủ MCP kết nối công cụ với trợ lý.",
+      "Mô hình trạng thái có thể chạy mã và các thiết lập riêng của từng ứng dụng."
+    ],
+    "exercise": "Vẽ ba thanh trên giấy cho 12, 18 và 24 giây. Ghi đơn vị và đặt trần ở 24. Đổi nhãn cuối thành 14. Dùng bước 2 trong `commands/fact-check.md` để tìm số sai bằng cách đối chiếu với ba số ban đầu. Đây là dữ liệu giả định."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "scenario": "Một bảng 15 yêu cầu bị xuống dòng trong cửa sổ lệnh. Đồng nghiệp muốn xóa nửa số hàng cho dễ đọc.",
+      "question": "Bạn sẽ giữ đủ thông tin mà vẫn giúp người đọc so sánh các hàng bằng cách nào?",
+      "keyline": "Khi các cột lệch nhau, hãy đổi cách trình bày trước khi cắt dữ liệu.",
+      "analogy": "Bạn trải rộng tờ lịch để xem cả tuần thay vì xé bỏ vài ngày.",
+      "fallback": "Khi một hàng bị ngắt giữa chừng, bạn còn biết ô nào thuộc cột nào không?",
+      "points": [
+        {
+          "t": "Bảng văn bản dài có thể mất căn chỉnh khi dòng bị ngắt.",
+          "src": "README.md:23-25"
+        },
+        {
+          "t": "Visual Explainer dùng trang có kiểu chữ, giao diện sáng tối và hình tương tác để trình bày thông tin.",
+          "src": "README.md:25-27"
+        },
+        {
+          "t": "Theo quy tắc gốc, bảng từ 4 hàng hoặc 3 cột được chuyển thành trang.",
+          "src": "plugins/visual-explainer/SKILL.md:21"
+        }
+      ],
+      "visual": {
+        "kind": "compare",
+        "caption": "Cùng 15 yêu cầu, điều gì thay đổi khi đổi cách đọc?",
+        "items": [
+          [
+            "Cửa sổ hẹp",
+            "Dữ liệu vẫn còn nhưng đường phân cột có thể bị ngắt."
+          ],
+          [
+            "Trang trực quan",
+            "Giữ các hàng và trình bày chúng trên một trang có bố cục riêng."
+          ]
+        ]
+      }
+    },
+    {
+      "lens": "boundary",
+      "scenario": "Một trang so sánh chạy mượt. Nhóm kết luận lần thứ ba mất 14 giây dù ghi chép ban đầu là 24 giây.",
+      "question": "Kiểm tra nào giúp bạn phát hiện con số sai? Bạn sẽ sửa ở đâu nếu còn bản nguồn?",
+      "keyline": "Số đúng phải truy được về bằng chứng ban đầu.",
+      "analogy": "Một hóa đơn in rõ vẫn có thể tính sai tiền.",
+      "fallback": "Bạn sẽ so số 14 với ảnh trang hay với ghi chép ban đầu?",
+      "points": [
+        {
+          "t": "Bước kiểm chứng lấy ra các nhận định có thể đối chiếu, gồm cả con số.",
+          "src": "plugins/visual-explainer/commands/fact-check.md:8"
+        },
+        {
+          "t": "Đối chiếu từng nhận định với nguồn hoặc `git show`, lệnh xem nội dung một phiên bản Git.",
+          "src": "plugins/visual-explainer/commands/fact-check.md:9"
+        },
+        {
+          "t": "Sửa bản `.src.html` nếu còn, rồi dựng lại. Nhãn sai cũng là một nhận định sai.",
+          "src": "plugins/visual-explainer/commands/fact-check.md:10"
+        }
+      ],
+      "visual": {
+        "kind": "flow",
+        "caption": "Lần theo số 14 trong báo cáo giả định. Chọn từng bước để tìm chỗ sửa.",
+        "items": [
+          [
+            "Khoanh số",
+            "Nhãn của lần thứ ba đang ghi 14 giây."
+          ],
+          [
+            "Đối chiếu",
+            "Ghi chép gốc cho thấy 24 giây."
+          ],
+          [
+            "Sửa nguồn",
+            "Đổi 14 thành 24 trong `run.src.html` rồi dựng lại."
+          ]
+        ]
+      }
+    },
+    {
+      "lens": "parts",
+      "scenario": "Bạn nhận được `run.src.html`, `kit/render.mjs` và `run.html`. Một người đề nghị gửi cả ba tệp cho người đọc để họ tự dựng.",
+      "question": "Mỗi tệp làm gì và bạn sẽ giữ tệp nào để chỉnh sửa lâu dài?",
+      "keyline": "Tách bản soạn, công cụ dựng và trang giao cho người đọc.",
+      "analogy": "Thợ in giữ bản thiết kế và dùng máy in để tạo cuốn sách bạn cầm.",
+      "fallback": "Nếu phải đổi tên một cột vào ngày mai, bạn mở tệp nào?",
+      "points": [
+        {
+          "t": "Tệp `.src.html` chứa nội dung do trợ lý soạn và dấu `data-ve-kit` để đưa bộ thành phần vào trang.",
+          "src": "plugins/visual-explainer/SKILL.md:17"
+        },
+        {
+          "t": "Với dòng lệnh thông thường, Node.js chạy `kit/render.mjs` để tạo trang `.html`.",
+          "src": "plugins/visual-explainer/SKILL.md:18"
+        },
+        {
+          "t": "Sau khi xem kết quả, chỉnh tệp nguồn và dựng lại.",
+          "src": "plugins/visual-explainer/SKILL.md:19"
+        }
+      ],
+      "visual": {
+        "kind": "compare",
+        "caption": "Ba vai trò trong cùng một lần dựng.",
+        "items": [
+          [
+            "Bản soạn",
+            "`run.src.html` chứa nội dung cần chỉnh."
+          ],
+          [
+            "Bộ dựng",
+            "`kit/render.mjs` xử lý bản soạn bằng Node.js."
+          ],
+          [
+            "Trang đọc",
+            "`run.html` là kết quả để mở trong trình duyệt."
+          ]
+        ]
+      }
+    },
+    {
+      "lens": "flow",
+      "scenario": "Bạn thấy thông báo lỗi. Trong thư mục vẫn có `run.html` từ lần chạy trước.",
+      "question": "Làm sao phân biệt lỗi chặn ghi tệp với lỗi xảy ra sau khi trang mới đã được ghi?",
+      "keyline": "Hãy tìm thời điểm ghi tệp trong chuỗi xử lý.",
+      "analogy": "Bản in cũ trên bàn không chứng minh máy vừa in thành công.",
+      "fallback": "Nếu khâu kiểm tra cần mở trang vừa tạo, nó diễn ra trước hay sau khi ghi?",
+      "points": [
+        {
+          "t": "Lỗi nguồn khiến lệnh dừng trước khi ghi kết quả mới.",
+          "src": "plugins/visual-explainer/kit/render.mjs:265-270"
+        },
+        {
+          "t": "Khi dựng bình thường, chương trình ghi tệp tạm rồi đổi tên thành tệp kết quả.",
+          "src": "plugins/visual-explainer/kit/render.mjs:272-277"
+        },
+        {
+          "t": "Với trang kit thông thường có bật kiểm tra, lỗi giao diện có thể trả mã lỗi 1 sau khi trang đã được ghi.",
+          "src": "plugins/visual-explainer/kit/render.mjs:278-286"
+        }
+      ],
+      "visual": {
+        "kind": "flow",
+        "caption": "Theo dõi một trang kit thông thường khi không dùng cờ bỏ qua kiểm tra.",
+        "items": [
+          [
+            "Đọc nguồn",
+            "Dừng tại đây nếu nguồn không hợp lệ."
+          ],
+          [
+            "Ghi kết quả",
+            "Ghi vào tệp tạm rồi đổi tên."
+          ],
+          [
+            "Xem giao diện",
+            "Nếu phát hiện lỗi bố cục, tệp vừa ghi vẫn tồn tại."
+          ]
+        ]
+      }
+    },
+    {
+      "lens": "feedback",
+      "scenario": "Báo cáo kiểm tra ghi `skipped` và danh sách lỗi trống. Nhóm chuẩn bị giao trang cho người dùng điện thoại.",
+      "question": "Bạn cần tìm thêm bằng chứng gì trước khi nói trang đã được kiểm tra trên điện thoại?",
+      "keyline": "Danh sách lỗi trống chỉ có ý nghĩa khi biết phép kiểm tra đã chạy.",
+      "analogy": "Một phiếu khám bỏ trống chưa cho biết thị lực của bạn.",
+      "fallback": "Nếu trình duyệt không khởi động, ai đã quan sát màn hình nhỏ?",
+      "points": [
+        {
+          "t": "Thiếu `playwright-core`, thư viện điều khiển trình duyệt, có thể khiến bước kiểm tra bị bỏ qua.",
+          "src": "plugins/visual-explainer/kit/look.mjs:24-29"
+        },
+        {
+          "t": "Khi khởi động bị bỏ qua, kết quả vẫn có thể chứa danh sách lỗi và ảnh trống.",
+          "src": "plugins/visual-explainer/kit/look.mjs:288-289"
+        },
+        {
+          "t": "Chiều rộng mặc định là 390 và 1280 pixel. Chỉ cấu hình 1280 sẽ bỏ lượt điện thoại.",
+          "src": "plugins/visual-explainer/kit/look.mjs:282-287"
+        },
+        {
+          "t": "Xem ảnh tổng hợp, sửa nguồn và dựng lại sau khi phát hiện vấn đề.",
+          "src": "plugins/visual-explainer/SKILL.md:19"
+        }
+      ],
+      "visual": {
+        "kind": "simulate",
+        "caption": "Dự đoán máy sẽ kiểm tra màn hình nào. Giả sử trình duyệt sẵn sàng, chỉ đổi cấu hình chiều rộng. Đây là mô phỏng.",
+        "items": [
+          [
+            "Mặc định",
+            "Kiểm tra cả 390 và 1280 pixel."
+          ],
+          [
+            "Chỉ 1280",
+            "Kiểm tra máy tính, chưa kiểm tra màn hình nhỏ."
+          ],
+          [
+            "Chỉ 390",
+            "Thiếu 1280 bắt buộc nên bước kiểm tra bị bỏ qua."
+          ]
+        ]
+      }
+    },
+    {
+      "lens": "leverage",
+      "scenario": "Bạn đặt `max`, tức giới hạn trên của trục, bằng 20 giây cho ba giá trị 12, 18 và 24. Bộ dựng báo lỗi.",
+      "question": "Bạn sẽ thay đổi tham số nào để giữ nguyên dữ liệu? Nếu bỏ hẳn tham số đó thì sao?",
+      "keyline": "Trần của trục phải chứa được giá trị lớn nhất.",
+      "analogy": "Chiếc kệ quá thấp thì nâng kệ lên, đừng cắt ngắn cuốn sách.",
+      "fallback": "Trong ba số đã cho, số nào không nằm dưới trần 20?",
+      "points": [
+        {
+          "t": "Nếu không khai báo `max`, bộ vẽ cột lấy giá trị lớn nhất trong các hàng và 0.",
+          "src": "plugins/visual-explainer/kit/tags.mjs:26-29"
+        },
+        {
+          "t": "Trần khai báo phải là số hữu hạn lớn hơn 0 và không nhỏ hơn giá trị lớn nhất.",
+          "src": "plugins/visual-explainer/kit/tags.mjs:29-33"
+        }
+      ],
+      "visual": {
+        "kind": "simulate",
+        "caption": "Dự đoán cấu hình nào hợp lệ. Giữ nguyên ba số 12, 18, 24 và chỉ xét quy tắc trần của biểu đồ.",
+        "items": [
+          [
+            "Trần 20",
+            "Bị từ chối vì 20 nhỏ hơn 24."
+          ],
+          [
+            "Trần 24",
+            "Hợp lệ vì 24 bằng giá trị lớn nhất."
+          ],
+          [
+            "Trần 30",
+            "Hợp lệ và còn khoảng trống phía trên 24."
+          ],
+          [
+            "Tự động",
+            "Bỏ `max` thì trần được tính là 24."
+          ]
+        ]
+      }
+    }
+  ],
+  "level2": [
+    {
+      "q": "Trong bản gốc, bảng nào đạt ngưỡng chuyển thành trang?",
+      "right": 1,
+      "src": "plugins/visual-explainer/SKILL.md:21",
+      "opts": [
+        [
+          "2 hàng, 2 cột",
+          "Cả hai chiều đều dưới ngưỡng."
+        ],
+        [
+          "2 hàng, 3 cột",
+          ""
+        ],
+        [
+          "3 hàng, 2 cột",
+          "Bạn đang áp ngưỡng 3 của cột cho hàng."
+        ],
+        [
+          "Chỉ bảng đủ cả 4 hàng và 3 cột",
+          "Chỉ cần một trong hai điều kiện."
+        ]
+      ]
+    },
+    {
+      "q": "Nhãn trên hình sai và vẫn còn bản nguồn, bạn sửa ở đâu trước?",
+      "right": 2,
+      "src": "plugins/visual-explainer/commands/fact-check.md:10",
+      "opts": [
+        [
+          "Trong ảnh chụp",
+          "Ảnh chụp không sinh ra trang mới."
+        ],
+        [
+          "Trong tệp kết quả duy nhất",
+          "Lần dựng lại có thể làm mất sửa đổi."
+        ],
+        [
+          "Trong `.src.html` rồi dựng lại",
+          ""
+        ],
+        [
+          "Trong mã thư viện",
+          "Nhãn của bài nằm ở nội dung của trang."
+        ]
+      ]
+    },
+    {
+      "q": "Với nguồn hợp lệ, cờ `--lint` dừng lệnh ở đâu?",
+      "right": 3,
+      "src": "plugins/visual-explainer/kit/render.mjs:262-276",
+      "opts": [
+        [
+          "Trước khi xử lý nguồn",
+          "Bộ dựng đã chạy trước lúc kiểm tra cờ."
+        ],
+        [
+          "Sau khi đổi tên tệp",
+          "Cờ được xét trước bước ghi tệp tạm."
+        ],
+        [
+          "Sau kiểm tra trình duyệt",
+          "Kiểm tra giao diện nằm sau bước ghi."
+        ],
+        [
+          "Sau xử lý nguồn và trước ghi tệp",
+          ""
+        ]
+      ]
+    },
+    {
+      "q": "Nếu chỉ đặt chiều rộng kiểm tra là 390 pixel, điều gì xảy ra?",
+      "right": 0,
+      "src": "plugins/visual-explainer/kit/look.mjs:282-287",
+      "opts": [
+        [
+          "Bỏ qua vì thiếu 1280",
+          ""
+        ],
+        [
+          "Tự thêm 1280",
+          "Giá trị mặc định không được nối vào danh sách đã nhập."
+        ],
+        [
+          "Chỉ kiểm tra điện thoại",
+          "Cấu hình tùy chọn vẫn phải có 1280."
+        ],
+        [
+          "Dựng lại trang ở 390",
+          "Chiều rộng kiểm tra khác với việc dựng trang."
+        ]
+      ]
+    },
+    {
+      "q": "Cho ba số 12, 18 và 24, trần khai báo nhỏ nhất hợp lệ là bao nhiêu?",
+      "right": 2,
+      "src": "plugins/visual-explainer/kit/tags.mjs:26-33",
+      "opts": [
+        [
+          "18",
+          "Trung bình không bao phủ cột lớn nhất."
+        ],
+        [
+          "23",
+          "Vẫn còn một giá trị vượt trần."
+        ],
+        [
+          "24",
+          ""
+        ],
+        [
+          "25",
+          "Quy tắc cho phép bằng giá trị lớn nhất."
+        ]
+      ]
+    }
+  ],
+  "plan": {
+    "context": "README, SKILL.md, commands/fact-check.md và kit/{render,look,tags}.mjs tại 916b212",
+    "goal": "Tự đánh giá một biểu đồ trước khi giao cho người đọc.",
+    "time": "45 phút mỗi ngày",
+    "known": "Biết mở tệp HTML, chưa dùng Visual Explainer.",
+    "sample": [
+      {
+        "task": "Phác lại bảng 15 yêu cầu trên màn hình hẹp.",
+        "criterion": "Chỉ ra một hàng bị ngắt và cách giữ đủ dữ liệu.",
+        "avoid": "Xóa hàng chỉ để bảng vừa màn hình."
+      },
+      {
+        "task": "Vẽ ba thanh cho 12, 18 và 24 giây.",
+        "criterion": "Cùng mốc 0, đúng đơn vị, thanh cuối dài gấp đôi thanh đầu.",
+        "avoid": "Dùng một thang riêng cho từng thanh."
+      },
+      {
+        "task": "Lập sơ đồ ba tệp từ câu hỏi Thành phần.",
+        "criterion": "Đánh dấu đúng tệp cần sửa và trang để giao.",
+        "avoid": "Sửa trang đầu ra rồi bỏ bản nguồn."
+      },
+      {
+        "task": "Đọc `kit/render.mjs` dòng 262–286 và đánh dấu các điểm dừng.",
+        "criterion": "Giải thích lúc nào tệp mới đã tồn tại và lúc nào chưa.",
+        "avoid": "Chỉ dựa vào tên tệp trong thư mục."
+      },
+      {
+        "task": "Thử ba cấu hình ở mô phỏng chiều rộng.",
+        "criterion": "Dự đoán đúng cả ba kết quả trước khi xem lại.",
+        "avoid": "Coi kết quả bỏ qua là đạt."
+      },
+      {
+        "task": "Tìm nhãn sai trong bản ghi 12, 18, 14 và đối chiếu số gốc.",
+        "criterion": "Ghi rõ bằng chứng cho số 24 và vị trí phải sửa.",
+        "avoid": "Suy đoán số đúng từ độ dài thanh."
+      },
+      {
+        "task": "Đóng vai người duyệt và trình bày quyết định giao trang.",
+        "criterion": "Nêu riêng bằng chứng về dữ liệu, lần dựng và hai chiều rộng.",
+        "avoid": "Khẳng định đã kiểm tra thực tế nếu mới mô phỏng."
+      }
+    ]
+  }
+}
