@@ -10,3 +10,4 @@ belong to the owning harness. Keep personal feedback in the private Vault.
 - [Route documentation by task](2026-12-18-task-routing.md)
 - [Lesson-path mentors](2026-12-18-lesson-path-mentor.md)
 - [Auto-load lesson mentors](1219-auto-load-lesson-mentor.md) — `#145_IMPROVE_HARNESS_1219`, `PRIORITY: [MEDIUM]`
+- [SDH course and chapter glossaries](1220-sdh-course-and-chapter-glossaries.md) — `#149_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
