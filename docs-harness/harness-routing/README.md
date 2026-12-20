@@ -1,0 +1,51 @@
+# Cross-Harness routing
+
+At startup read the [registry](registry.yaml) and this guide only for routing.
+For a named alias, external skill, specialist task or combined workflow, follow
+[harness-router](../../.agents/skills/harness-router/SKILL.md). Ordinary conversation needs no lookup.
+A registry entry authorizes selection only. Keep every source repository read-only,
+including the Vault and nested Harnesses. The [authority gate](../harness-constraints/0822-user-authority-operation-gate.md)
+still governs data, tools, writes and delegation.
+
+## Choose a source
+
+Honor explicit choices in natural language or ALIAS/skill form. An alias alone
+selects its full workflow for the task. Resolve Base Harness as BASE, live
+handoffs as LAH, business experiments as SBH, learning as SDH and personal
+finance as SFH. Choose by purpose, capabilities and host compatibility.
+Use several when the request spans domains. Prefer local for equivalent skills.
+Compare dependencies and host instructions too. Ask on consequential unresolved ties.
+Respect user-only invocation flags. Never silently replace a named source.
+
+## Shared configuration
+
+Use the JSON subset of YAML 1.2 for the tracked registry. Each unique uppercase
+alias binds a path, expected GitHub owner/repository, README heading and contract
+domain. General sources use the heading and entry files without a BALE contract.
+Paths resolve from BaleSBH. Keep machine-specific overrides and approved search
+directories here only with User approval. Prefer portable relative paths.
+Do not commit secrets. Adding roots never lifts the Vault privacy boundary.
+
+Search immediate children of approved roots only. Never scan whole drives or
+private Vault areas. Resolve junctions and symlinks first. Skip broken links
+and cycles. Ask before inspecting a target outside approved roots. When the
+registered path is absent, check matching names within approved directories.
+Verify identity again. Confirm alternate locations, changed origins, mismatches,
+and missing identity evidence before use. Never remap silently.
+
+For an unregistered candidate offer use once, register or skip. For one-time
+use verify its actual root, remote, README, AGENTS, INDEX and domain contract
+manually under the same safeguards. Keep the mapping only for this task.
+Registration edits this parent registry only. Follow the User's scope for
+saving or publishing. Never auto-clone, pull, checkout, install or sync skills.
+
+## Checks
+
+Run harness-check --quick for schema and aliases. The default full check also
+checks local integration, paths, mirrors and links. Source availability is
+separate from parent integrity. Use harness-check --deep for all source catalogs
+or --target BASE/desktop-control for one route. These inspect local metadata,
+entry files and direct Markdown file references. They cannot prove runtime
+behavior, source script safety, every indirect dependency or host availability.
+When Python or Git is absent, apply the same checks manually and report any
+missing proof. Stop dependent work if identity or safety cannot be established.

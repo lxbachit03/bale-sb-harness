@@ -17,6 +17,9 @@ From the repository root, run
 python -I .agents/skills/harness-check/scripts/harness_check.py
 ```
 
+For BaleSBH, use `--deep` to inspect registered source catalogs or
+`--target BASE/desktop-control` for one source or skill. These are separate
+from the parent full check. See [routing](../../../docs-harness/harness-routing/README.md).
 For a separate checkout, add `--root "<path>"`. Capture the full output
 in private scratch if the host may truncate it. Keep the RESULT line,
 every row, its rule owner and all items, including repeated rows.

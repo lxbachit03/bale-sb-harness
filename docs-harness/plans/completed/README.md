@@ -18,3 +18,4 @@ keep this lifecycle.
 - [Evidence-backed domain capture and freshness validation](0902-evidence-backed-domain-freshness.md) — `#012_IMPROVE_HARNESS_0902`, `PRIORITY: [MEDIUM]` — restored by commit `ba9fcc8` (2026-10-31) after [#037](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1003-retire-missing-012-plan-route.md) retired its route; content not checked against the lost original
 - [Task authority and policy consistency](0906-task-authority-and-policy-consistency.md) — `#013_IMPROVE_HARNESS_0906`, `PRIORITY: [MEDIUM]`
 - [Behavior parity audit and regression repair](0906-behavior-parity-audit.md) — `#014_IMPROVE_HARNESS_0906`, `PRIORITY: [MEDIUM]`
+- [Cross-Harness Wayfinder](1220-cross-harness-wayfinder.md) — `#156_PLAN_1220`, `PRIORITY: [MEDIUM]`

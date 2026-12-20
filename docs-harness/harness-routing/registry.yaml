@@ -1,0 +1,43 @@
+{
+  "roots": [
+    "..",
+    "harness-vault/10 - Harnesses"
+  ],
+  "sources": [
+    {
+      "alias": "BASE",
+      "path": "../base-harness-repo",
+      "origin": "lxbachit03/base-harness-repo",
+      "title": "Base Harness Repository",
+      "domain": "general"
+    },
+    {
+      "alias": "LAH",
+      "path": "harness-vault/10 - Harnesses/LAH",
+      "origin": "lxbachit03/live-agent-harness",
+      "title": "Live Agent Harness",
+      "domain": "live"
+    },
+    {
+      "alias": "SBH",
+      "path": "harness-vault/10 - Harnesses/SBH",
+      "origin": "lxbachit03/self-business-harness",
+      "title": "Self-Business Harness",
+      "domain": "business"
+    },
+    {
+      "alias": "SDH",
+      "path": "harness-vault/10 - Harnesses/SDH",
+      "origin": "lxbachit03/self-development-harness",
+      "title": "Self-Development Harness (SDH)",
+      "domain": "self-development"
+    },
+    {
+      "alias": "SFH",
+      "path": "harness-vault/10 - Harnesses/SFH",
+      "origin": "lxbachit03/self-finance-harness",
+      "title": "Self-Finance Harness",
+      "domain": "finance"
+    }
+  ]
+}

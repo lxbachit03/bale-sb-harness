@@ -7,6 +7,8 @@ any manual gaps. For reporting and requirements comparison, return to
 
 | Check | Verifies | Rule owner |
 | :--- | :--- | :--- |
+| `registry` | Check unique aliases, paths, approved roots and startup links. For full checks verify both router copies and the guide. | harness-routing/README.md |
+| `source`, `source-unavailable` | For deep or targeted checks verify identity, revision, worktree state, entry files and required skill links without running source code. Report unavailable targets separately. | harness-routing/README.md |
 | `routing` | Every `docs-harness/` file with an `ID:` line is linked from INDEX, directly or through a folder README.md that INDEX links (templates excluded) | INDEX.md > Session retrieval |
 | `index-links` | Every local INDEX link and anchor resolves; in a consumer repository (git does not track `docs-harness/`) a missing target under a base-only path (`harness-improvements`, `docs/raw-requirements`, `docs/tools`, `Lessons`, `R&D`) is `info` | INDEX.md > Session retrieval |
 | `folder-tree` | Shared folders on disk and in INDEX's Folder Tree match both ways. Personal Registry data stays outside the tree. | INDEX.md > Session retrieval |

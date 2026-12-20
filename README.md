@@ -9,9 +9,10 @@ tracks its pointer, not the Vault's note contents.
 
 1. Read [AGENTS.md](AGENTS.md), then [the task index](docs-harness/INDEX.md).
 2. Follow only the route needed for the current task.
-3. For work in the Vault, select one alias under `harness-vault/10 - Harnesses/`
-   and use only that Harness's `AGENTS.md` and `docs-harness/INDEX.md` as entry
-   points. Do not browse sibling copies.
+3. For a named skill such as `BASE/desktop-control`, a domain task or combined
+   workflows, use [cross-Harness routing](docs-harness/harness-routing/README.md).
+   Enter each selected source through its own AGENTS and INDEX. Keep all
+   sources read-only and avoid unrelated sibling copies.
 4. For saved lessons, select SDH and follow its lesson route and the shared
    [lesson-path skill](.agents/skills/lesson-path/SKILL.md).
 

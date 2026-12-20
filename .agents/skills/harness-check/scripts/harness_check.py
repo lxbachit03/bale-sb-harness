@@ -60,6 +60,8 @@ import itertools
 import json
 import os
 import re
+import runpy
+from pathlib import Path
 import subprocess
 import sys
 import urllib.parse
@@ -2439,6 +2441,9 @@ def options(argv):
         description="Read-only Harness drift check. Exit 0 clean, 1 drift, 2 error.")
     parser.add_argument("--json", action="store_true",
                         help="return a single versioned JSON document, including drift and errors")
+    routing = parser.add_mutually_exclusive_group()
+    routing.add_argument("--deep", action="store_true", help="inspect registered source catalogs")
+    routing.add_argument("--target", help="inspect one ALIAS or ALIAS/skill")
     parser.add_argument("--quick", action="store_true",
                         help="only INDEX's session-start alignment check")
     parser.add_argument("--formal", action="store_true",
@@ -2493,6 +2498,10 @@ def options(argv):
         if (not (args.ticket or args.prd) or args.quick or args.session or args.record
                 or args.findings or args.next_id or args.formal or args.requirements):
             parser.error("--ticket or --prd needs a path and runs separately from other checks")
+    if (args.deep or args.target is not None) and (
+            args.quick or args.session or args.record or args.next_id or args.domain or args.ticket
+            or args.prd or args.formal or args.requirements or args.findings or args.target == ""):
+        parser.error("use --deep or --target ALIAS[/skill] as a separate check")
     if (args.full or args.baseline) and not args.formal:
         parser.error("--full and --baseline require --formal")
     if args.formal and (args.quick or args.session or args.record or args.findings or args.next_id):
@@ -2501,12 +2510,41 @@ def options(argv):
 
 
 def check_mode(args):
+    if args.deep or args.target:
+        return "deep" if args.deep else "target"
     for mode in ("findings", "prd", "ticket", "record", "domain", "next_id", "quick"):
         if getattr(args, mode):
             if mode == "ticket" and args.check_resolution:
                 return "resolution"
             return mode.replace("_", "-")
     return "full"
+
+
+def check_sources(args, root, report):
+    owner = "docs-harness/harness-routing/README.md"
+    # Load only the installed checker sibling, never executable code from --root.
+    script = Path(__file__).resolve().parents[2] / "harness-router/scripts/route.py"
+    router = runpy.run_path(str(script))
+    root = Path(root).resolve()
+    try:
+        names, sources = router["validate"](root, args.quick)
+    except router["ERRORS"] as exc:
+        report.add("drift", "registry", owner, str(exc))
+        return
+    report.add("ok", "registry", owner, "%d registered Harnesses" % len(sources))
+    if args.deep or args.target:
+        for target in ([args.target] if args.target else sources):
+            try:
+                info = router["inspect_source"](root, names, sources, target, args.deep)
+                report.data.setdefault("sources", []).append(info)
+                summary = "%s %s %s" % (target, info["revision"], info["path"])
+                if args.deep:
+                    summary += " (%d skills)" % len(info["skills"])
+                if info["dirty"]:
+                    summary += " (local changes, review before use)"
+                report.add("ok", "source", owner, summary, info.get("local_references", []))
+            except router["ERRORS"] as exc:
+                report.add("error", "source-unavailable", owner, "%s: %s" % (target, exc))
 
 
 def collect(args, root, report):
@@ -2517,6 +2555,9 @@ def collect(args, root, report):
         check_findings(report, root, sys.stdin.read().splitlines())
         return None, []
     checker = Checker(root)
+    if args.deep or args.target:
+        check_sources(args, root, report)
+        return args.target, []
     if not os.path.isfile(checker.index):
         raise FileNotFoundError("no docs-harness/INDEX.md under %s" % root)
 
@@ -2546,6 +2587,9 @@ def collect(args, root, report):
     checker.check_index_links(report)
     checker.check_folder_tree(report)
     checker.check_base_revision(report)
+    if (Path(root).resolve() == Path(default_root()).resolve()
+            or os.path.isdir(os.path.join(root, "docs-harness", "harness-routing"))):
+        check_sources(args, root, report)
     requirement_text = []
     if not args.quick:
         checker.check_ids(report, resources)

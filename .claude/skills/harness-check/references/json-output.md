@@ -33,6 +33,7 @@ check as a pass.
 
 | Request | Evidence in `data` |
 | --- | --- |
+| `--deep` or `--target ALIAS[/skill]` | `sources` lists verified paths, entry points, revision and worktree status for successful lookups. Deep adds skill names. Targeted skills include a hash and direct references. Check `source-unavailable` rows for failed lookups. |
 | `--quick --session --model gpt-6` | `session` includes model, host, persona, steps, plans and tickets. Follow entries with `path` in step order. Honor `announce` before reading an add-on. Entries with only `note` explain selection. |
 | `--next-id KIND --slug NAME` | `next_id` includes id, created and candidate paths. A suggestion reserves nothing. |
 | `--ticket PATH` and full checks | `tickets` carries identity and state. `dod` gives open IDs by priority, defaulted IDs and `locations` for item headings. Consult the rows for missing or invalid files. |

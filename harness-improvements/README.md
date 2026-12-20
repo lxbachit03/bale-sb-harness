@@ -19,3 +19,4 @@ belong to the owning harness. Keep personal feedback in the private Vault.
 - [Repair Vault Harness links](1220-repair-vault-links.md) — `#152_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
 - [Repair historical links](1220-repair-historical-links.md) — `#153_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
 - [Sync SDH and SFH skill mirrors](1220-sync-sdh-sfh-skill-mirrors.md) — `#154_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
+- [Cross-Harness routing](1220-cross-harness-routing.md) — `#155_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`

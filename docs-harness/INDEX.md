@@ -33,6 +33,8 @@ or a User-reported change to a loaded file. Then repeat retrieval.
    under that folder recursively, even unindexed files. Apply active rules.
 7. Read only metadata for `plans/active/` (ID, title, status, priority,
    references) and nested `tickets/active/**/ticket.md` (identity, status).
+8. Read the [routing guide](harness-routing/README.md) and shared
+   [registry](harness-routing/registry.yaml). Defer source reads until needed.
 
 Load bodies as needed, including proposals with their ticket or plan.
 Read completed history only by request or dependency. Before resuming
@@ -55,6 +57,7 @@ docs-harness/
 │           └── search-worker-gate/
 ├── domain/
 ├── formal-verification/
+├── harness-routing/
 ├── onboarding/
 ├── plans/
 │   ├── active/
@@ -84,6 +87,9 @@ Match all shared folders on disk, including template scaffolds, in any
 order.
 
 ## Routing
+
+For aliases, external skills, specialist tasks or combined workflows, follow
+[harness-router](../.agents/skills/harness-router/SKILL.md).
 
 Choose by intent. Follow the owner's README, references and dependencies
 until the evidence answers the task. Continue safe discovery across a
