@@ -10,6 +10,7 @@ and the [Playwright CLI study](../R&D/playwright-cli-research/reports/Playwright
 
 | Host | Web page | Windows app |
 | :--- | :--- | :--- |
+| Codex on Windows when agent-desktop is requested or selected | [Direct CLI](#codex-on-windows) in the desktop browser | [Direct CLI](#codex-on-windows) |
 | Claude, terminal `claude` with Code Mode on | Built-in browser; Claude in Chrome when the User asks (`utilizing-tools-claude`) | `agent-desktop` CLI through Bash, headless ([Claude route](#claude-route-agent-desktop-cli-in-code-mode)) |
 | Claude, any other session (desktop app, IDE, Code Mode off) | Same as above | Stop and tell the User that Windows-app control runs only in terminal `claude` with Code Mode; go on only as the User answers |
 | Antigravity (`agy`) | `playwright-cli` through `run_command`: the browser note in `utilizing-tools-agy` owns the steps | The global `agent-desktop` MCP entry ([agy route](#agy-route-global-agent-desktop-mcp-entry)) |
@@ -19,6 +20,26 @@ Code Mode is on when the first is `1` and the second is `cli` (interactive
 terminal) or `sdk-cli` (`claude -p`). The Claude desktop app reports
 `claude-desktop` and never runs Code Mode, even with the flag set. Any other
 value: ask the User.
+
+## Codex on Windows
+
+For agent-desktop tasks, including “agent desktop” and routed skills, invoke
+`agent-desktop` directly in PowerShell. Never use `computer-use`, an embedded
+browser or MCP as a substitute. Other browser tasks keep their usual routing.
+
+1. Check `Get-Command agent-desktop` and `agent-desktop --version`. Read
+   `agent-desktop skills get desktop` and `agent-desktop skills get platform`
+   once per session. If unavailable or blocked, stop and report the blocker.
+   Do not install tools, retry a refusal with elevated input or switch tools.
+2. For a public URL in the default Windows browser, pass the validated HTTPS
+   URL as one argument. Example for a requested Wikipedia page:
+   `agent-desktop launch "$env:WINDIR\System32\rundll32.exe" --arg 'url.dll,FileProtocolHandler' --arg 'https://vi.wikipedia.org/'`.
+   Honor a named browser. Check for an existing result before retrying.
+3. Use `agent-desktop list-windows` to identify the requested window. For UI
+   actions, run `agent-desktop snapshot --window-id <id> -i --compact`, act by
+   current ref and refresh. Inspect only the target. Verify the visible title
+   and, when needed, page or address from fresh CLI output. Launch success
+   alone proves nothing about the page. Keep a requested visible result open.
 
 ## Claude route: agent-desktop CLI in Code Mode
 

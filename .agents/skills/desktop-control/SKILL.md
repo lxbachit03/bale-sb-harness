@@ -26,8 +26,9 @@ this skill runs that file's route for one task.
    action's own reply.
    - A refusal ends this step: keep its command and error for the report.
 
-4. **Clean up.** Close every app, window or browser session this run opened.
-   Done when a final window or session list shows none of them left.
+4. **Clean up.** On Codex, keep the requested visible agent-desktop result
+   open. Close temporary windows and sessions this run opened. Verify the
+   remaining windows against the requested result.
 
 5. **Report.** In a few lines: the result as observed, the tool and route used,
    each refusal or failed action, and anything left open.

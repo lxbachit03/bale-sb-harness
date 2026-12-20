@@ -20,3 +20,6 @@ belong to the owning harness. Keep personal feedback in the private Vault.
 - [Repair historical links](1220-repair-historical-links.md) — `#153_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
 - [Sync SDH and SFH skill mirrors](1220-sync-sdh-sfh-skill-mirrors.md) — `#154_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
 - [Cross-Harness routing](1220-cross-harness-routing.md) — `#155_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
+- [Direct agent-desktop CLI on Codex](1220-codex-agent-desktop.md) — `#157_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
+- [Route BASE through the Vault](1220-vault-base-routing.md) — `#158_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
+- [Skip Vault Harness templates in link scans](1220-vault-template-links.md) — `#159_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`

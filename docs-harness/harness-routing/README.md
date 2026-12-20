@@ -9,6 +9,10 @@ still governs data, tools, writes and delegation.
 
 ## Choose a source
 
+On Windows Codex, route “agent desktop” or `agent-desktop` to the
+[direct CLI](../DESKTOP-CONTROL.md#codex-on-windows). This BaleSBH host rule
+also applies to external skills and full workflows before any tool fallback.
+
 Honor explicit choices in natural language or ALIAS/skill form. An alias alone
 selects its full workflow for the task. Resolve Base Harness as BASE, live
 handoffs as LAH, business experiments as SBH, learning as SDH and personal
@@ -25,6 +29,10 @@ domain. General sources use the heading and entry files without a BALE contract.
 Paths resolve from BaleSBH. Keep machine-specific overrides and approved search
 directories here only with User approval. Prefer portable relative paths.
 Do not commit secrets. Adding roots never lifts the Vault privacy boundary.
+
+Resolve BASE from `harness-vault/10 - Harnesses/BASE` for both full workflows
+and skills. Keep discovery inside the Vault's Harness directory. If BASE is
+missing, report the missing submodule instead of using a sibling checkout.
 
 Search immediate children of approved roots only. Never scan whole drives or
 private Vault areas. Resolve junctions and symlinks first. Skip broken links

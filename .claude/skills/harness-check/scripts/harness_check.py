@@ -96,6 +96,7 @@ REQUIRED_FIELDS = ("ID", "PRIORITY", "TITLE", "CREATED", "STATUS", "REFERENCES")
 PRIVATE_REGISTRY = "docs-harness/formal-verification/local"
 OLD_REGISTRY = "formal-verification"
 SKIPPED_DIRS = (".claude/skills", "docs-harness/templates", "mock-sources", PRIVATE_REGISTRY)
+VAULT_TEMPLATE_GLOB = "harness-vault/10 - Harnesses/*/docs-harness/templates"
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 INLINE_CODE_RE = re.compile(r"(`+)(.+?)\1")
@@ -1880,6 +1881,7 @@ class Checker:
 
     def link_sources(self):
         skipped = set(key(os.path.join(self.root, p)) for p in SKIPPED_DIRS)
+        skipped.update(key(path) for path in Path(self.root).glob(VAULT_TEMPLATE_GLOB))
         for dirpath, dirnames, filenames in os.walk(self.root):
             dirnames[:] = sorted(
                 d for d in dirnames
@@ -1907,7 +1909,7 @@ class Checker:
             if problems else "%d local links in %d Markdown files resolve" % (
                 checked - len(base_only) - len(outside), files)
         if documents is None:
-            summary += "; skipped %s" % ", ".join(SKIPPED_DIRS)
+            summary += "; skipped %s" % ", ".join((*SKIPPED_DIRS, VAULT_TEMPLATE_GLOB))
         report.add("drift" if problems else "ok", "links", LINK_RULE, summary, problems)
         self.report_base_only(report, "links", LINK_RULE, base_only)
         if outside:

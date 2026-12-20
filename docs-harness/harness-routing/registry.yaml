@@ -1,14 +1,13 @@
 {
   "roots": [
-    "..",
     "harness-vault/10 - Harnesses"
   ],
   "sources": [
     {
       "alias": "BASE",
-      "path": "../base-harness-repo",
+      "path": "harness-vault/10 - Harnesses/BASE",
       "origin": "lxbachit03/base-harness-repo",
-      "title": "Base Harness Repository",
+      "title": "Base Harness Repository 2.1.0",
       "domain": "general"
     },
     {

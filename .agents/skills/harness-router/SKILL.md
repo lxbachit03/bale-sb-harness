@@ -40,7 +40,10 @@ quality, permissions or outcome. Never treat discovery as permission.
 2. Follow relative links from their declaring files. Interpret source-root
    commands against the selected root. For BASE/desktop-control read BASE's
    docs-harness/DESKTOP-CONTROL.md and select the actual host and target row.
-   Do not assume a tool exists or substitute a local copy. If the host has
+   For agent-desktop on Windows Codex, apply BaleSBH's
+   [direct CLI rule](../../../docs-harness/DESKTOP-CONTROL.md#codex-on-windows)
+   even if the source lacks a Codex row. Never fall back to computer-use.
+   Do not assume a tool exists or substitute a local copy. For other tasks, if the host has
    no route, disclose the gap and use only a permitted equivalent.
 3. Maintain a stack of canonical source and resource paths for required calls.
    Stop a repeated active call and report the cycle. A documentation backlink
