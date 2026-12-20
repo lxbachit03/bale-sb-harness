@@ -25,3 +25,4 @@ belong to the owning harness. Keep personal feedback in the private Vault.
 - [Skip Vault Harness templates in link scans](1220-vault-template-links.md) — `#159_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
 - [Default research to Vault BASE](1220-default-base-research.md) — `#160_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
 - [Lesson Path with local Visual Explainer](1220-lesson-visual-explainer.md) — `#161_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
+- [Preserve research history for independent review](1220-research-history.md) — `#162_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`

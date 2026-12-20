@@ -59,16 +59,18 @@ quality, permissions or outcome. Never treat discovery as permission.
 ## Protect the sources
 
 Inspect commands, hooks, generated files and working directories before use.
-Keep source trees and Git metadata read-only. Disable optional Git locks and
+Keep Git metadata read-only. Keep source trees read-only except for the
+routing guide’s scoped BASE research history output. Disable optional Git locks and
 bytecode writes. Redirect compatible caches and outputs to authorized isolated
 scratch outside all sources. Run only known read-only source operations directly.
 For uncertain writes require actual isolation with sources mounted read-only
 or inaccessible. A different working directory alone is insufficient.
-If isolation is unavailable or source mutation is required, stop that step.
+If isolation is unavailable or unauthorized source mutation is required, stop that step.
 Never execute a source script merely because a route resolves.
 
 Return ordinary answers in chat. Save only when authorized at a compatible
-task destination outside source repositories. Rerun the same target lookup
+task destination outside source repositories or in the authorized BASE
+research history folder. Rerun the same target lookup
 after use and compare revision, status and relevant content. On unexpected
 drift stop the affected branch, report it and never auto-revert. Git status
 does not cover ignored files or prove that no writes occurred.
@@ -85,4 +87,4 @@ Otherwise process each branch directly with its own retrieval.
 Review evidence per source, reconcile outputs and distinguish blocked parts.
 Keep relevant context across related turns. Drop specialist rules on task
 switch and revalidate on return. Persist history only for authorized plans,
-improvements, diagnostics or requested traces.
+improvements, diagnostics, research history or requested traces.

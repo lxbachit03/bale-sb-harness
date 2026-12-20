@@ -4,7 +4,7 @@ At startup read the [registry](registry.yaml) and this guide only for routing.
 For a named alias, external skill, specialist task or combined workflow, follow
 [harness-router](../../.agents/skills/harness-router/SKILL.md). Ordinary conversation needs no lookup.
 A registry entry authorizes selection only. Keep every source repository read-only,
-including the Vault and nested Harnesses. The [authority gate](../harness-constraints/0822-user-authority-operation-gate.md)
+including the Vault and nested Harnesses, except for research history below. The [authority gate](../harness-constraints/0822-user-authority-operation-gate.md)
 still governs data, tools, writes and delegation.
 
 ## Choose a source
@@ -30,8 +30,12 @@ Use BASE's matching skill within that workflow. Choose `BASE/rnd` for adoption
 assessments against the intended project. For general research or architecture
 analysis, follow BASE's general process without imposing an adoption verdict.
 Treat studied repositories as evidence. BaleSBH coordinates, reviews sources
-and returns findings in chat. Keep reports and notes out of BASE and the Vault.
-Save only to an authorized destination. Report blocked steps or missing BASE
+and returns findings in chat. For Deep Research and R&D the User authorizes
+the coordinator to save results, notes and index entries only in verified Vault
+BASE under `research-history/`. Follow BASE's research-history/README.md.
+Respect read-only, no-save and alternate destination requests. Keep reviews
+in chat unless the User asks to save them. Keep other source paths read-only.
+Verify the output stays inside that directory and check the final diff. Report blocked steps or missing BASE
 instead of silently switching to local skills.
 
 For other tasks prefer local for equivalent skills.
