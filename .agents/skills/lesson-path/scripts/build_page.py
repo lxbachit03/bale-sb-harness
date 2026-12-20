@@ -14,6 +14,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 
 LENSES = ["purpose", "boundary", "parts", "flow", "feedback", "leverage"]
@@ -161,6 +162,18 @@ def validate(d, c):
             c.need(day, k, "plan.sample[%d]" % i)
 
 
+def render_illustrated(page, questions):
+    # Only trusted template markup and numeric counts reach the kit.
+    adapter = os.path.join(os.path.dirname(os.path.abspath(__file__)), "render_lesson.mjs")
+    counts = [sum(q["lens"] == lens for q in questions) for lens in LENSES]
+    result = subprocess.run(
+        ["node", adapter], input=json.dumps({"page": page, "counts": counts}),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8", check=False)
+    if result.returncode or not result.stdout.strip():
+        raise RuntimeError(result.stderr.strip() or "empty Visual Explainer output")
+    return result.stdout
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("data")
@@ -191,8 +204,14 @@ def main():
     # Preserve byte-identical legacy pages without shipping unused controls.
     page = re.sub(r"/\*visual:start\*/\n(.*?)/\*visual:end\*/\n",
                   lambda m: m[1] if illustrated else "", page, flags=re.S)
+    if illustrated:
+        try:
+            page = render_illustrated(page, d["level1"])
+        except (OSError, RuntimeError) as e:
+            print("FAIL: Visual Explainer requires Node.js and its local kit: %s" % e)
+            return 1
     data = json.dumps(d, ensure_ascii=False, indent=1).replace("<", "\\u003c")
-    page = page.replace("__TITLE__", html.escape(d["title"]), 1).replace("__LESSON_DATA__", data, 1)
+    page = page.replace("__LESSON_DATA__", data, 1).replace("__TITLE__", html.escape(d["title"]), 1)
     out = a.out or os.path.join(os.path.dirname(os.path.abspath(a.data)), d["slug"] + ".html")
     with io.open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write(page)

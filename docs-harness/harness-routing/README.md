@@ -62,7 +62,12 @@ For an unregistered candidate offer use once, register or skip. For one-time
 use verify its actual root, remote, README, AGENTS, INDEX and domain contract
 manually under the same safeguards. Keep the mapping only for this task.
 Registration edits this parent registry only. Follow the User's scope for
-saving or publishing. Never auto-clone, pull, checkout, install or sync skills.
+saving or publishing. When creating a new skill in Vault BASE for the User, also copy the finished
+skill into BaleSBH's `.agents/skills/` and mirror it in `.claude/skills/` within
+the authorized scope. Keep its license and dependencies, adapt BASE-only links
+and check both mirrors. Preserve existing local customizations. Report a scope
+restriction or unresolved collision. Ordinary routing never clones, installs
+or syncs skills, pulls sources or switches checkouts.
 
 ## Checks
 
