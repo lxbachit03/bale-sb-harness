@@ -1,4 +1,4 @@
-# No file in this repository is ignored (User decision 2026-10-05, #046).
+# Include everything by default, with repository-specific exceptions below.
 # The global excludes file on this machine targets other repositories; this
 # rule re-includes everything it would hide here.
 !*
@@ -6,3 +6,6 @@
 # Local clones used as test sources; only the README is tracked.
 /mock-sources/*
 !/mock-sources/README.md
+
+# Keep machine-local data private.
+.local/
