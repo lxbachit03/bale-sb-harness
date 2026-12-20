@@ -17,7 +17,24 @@ Honor explicit choices in natural language or ALIAS/skill form. An alias alone
 selects its full workflow for the task. Resolve Base Harness as BASE, live
 handoffs as LAH, business experiments as SBH, learning as SDH and personal
 finance as SFH. Choose by purpose, capabilities and host compatibility.
-Use several when the request spans domains. Prefer local for equivalent skills.
+Use several when the request spans domains.
+
+Unless the User selects another source, route research through
+[harness-router](../../.agents/skills/harness-router/SKILL.md) with target
+`BASE` and run its full workflow. This takes precedence over local equivalents.
+Apply it to deep research, repository studies ("Nghiên cứu repo này"),
+architecture or implementation analysis and technical comparisons. Incidental
+lookups during maintenance and ordinary questions stay on their existing route.
+
+Use BASE's matching skill within that workflow. Choose `BASE/rnd` for adoption
+assessments against the intended project. For general research or architecture
+analysis, follow BASE's general process without imposing an adoption verdict.
+Treat studied repositories as evidence. BaleSBH coordinates, reviews sources
+and returns findings in chat. Keep reports and notes out of BASE and the Vault.
+Save only to an authorized destination. Report blocked steps or missing BASE
+instead of silently switching to local skills.
+
+For other tasks prefer local for equivalent skills.
 Compare dependencies and host instructions too. Ask on consequential unresolved ties.
 Respect user-only invocation flags. Never silently replace a named source.
 

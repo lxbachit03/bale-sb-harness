@@ -5,6 +5,9 @@ description: Deep-dive R&D on an external repository, skill, plugin, mod or MCP 
 
 # RnD
 
+For implicit research requests follow the [BASE research default](../../../docs-harness/harness-routing/README.md#choose-a-source)
+through harness-router. Continue below only when the User selects local R&D.
+
 Research one **target** (a repository, skill, plugin, mod or MCP server) until the
 evidence supports a **verdict** on its fit for this Harness repository. The run
 reads and reports. It installs nothing, runs none of the target's code, and changes

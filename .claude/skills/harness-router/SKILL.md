@@ -1,6 +1,6 @@
 ---
 name: harness-router
-description: Resolve a named Harness, ALIAS/skill, specialist domain or multi-Harness task using original read-only sources from BaleSBH.
+description: Route research through Vault BASE by default. Resolve a named Harness, ALIAS/skill, specialist domain or multi-Harness task using original read-only sources from BaleSBH.
 ---
 
 # Harness router
