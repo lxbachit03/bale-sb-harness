@@ -43,7 +43,8 @@ Lessons/<slug>/
 └── <slug>.html        # built from the data; never edit it by hand
 ```
 
-For SDH courses, also produce the glossaries specified in step 3.
+Each independent chapter also needs its own `README.md`, `lesson-data.json`
+and `<chapter-slug>.html`. SDH also requires the glossaries in step 3.
 Where available, read `Lessons/base-harness-repo/lesson-data.json` as a
 reference before writing new lesson data.
 
@@ -89,6 +90,21 @@ mentor file.
 Done when every station is filled: Station 1, one to three Level 1 questions per
 lens, five Level 2 questions, and the 7-day sample plan.
 
+### Chapter inventory
+
+On course creation or update, start with the course outline and compare it
+with chapter directories and guides at every depth. Include older chapters
+even when both interactive files are absent. A folder that teaches its own
+lesson counts even if it has children. A navigation-only group needs just
+its README and, in SDH, its glossary index. Skip assets and tooling.
+
+For each independent chapter in scope, apply steps 2–4 to its own sources
+and learning objectives. Write the full stations and plan to the chapter's
+`lesson-data.json`. Keep the course overview separate. Link the data and
+generated page from the chapter README and the page from the group index.
+Preserve existing guides and valid pages. For a single-chapter request,
+report unrelated gaps without changing sibling lessons.
+
 ### SDH technical terms
 
 When creating or updating an SDH course or chapter, use the course README
@@ -127,6 +143,14 @@ it again. A URL source has no `--root`: its citations count as unchecked, so reo
 each cited page and confirm the claim yourself.
 
 Done when the script prints `OK` and every unchecked citation is confirmed by hand.
+
+Repeat the build command for each new or changed chapter using its own
+JSON path and source root. For every chapter in the inventory, verify that
+the JSON parses, its `slug` names an adjacent `<slug>.html`, and the README
+links resolve. Rebuild to a temporary file with `--out` and compare bytes
+to detect stale HTML. Report complete pairs over expected chapters and
+list missing, invalid or stale files by path. Count the course overview
+and navigation groups separately. Resolve in-scope gaps before completion.
 
 For SDH, separately verify glossary coverage for each in-scope chapter,
 one course entry per meaning, and all relative links from their own folders.
