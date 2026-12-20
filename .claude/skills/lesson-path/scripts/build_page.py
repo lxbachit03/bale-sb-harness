@@ -103,6 +103,18 @@ def validate(d, c):
             seen[lens] = seen.get(lens, 0) + 1
         for k in ("keyline", "analogy", "scenario", "question", "fallback"):
             c.need(it, k, w)
+        if isinstance(it, dict) and "visual" in it:
+            v = it["visual"]
+            if not isinstance(v, dict) or v.get("kind") not in ("flow", "compare", "simulate", "packet-journey"):
+                c.err(w + ".visual", "expected flow, compare, simulate or packet-journey")
+            else:
+                c.need(v, "caption", w + ".visual")
+                rows = v.get("items")
+                sizes = (10,) if v["kind"] == "packet-journey" else range(2, 7)
+                if not (isinstance(rows, list) and len(rows) in sizes
+                        and all(isinstance(r, list) and len(r) == 2 and all(map(text, r)) for r in rows)
+                        and len({r[0].strip() for r in rows}) == len(rows)):
+                    c.err(w + ".visual", "need 10 (packet-journey) or 2-6 (other kinds) distinct labels paired with explanations")
         pts = it.get("points") if isinstance(it, dict) else None
         if not (isinstance(pts, list) and 2 <= len(pts) <= 4):
             c.err(w, "points needs 2-4 key points")
@@ -154,6 +166,7 @@ def main():
     ap.add_argument("data")
     ap.add_argument("--root", help="local source folder the citations point into")
     ap.add_argument("--out", help="output page (default: <data folder>/<slug>.html)")
+    ap.add_argument("--require-visual", action="store_true", help="require an illustrated Level 1 answer")
     a = ap.parse_args()
 
     with io.open(a.data, encoding="utf-8") as f:
@@ -164,6 +177,9 @@ def main():
             return 1
     c = Checker(os.path.abspath(a.root) if a.root else None)
     validate(d, c)
+    illustrated = not c.errors and any("visual" in q for q in d["level1"])
+    if a.require_visual and not illustrated and not c.errors:
+        c.err("level1", "add at least one visual")
     if c.errors:
         print("FAIL: %d problem(s)" % len(c.errors))
         for e in c.errors:
@@ -172,6 +188,9 @@ def main():
 
     with io.open(TEMPLATE, encoding="utf-8") as f:
         page = f.read()
+    # Preserve byte-identical legacy pages without shipping unused controls.
+    page = re.sub(r"/\*visual:start\*/\n(.*?)/\*visual:end\*/\n",
+                  lambda m: m[1] if illustrated else "", page, flags=re.S)
     data = json.dumps(d, ensure_ascii=False, indent=1).replace("<", "\\u003c")
     page = page.replace("__TITLE__", html.escape(d["title"]), 1).replace("__LESSON_DATA__", data, 1)
     out = a.out or os.path.join(os.path.dirname(os.path.abspath(a.data)), d["slug"] + ".html")

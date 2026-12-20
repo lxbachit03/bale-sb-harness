@@ -90,6 +90,67 @@ mentor file.
 Done when every station is filled: Station 1, one to three Level 1 questions per
 lens, five Level 2 questions, and the 7-day sample plan.
 
+### Illustrate the lesson
+
+For each new or revised HTML lesson (overview and individual chapters),
+attach at least one `visual` to the Level 1 question where a learner is most
+likely to misunderstand a relationship. It appears with the revealed answer.
+Choose `flow` for ordered transitions or `compare` for alternatives on the
+same axis. Use Vietnamese labels, a concrete example and a caption explaining
+what to notice. Ground every step in that question's cited points, adding
+sources there if needed. Avoid decorative or generic diagrams.
+
+Example field inside a Level 1 question about forwarding a packet
+
+```json
+"visual": {
+  "kind": "flow",
+  "caption": "Theo dõi một packet qua hai mạng nối bằng một router.",
+  "items": [
+    ["Laptop", "Gửi packet tới router của mạng nhà."],
+    ["Router", "Chuyển packet sang mạng đích."],
+    ["Máy chủ", "Nhận packet ở mạng bên kia."]
+  ]
+}
+```
+
+Choose `simulate` when changing one condition helps explain cause and
+effect. Ask the learner to predict the result in the caption. Use the
+same items format with [input condition, observable outcome]. For example,
+hold a single route fixed and switch between an intact link and a broken
+link. Explain where the packet stops and why. This is a discrete scenario
+model. State the simplifying assumptions and cite each outcome. Prefer
+inline HTML, CSS and JavaScript in the template. Keep lesson JSON data-only.
+Do not inject scripts, HTML or external dependencies from lesson sources.
+
+For a dynamic process, combine motion, animation and interactive simulation
+in the same demonstration. Highlight the changing part, animate its path
+through named states and let the learner change a causal input. Ask for a
+prediction before playback. Show the first observable difference and its
+downstream consequence. Allow a controlled retry with one variable changed.
+Verify both paths, pause, rewind, restart and reduced motion. Keep every
+state readable without motion. Do not imply an illustrative model is live.
+
+The packet journey assumes a plain HTTP GET / over TCP/IP and PPP. Its
+optional one-bit error changes G to F. Show FCS rejection before IP and
+compare with a fresh intact frame. Cite RFC 1662, explain the assumptions,
+and distinguish manual retry from automatic protocol behavior.
+
+When movement or changing structure is the learning objective, animate the
+object and its changing parts together. For a five-layer HTTP/TCP/IP trip
+over one link with a frame check sequence, choose `kind: "packet-journey"`.
+Supply exactly ten distinct [title, explanation] pairs in `items`, from
+Application down to Physical on the sender and Physical up to Application
+on the receiver. State single-frame assumptions in the caption. Cite the
+frame format and explain L2 and FCS. Check play, pause, step, replay and
+reduced motion. Other subjects need their own appropriate representation.
+
+For flow, simulate and compare, use 2–6 distinct [label, explanation] pairs. For `compare`, all explanations
+appear together. For `flow`, select each node to inspect its step. Check
+the revealed diagram offline at narrow width and with a keyboard. Report
+visual coverage and any untested interactions. Legacy data may rebuild
+without the flag below for unchanged-page checks only.
+
 ### Chapter inventory
 
 On course creation or update, start with the course outline and compare it
@@ -133,7 +194,7 @@ outside the requested scope.
 ## 4. Build and check
 
 ```bash
-python -I .agents/skills/lesson-path/scripts/build_page.py Lessons/<slug>/lesson-data.json --root <local source>
+python -I .agents/skills/lesson-path/scripts/build_page.py Lessons/<slug>/lesson-data.json --require-visual --root <local source>
 ```
 
 `--root` is the folder the citations point into (`.` for this repository, the clone
