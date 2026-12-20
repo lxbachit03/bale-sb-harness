@@ -9,7 +9,7 @@ cấp lại quyền, mô hình buộc worker thử nộp A trước khi có th�
 [Python](../../../../.agents/skills/tla-workflows/scripts/epoch.py) và
 [Rocq](rocq-pilot/Implementation.v) đều cho giao B ngay. Thử nghiệm giữ
 hành vi này theo [hướng dẫn giao lệnh](../../../../.agents/skills/tla-workflows/references/worker-orders.md).
-[Hồ sơ #174](../../../../harness-improvements/1214-permission-epoch-alignment.md)
+[Hồ sơ #174](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1214-permission-epoch-alignment.md)
 ghi cách tái hiện sai khác và các đối chứng.
 
 ## Hai chuỗi cùng kiểm tra

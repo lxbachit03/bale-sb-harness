@@ -1,6 +1,6 @@
 ---
 name: bale-review
-description: Reproduce a disputed BaleSBH result with synthetic tests.
+description: Diagnose incorrect BaleSBH routing or disputed local results using synthetic regression cases.
 ---
 
-Read and follow the [shared bale-review skill](../../../.agents/skills/bale-review/SKILL.md) from the coordinator root. Keep the implementation in the shared skill.
+Trace a sanitized request through docs-harness/INDEX.md and the domain glossary. Compare the intended route with the observed result. Use tests/routes.tsv for synthetic examples when relevant. Review a nearby case after an authorized correction and report the evidence. Never publish or schedule work during review.

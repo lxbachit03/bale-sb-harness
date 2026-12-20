@@ -294,7 +294,7 @@ and the worker's harness check used the model ID the brief gave it. A fresh Haik
 coordinator, told only the task, the model and to run it, followed this file: `space.new`,
 `hc send` start with effort `low` picked by `auto` and `--yolo`, brief, `hc keys enter`,
 `hc wait`, a correct summary in 16 turns. Record
-[#167](../harness-improvements/1213-codex-worker-in-herdr-app.md).
+[Base #167](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1213-codex-worker-in-herdr-app.md).
 
 ## 6. Safety
 

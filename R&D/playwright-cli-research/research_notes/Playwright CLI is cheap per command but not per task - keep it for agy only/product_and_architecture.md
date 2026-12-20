@@ -110,7 +110,7 @@ Microsoft names Claude Code and GitHub Copilot; the skill installer knows only t
 - **Skill targets**: only `claude` and `agents` are accepted. — [cli-daemon/program.ts:52-53,104](https://github.com/microsoft/playwright/blob/2cfa0bc6777a4b385a39d02c398738c850f03602/packages/playwright-core/src/tools/cli-daemon/program.ts#L52-L53)
 - **Windows in this repo**: `agy` 1.5.15 replays on Windows passed with `@playwright/cli@0.1.25`, `--browser msedge`,
   output kept under `$env:TEMP\agy-playwright`; gaps found were PowerShell quoting, sandbox, the missing `Agent skill:`
-  line, and output landing in the repo root once. — [#098](../../../../harness-improvements/1124-agy-browser-playwright-cli.md)
+  line, and output landing in the repo root once. — [#098](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1124-agy-browser-playwright-cli.md)
 - **Windows quoting**: the bundled skill warns that `&` in URLs is cut by PowerShell. — cited in [browser-tools study](../../../browser-tools-research/reports/Browser_tools_token_comparison.md)
 - **Antigravity browser subagent**: a forum thread reports Playwright failing in Antigravity's own browser subagent on
   Windows because `$HOME` is unset (not the CLI). — [Google AI forum](https://discuss.ai.google.dev/t/browser-automation-fails-playwright-cannot-install-home-not-set/119965)

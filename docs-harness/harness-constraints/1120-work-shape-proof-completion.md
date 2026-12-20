@@ -95,7 +95,7 @@ These rules used to fill `docs-harness/WORKFLOW.md` and the Completion section o
 keep their rules as constraints. The retired SQLite lifecycle sentence is dropped.
 On 2026-12-05 step 3 gained the anti-over-engineering rules that six R&D studies
 recommended borrowing
-([#117](../../harness-improvements/1205-anti-overengineering-rules-in-075.md)).
+([Base #117](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1205-anti-overengineering-rules-in-075.md)).
 
 ## Enforcement
 

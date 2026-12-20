@@ -28,7 +28,7 @@ mọi chuỗi thao tác hữu hạn bắt đầu với danh sách rỗng.
 Cần Docker Desktop chạy Linux amd64 và image đã lưu trong máy. Lệnh dưới
 đây sao chép mã nguồn vào thư mục tạm riêng. Container không có mạng.
 Xem [thông tin image](https://hub.docker.com/r/rocq/rocq-prover/) và
-[hồ sơ thử nghiệm](../../../../../harness-improvements/1214-rocq-proofs.md)
+[hồ sơ thử nghiệm](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1214-rocq-proofs.md)
 để đối chiếu phiên bản. Kiểm tra nguồn trước khi thực thi.
 
 ```powershell

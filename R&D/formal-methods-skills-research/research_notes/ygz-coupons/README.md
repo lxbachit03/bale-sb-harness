@@ -2,7 +2,7 @@
 
 Thử nghiệm ở [commit b144931](https://github.com/lxbachit03/YGZ-Microservices-Multitenancy/commit/b144931bfda55938676845ccfbb282b18b298a9c)
 cho thấy mã C# gốc **không đạt hợp đồng thử nghiệm**. Xem [kết quả máy đọc được](summary.json)
-và [hồ sơ #182](../../../../harness-improvements/1214-ygz-coupon-formal-verification.md).
+và [hồ sơ #182](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1214-ygz-coupon-formal-verification.md).
 Các quy ước dưới đây phục vụ thí nghiệm, chưa phải quyết định thay đổi sản phẩm.
 
 ## 1. Coupon Quantity
@@ -61,7 +61,7 @@ liệu thử nghiệm trước khi kết luận về PostgreSQL.
 
 ## 2. Coupon Discount
 
-Thử hai hợp đồng khác nhau. Hợp đồng hẹp theo [ca review cũ](../../../../harness-improvements/1206-cross-provider-code-review.md)
+Thử hai hợp đồng khác nhau. Hợp đồng hẹp theo [ca review cũ](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1206-cross-provider-code-review.md)
 quy ước `PERCENTAGE = 1` là 100% và giữ hành vi cũ của loại khác. Hợp đồng
 mở rộng còn yêu cầu giữ đúng loại khi truyền và trừ số tiền cố định một
 lần trên giỏ. Phần trăm trong khoảng (0, 1] được nhân 100. Trên 1 được
@@ -136,7 +136,7 @@ Xem `summary.json`, `comparison.json`, các truy vấn SMT, vết TLC và
 `rocq/audit.txt` trong thư mục kết quả.
 
 Để lấy lại dữ liệu C#, dùng [capture.py](capture.py) với clone theo
-[mock-sources](../../../../mock-sources/README.md) tại đúng commit, .NET SDK
+[mock-sources](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/mock-sources/README.md) tại đúng commit, .NET SDK
 và thư mục NuGet ngoại tuyến chứa các gói phụ thuộc. Đặt `$feed` thành đường
 dẫn thư mục đó. Lệnh đọc Git archive, chỉ build mã trong thư mục tạm.
 Dự án nhắm `net8.0`. Phiên này dùng SDK 10.0.302, runtime 10.0.10 qua

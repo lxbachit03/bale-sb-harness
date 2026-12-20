@@ -53,6 +53,8 @@ docs-harness/
 │   └── layer-2/
 │       └── hooks/
 │           └── search-worker-gate/
+├── domain/
+├── formal-verification/
 ├── onboarding/
 ├── plans/
 │   ├── active/
@@ -96,6 +98,7 @@ domain. In study mode, it reads the course-root `MENTOR.md` before teaching.
 ## Root resources
 
 - [README.md](README.md)
+- For cross-provider code review, see [outside reviewers](AGENTS-CODE-REVIEW.md).
 - Read [work shape, proof and completion](harness-constraints/1120-work-shape-proof-completion.md)
   before any change and before reporting results, including self-review.
 - Look up unfamiliar terms and abbreviations in [Ubiquitous language](UBIQUITOUS-LANGUAGES.md).
@@ -138,5 +141,7 @@ They await approval and do not apply.
 | [layers/](layers/README.md) | Step 4. [Layer 1](layers/layer-1/README.md) and [add-ons](layers/layer-1/agents/README.md), [Layer 2](layers/layer-2/README.md) and [hooks](layers/layer-2/hooks/README.md). |
 | [claude-instructions/](claude-instructions/README.md) | Claude model or platform, step 5. |
 | [agy-instructions/](agy-instructions/README.md) | Antigravity, step 5. |
+| [domain/](domain/README.md) | Capture, confirm or check domain claims in the selected repository. |
+| [formal-verification/](formal-verification/README.md) | Inspect the local registry or compare evidence before and after a change. |
 | [onboarding/](onboarding/README.md) | `$onboarding` or one flow. Load only that workspace. |
 | [templates/](templates/README.md) | Creating resources, choosing templates or checking IDs and metadata. Exclude example scaffolds from records. |

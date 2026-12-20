@@ -138,4 +138,4 @@ The intervention is implemented and static validation passes. Do not claim the
 Harness improved or move this record to `plans/completed/` until a fresh
 equivalent session exercises both the blocked and explicitly authorized paths.
 
-2026-10-05: Completed by User decision ([#046](../../../harness-improvements/1005-repo-and-record-decisions.md)) and moved from `plans/active/` to `plans/completed/`. The fresh rerun named above was not separately recorded.
+2026-10-05: Completed by User decision ([#046](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1005-repo-and-record-decisions.md)) and moved from `plans/active/` to `plans/completed/`. The fresh rerun named above was not separately recorded.

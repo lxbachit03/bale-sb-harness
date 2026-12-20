@@ -27,7 +27,7 @@ The gate lets these through: the worker (the
 [worker script](../../../../claude-instructions/code-search-worker.ps1) sets
 `HARNESS_SEARCH_WORKER=1`), subagents, searches of named files, listings under
 `docs-harness/`, and paths outside the repository. Record
-[#115](../../../../../harness-improvements/1129-search-worker-gate-hook.md) holds the
+[Base #115](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1129-search-worker-gate-hook.md) holds the
 design and replay proof.
 
 ## Install check

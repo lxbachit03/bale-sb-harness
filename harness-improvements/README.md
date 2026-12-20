@@ -15,3 +15,7 @@ belong to the owning harness. Keep personal feedback in the private Vault.
 - [Make BaleSBH root guidance accurate](1220-balesbh-readme-identity.md) — `#148_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
 - [SDH course and chapter glossaries](1220-sdh-course-and-chapter-glossaries.md) — `#149_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
 - [Require interactive pages for independent chapters](1220-lesson-chapter-pages.md) — `#150_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
+- [Repair agent links and skill mirrors](1220-repair-agent-links-and-mirrors.md) — `#151_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
+- [Repair Vault Harness links](1220-repair-vault-links.md) — `#152_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
+- [Repair historical links](1220-repair-historical-links.md) — `#153_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
+- [Sync SDH and SFH skill mirrors](1220-sync-sdh-sfh-skill-mirrors.md) — `#154_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`

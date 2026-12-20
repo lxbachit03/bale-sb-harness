@@ -7,7 +7,7 @@ Một yêu cầu lỗi trước khi nhận đơn nên giỏ giữ nguyên.
 
 [Bản vá](checkout-recovery.patch) · [Ticket](ticket/ticket.md) ·
 [Quyết định](ticket/decision/README.md) · [Quan sát C#](evidence/observed.json) ·
-[Kết quả](evidence/summary.json) · [Hồ sơ #186](../../../../harness-improvements/1215-ygz-pending-checkout-recovery.md)
+[Kết quả](evidence/summary.json) · [Hồ sơ #186](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1215-ygz-pending-checkout-recovery.md)
 
 ## 1. Khách hàng thấy gì
 

@@ -37,7 +37,7 @@ này ([playwright-cli.js](https://github.com/microsoft/playwright-cli/blob/bca79
 
 Với Harness, cả ba lần ghi đều đi vòng qua `improve-harness`: sửa `.gitignore` (trái #046, giữ mọi file được track),
 thêm skill vào thư mục skill của repo, và thêm file cấu hình. Vì vậy #098 cài toàn cục, bỏ qua `install`, chạy trong
-`$env:TEMP\agy-playwright` và chọn `--browser msedge` ([#098](../../../harness-improvements/1124-agy-browser-playwright-cli.md)).
+`$env:TEMP\agy-playwright` và chọn `--browser msedge` ([#098](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1124-agy-browser-playwright-cli.md)).
 
 ## Sản phẩm của Microsoft, mới mười tháng, còn dưới 1.0 và dựa trên bản alpha
 
@@ -146,7 +146,7 @@ Số liệu ngày 6/12/2026 từ worker tìm kiếm trên HEAD `d1a2d93`: **844 
   alpha, đầu ra `.playwright-cli/` có thể chứa thông tin đăng nhập. Trên Windows, PowerShell cắt `&` trong URL
   ([browser-tools study](../../browser-tools-research/reports/Browser_tools_token_comparison.md)) và bỏ dấu nháy kép
   trong tham số nháy đơn; browser đóng khi shell `run_command` thoát
-  ([#098](../../../harness-improvements/1124-agy-browser-playwright-cli.md)).
+  ([#098](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1124-agy-browser-playwright-cli.md)).
 - **Giấy phép và quản trị**: Apache-2.0, Microsoft kiểm soát, đội lõi Playwright bảo trì.
 
 ## Kết luận

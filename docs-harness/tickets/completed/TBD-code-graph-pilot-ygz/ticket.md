@@ -21,7 +21,7 @@ Chạy pilot của skill `code-graph`
 (`.agents/skills/code-graph/references/pilot.md` (skill gỡ ngày 2026-11-23; nội dung ở commit `98a9842`)) trên repo
 YGZ-Microservices-Multitenancy để quyết định giữ Graphify, đổi sang code-review-graph, hay
 bỏ, theo quy tắc quyết định trong pilot. Kết quả ghi vào ticket này và vào bản ghi
-[#094](../../../../harness-improvements/1123-code-graph-skill.md).
+[#094](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1123-code-graph-skill.md).
 
 Authority: User yêu cầu tạo ticket, clone repo và chạy pilot, sau khi đánh giá khả thi.
 Pilot cài công cụ và tốn token; chỉ chạy sau khi User xác nhận các quyết định đang mở bên

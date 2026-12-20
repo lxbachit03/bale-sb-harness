@@ -28,7 +28,7 @@ every axis.
 - **Harness comparison** [measured, Harness 2026-11-23]: built-in browser ~13.1k task tokens / 22.9 s vs Playwright
   CLI ~16.0k / 28.1 s on a small local page, 3 runs each. — [browser-tools study](../../../browser-tools-research/reports/Browser_tools_token_comparison.md)
 - **Chrome DevTools MCP needs Chrome**: record #096 notes "Chrome is not installed here"; the agy skill routes away
-  from the Chrome DevTools route for that reason. — [#096](../../../../harness-improvements/1123-browser-screenshot-scale.md); [utilizing-tools-agy SKILL.md:80-81](../../../../.claude/skills/utilizing-tools-agy/SKILL.md)
+  from the Chrome DevTools route for that reason. — [#096](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1123-browser-screenshot-scale.md); [utilizing-tools-agy SKILL.md:80-81](../../../../.claude/skills/utilizing-tools-agy/SKILL.md)
 - **Claude in Chrome on this machine**: officially Chrome only; Brave support contradicts itself; Edge is the
   documented path; a cloud bridge carries the connection. — [browser-tools study](../../../browser-tools-research/reports/Browser_tools_token_comparison.md)
 
@@ -51,12 +51,12 @@ browser route in the Harness and was not exercised.
 | :--- | :--- | :--- | :--- |
 | Claude Code (desktop app) | built-in browser pane, text tools first, screenshots at `scale: 0.5` | none | [utilizing-tools-claude SKILL.md:59,71-80](../../../../.claude/skills/utilizing-tools-claude/SKILL.md) |
 | Codex | "the browser control skill" for local or in-app targets | none | [utilizing-tools-codex SKILL.md:73](../../../../.claude/skills/utilizing-tools-codex/SKILL.md) |
-| Antigravity (agy) | `playwright-cli` 0.1.25 through `run_command`, `--browser msedge`, output under `$env:TEMP\agy-playwright` | primary browser tool | [utilizing-tools-agy SKILL.md:74,80-95](../../../../.claude/skills/utilizing-tools-agy/SKILL.md); [#098](../../../../harness-improvements/1124-agy-browser-playwright-cli.md) |
+| Antigravity (agy) | `playwright-cli` 0.1.25 through `run_command`, `--browser msedge`, output under `$env:TEMP\agy-playwright` | primary browser tool | [utilizing-tools-agy SKILL.md:74,80-95](../../../../.claude/skills/utilizing-tools-agy/SKILL.md); [#098](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1124-agy-browser-playwright-cli.md) |
 | OpenCode | not determined: no browser route found | could run it through the shell | worker search, HEAD `d1a2d93` |
 
 - **#098 replay gaps** [measured, Harness]: the browser closed when the `run_command` shell exited; PowerShell strips
   quotes inside single-quoted arguments; `BypassSandbox` was needed; the `--help` line naming the skill appears only
-  when `CLAUDECODE` or `COPILOT_CLI` is set; output once landed in the repo root. — [#098](../../../../harness-improvements/1124-agy-browser-playwright-cli.md)
+  when `CLAUDECODE` or `COPILOT_CLI` is set; output once landed in the repo root. — [#098](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1124-agy-browser-playwright-cli.md)
 - **Help line is host-gated** [source]: `cli-client/program.ts:115-118` prints the skill path only under those two
   variables. — [program.ts](https://github.com/microsoft/playwright/blob/2cfa0bc6777a4b385a39d02c398738c850f03602/packages/playwright-core/src/tools/cli-client/program.ts#L115-L118)
 

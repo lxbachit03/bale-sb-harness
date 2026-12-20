@@ -2,7 +2,7 @@
 
 Read this file when a task drives a web page or a Windows app through its UI. It
 says which tool each host uses. User choice, 2026-12-07
-([#130](../harness-improvements/1207-desktop-control-routing.md)); evidence in the
+([Base #130](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1207-desktop-control-routing.md)); evidence in the
 [agent-desktop study](../R&D/agent-desktop-research/reports/agent-desktop%20drives%20Windows%20apps%20well%20headless%20but%20the%20harness%20should%20borrow%20its%20patterns%20not%20install%20it.md)
 and the [Playwright CLI study](../R&D/playwright-cli-research/reports/Playwright%20CLI%20is%20cheap%20per%20command%20but%20not%20per%20task%20-%20keep%20it%20for%20agy%20only.md).
 

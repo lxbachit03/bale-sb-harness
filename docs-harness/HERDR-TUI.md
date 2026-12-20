@@ -230,7 +230,7 @@ model for one task.
   `WORKING` while Herdr already reported `idle`. Herdr counts an Antigravity agent as idle
   at its prompt even while background tasks or subagents run, so `idle` proves a prompt,
   not finished work. A 2026-09-22 run with `gemini-3.8-flash-high`
-  ([#029](../harness-improvements/0922-agy-done-signal-reliability.md)) saw six false `done` or
+  ([Base #029](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/0922-agy-done-signal-reliability.md)) saw six false `done` or
   `idle` signals inside one long turn; the short runs above, High included, saw none. For long work wait,
   read, and confirm the artifact or the report the brief asked for before accepting.
 - The TUI footer shows the account's 5-hour and 7-day quota bars; each worker spends them.

@@ -15,9 +15,9 @@ behavior. A term the User defines in a prompt wins over this file for that task.
 | `hc` | herdr-core command line: runs every terminal and agent; the HDA is one client of it | [HERDR-APP.md](HERDR-APP.md) |
 | space, tab, terminal (`t5`) | HDA units: a sidebar space holds tabs, a tab holds a terminal with an address | [HERDR-APP.md](HERDR-APP.md) |
 | pane | A generic word for both programs, not tied to one: it means what the Herdr the User is currently asking for calls a unit on screen. In the HDA that is a space or terminal ("the `agy-` panes" = the spaces named `agy-...`); in the TUI it is a TUI pane. When the User has not said which, ask as for "Herdr" alone | [HERDR-APP.md](HERDR-APP.md), [HERDR-TUI.md](HERDR-TUI.md) |
-| "Claude Shop" (dictated) | Claude Desktop, the Claude desktop app; confirm the reading before acting on it | [docs/tools/claude/README.md](../docs/tools/claude/README.md) |
+| "Claude Shop" (dictated) | Claude Desktop, the Claude desktop app; confirm the reading before acting on it | [Claude tool selection](../.agents/skills/utilizing-tools-claude/SKILL.md) |
 | "Horrible" (dictated) | Harness: this repository and `docs-harness/`; confirm the reading before acting on it | [README.md](README.md) |
-| agy, AGY | Antigravity CLI (`agy`), Google's agent CLI | [docs/tools/antigravity/README.md](../docs/tools/antigravity/README.md) |
+| agy, AGY | Antigravity CLI (`agy`), Google's agent CLI | [Antigravity tool selection](../.agents/skills/utilizing-tools-agy/SKILL.md) |
 | hydrogen, neon, argon | Gemini 4 model families, ID `gemini-4-<family>-<effort>` (low, medium, high or xhigh) | [HERDR-APP.md](HERDR-APP.md) section 3 |
 | Orchestrator (Neon), Orchestrator (Argon) | `gemini-pro-orchestrator-neon`, `gemini-pro-orchestrator-g1-pro` (Plan Mode sessions) | [HERDR-APP.md](HERDR-APP.md) section 3 |
 | worker, coordinator | The agent that does a delegated task, and the session that briefed it and reviews it; a delegated worker starts no agents | [session role](harness-constraints/1120-session-role-and-judgment.md) |

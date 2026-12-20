@@ -38,9 +38,7 @@ no ID. An instruction for one exact model and effort belongs in
 
 ## Existing Antigravity material (not loaded by this folder)
 
-- [docs/tools/antigravity/README.md](../../docs/tools/antigravity/README.md): the
-  Antigravity tool catalog.
-- `.agents/skills/utilizing-tools-agy/SKILL.md`: the capability routing skill.
+- [Select available Antigravity tools](../../.agents/skills/utilizing-tools-agy/SKILL.md).
 
 ## Instruction files
 

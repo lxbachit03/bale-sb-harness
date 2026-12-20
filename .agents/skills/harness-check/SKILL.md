@@ -59,7 +59,9 @@ without changing tracked files or the Git index.
 ## 2. Compare the raw requirements when asked
 
 For a requirements comparison, add `--requirements` to the full check.
-Follow [the User's source](../../../docs/raw-requirements/README.md).
+Use the User's requirements in `docs/raw-requirements/` in the target checkout.
+If absent, report the comparison as unattempted and request the source.
+Never substitute the Base Harness requirements for the project's own.
 For every node that requires a behavior or resource, find implementation
 evidence or cite the mismatch with file, node title and quoted text.
 Parsing alone cannot establish compliance.

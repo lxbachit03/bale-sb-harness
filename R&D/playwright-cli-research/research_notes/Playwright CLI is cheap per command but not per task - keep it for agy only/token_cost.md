@@ -80,7 +80,7 @@ transcript; each result includes a ~250-character "Tab Context" footer. Viewport
 - **Large-result handling** [measured]: the GitHub `read_page` all result (52.2 KB) exceeded Claude Code's inline
   limit; the harness saved it to a file and the model received a 2,258-character preview plus the path. Without that
   spill the model would receive ~12.6k tokens.
-- **Screenshot size** [measured]: the pane returned 800×600 at default scale, the same as record #096. — [#096](../../../../harness-improvements/1123-browser-screenshot-scale.md)
+- **Screenshot size** [measured]: the pane returned 800×600 at default scale, the same as record #096. — [#096](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1123-browser-screenshot-scale.md)
 - **Interactive filter** [measured]: on playwright.dev it returned 18 elements (header and hero only); on GitHub it
   returned the file list, topics and sidebar links too.
 

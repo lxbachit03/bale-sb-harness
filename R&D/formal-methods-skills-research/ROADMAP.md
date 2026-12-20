@@ -6,7 +6,7 @@
 
 Việc chuẩn hóa để sử dụng ngay dựa trên [kết quả đến giai đoạn 12](README.md).
 Giai đoạn 18 sẽ xem lại quyết định đó khi có thêm bằng chứng.
-CI ở mức đánh giá của [giai đoạn 7](../../harness-improvements/1214-formal-verification-ci-pilot.md).
+CI ở mức đánh giá của [giai đoạn 7](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1214-formal-verification-ci-pilot.md).
 Lộ trình này không cấp quyền triển khai, commit hay chạy các giai đoạn sau.
 
 ## Mốc đối chiếu đã có

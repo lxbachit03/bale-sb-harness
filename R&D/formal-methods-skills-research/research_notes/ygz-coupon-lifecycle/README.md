@@ -11,7 +11,7 @@ trạng thái lưu và xử lý sự kiện. Chưa thể coi phản hồi checko
 
 [Ticket](ticket/ticket.md) · [Quyết định](ticket/decision/README.md) ·
 [Kết quả](evidence/summary.json) · [Bản vá bổ sung](coupon-lifecycle.patch) ·
-[Hồ sơ #185](../../../../harness-improvements/1215-ygz-coupon-lifecycle.md)
+[Hồ sơ #185](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1215-ygz-coupon-lifecycle.md)
 
 ## 1. So sánh ba cách xử lý
 

@@ -6,7 +6,7 @@
 đúng từng byte dữ liệu quan sát.
 
 [Ticket](ticket/ticket.md) · [Quyết định kỹ thuật](ticket/decision/README.md) ·
-[Bảng kết quả](evidence/scores.json) · [Hồ sơ #184](../../../../harness-improvements/1215-ygz-discount-ticket-replay.md)
+[Bảng kết quả](evidence/scores.json) · [Hồ sơ #184](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1215-ygz-discount-ticket-replay.md)
 
 ## 1. Hợp đồng thử nghiệm
 

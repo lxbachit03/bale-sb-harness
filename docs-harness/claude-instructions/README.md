@@ -24,9 +24,7 @@ take no ID. An instruction for one exact model and effort belongs in
 
 ## Existing Claude material (not loaded by this folder)
 
-- [docs/tools/claude/README.md](../../docs/tools/claude/README.md): the Claude Code
-  catalog.
-- `.agents/skills/utilizing-tools-claude/SKILL.md`: the capability routing skill.
+- [Select available Claude tools](../../.agents/skills/utilizing-tools-claude/SKILL.md).
 
 ## Instruction files
 

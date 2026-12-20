@@ -6,7 +6,7 @@ vẫn thành công. [Bản vá của Agent](coupon-quantity.patch) chỉ nhận 
 và để lại 0 lượt. Kết quả lặp lại ở cả ba lần chạy nhóm này.
 
 [Ticket](ticket/ticket.md) · [Hai quyết định](ticket/decision/README.md) ·
-[Kết quả kiểm chứng](evidence/summary.json) · [Hồ sơ #183](../../../../harness-improvements/1215-ygz-coupon-ticket-replay.md)
+[Kết quả kiểm chứng](evidence/summary.json) · [Hồ sơ #183](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1215-ygz-coupon-ticket-replay.md)
 
 ## Phạm vi
 
