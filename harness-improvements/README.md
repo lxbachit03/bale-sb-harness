@@ -10,5 +10,8 @@ belong to the owning harness. Keep personal feedback in the private Vault.
 - [Route documentation by task](2026-12-18-task-routing.md)
 - [Lesson-path mentors](2026-12-18-lesson-path-mentor.md)
 - [Auto-load lesson mentors](1219-auto-load-lesson-mentor.md) — `#145_IMPROVE_HARNESS_1219`, `PRIORITY: [MEDIUM]`
+- [Preserve consumer identity during Base imports](1219-preserve-consumer-identity-during-base-imports.md) — `#146_IMPROVE_HARNESS_1219`, `PRIORITY: [MEDIUM]`
+- [Retro the current session without a ticket](1219-retro-current-session-without-ticket.md) — `#147_IMPROVE_HARNESS_1219`, `PRIORITY: [MEDIUM]`
+- [Make BaleSBH root guidance accurate](1220-balesbh-readme-identity.md) — `#148_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
 - [SDH course and chapter glossaries](1220-sdh-course-and-chapter-glossaries.md) — `#149_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
 - [Require interactive pages for independent chapters](1220-lesson-chapter-pages.md) — `#150_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`

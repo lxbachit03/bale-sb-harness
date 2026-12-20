@@ -21,7 +21,7 @@ For a **retrospective**, suggest improvements to the coding agent's environment 
    - **Ticket**: its folder under `docs-harness/tickets/` (`ticket.md`, `ticket-DoD.md`, `decision/`, `docs/`).
    - **Session**: the session that worked it, the current one unless the user names another; read another session from its log on this machine (Claude Code keeps it in `~/.claude/projects/<project-folder>/<session-id>.jsonl`).
 
-   If the user names no ticket, ask which. If you cannot find a ticket's session, ask the user for it.
+   When the User asks to review the current session or task and names no ticket, use the current conversation as the session source and proceed without a ticket. Ask only when the session or scope is ambiguous, or the User requests a different session. If a named ticket's session cannot be found, ask the User for it.
 
 3. Look for candidates for improvement in these categories.
 
@@ -41,7 +41,7 @@ For a **retrospective**, suggest improvements to the coding agent's environment 
 
 ## Handoff
 
-The handoff carries the candidates back to the base Harness repo, where the user gives it to `improve-harness`. One run writes one file: `harness-handoff.md` in the folder of the first ticket the user named, or `docs-harness/harness-handoff.md` when the user chooses no ticket, listing every ticket reviewed. If the file exists, add a new section headed with this run's date; keep earlier sections.
+The handoff carries the candidates back to the base Harness repo, where the user gives it to `improve-harness`. One run writes one file: `harness-handoff.md` in the folder of the first ticket the user named, or `docs-harness/harness-handoff.md` when the User asks to review a current session or explicitly chooses no ticket, listing every ticket reviewed. If the file exists, add a new section headed with this run's date; keep earlier sections.
 
 The reader works in another repository and has none of this one, so every candidate stands on its own: quote the evidence it needs, give every number its source (a command and its output line, `path:line`, or the user's words), name files by path, and write `<REDACTED>` in place of every key, password, token, piece of personal data and product secret.
 

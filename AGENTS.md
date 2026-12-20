@@ -6,6 +6,12 @@ At every session start, including worker sessions, read
 Session retrieval before the first tool call or answer for the task, whatever
 the request's size: a one-line question or a read-only lookup runs them too.
 If INDEX cannot be read, report the gap and pause task work.
+
+When importing or merging Base Harness content into an existing domain Harness,
+preserve that repository's purpose, boundaries, routing and BALE contract. Read
+its current `AGENTS.md`, `README.md`, INDEX and contract before merging shared
+content, then verify those identity surfaces still describe that domain. Replace
+them only when the User explicitly directs it and the new identity is clear.
 <!-- HARNESS:END -->
 
 ## Repeated User requests
