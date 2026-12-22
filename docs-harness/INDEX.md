@@ -97,10 +97,11 @@ missing route. Separate unrelated surveys. Apply [Routing and proof](templates/R
 before editing INDEX or creating, moving or reclassifying a resource.
 Read-only work reports drift without repair.
 
-For creating, updating or studying a lesson or course, use the shared
+For creating, updating, studying, resuming or reviewing a lesson or course, use the shared
 [lesson-path skill](../.agents/skills/lesson-path/SKILL.md) after selecting its
 domain. It uses [local Visual Explainer](../.agents/skills/visual-explainer/SKILL.md).
-In study mode, it reads the course-root `MENTOR.md` before teaching.
+In study mode, it reads the course-root `MENTOR.md` before teaching and uses
+[Teach](../.agents/skills/lesson-path/references/teach.md) to select practice from evidence.
 
 ## Root resources
 

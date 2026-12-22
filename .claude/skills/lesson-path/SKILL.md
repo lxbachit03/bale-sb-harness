@@ -1,6 +1,6 @@
 ---
 name: lesson-path
-description: Use local Visual Explainer to create learning paths from sources or teach from an existing lesson/course. Use when the User asks to create a lesson/course or study an existing one. In study mode, load its course-root MENTOR.md before responding.
+description: Create illustrated lessons with Visual Explainer, teach or resume a course, and review from learning evidence. Load the course MENTOR.md before teaching. Use for học tiếp, ôn tập and learning paths.
 ---
 
 # Lesson Path
@@ -22,9 +22,14 @@ Local searches follow the host's search rule.
 
 ## Learn from an existing lesson
 
+Keep routine BALE English practice on its one-exercise BALE.json route.
+Use this study branch for a saved course, including a return visit or review.
+
 When the User asks to study an existing lesson or course, use study mode. Resolve
 the selected domain by reading its `AGENTS.md` and `docs-harness/INDEX.md` as entry
-points. Then use the course README to resolve the lesson and chapter. Do not rebuild
+points. Then use the course README to resolve the lesson and chapter. For a
+standalone lesson without a guide, use its adjacent lesson-data.json as the
+guide and read its mentor. Do not rebuild
 the course unless the User asks to create or update it.
 
 Before responding with lesson content or asking the first learning question,
@@ -41,6 +46,11 @@ history, years of experience or credentials. If the course has no `MENTOR.md`, t
 the User which path is missing and ask whether to continue with generic tutoring or
 prepare the mentor file. Study mode does not create course files by itself.
 
+After the mentor and chapter, follow [Teach](references/teach.md) for
+mission, evidence, review timing and a learner-controlled recap. An explicit
+chapter wins over the review queue. The first turn ends at one unanswered
+question. Keep progress separate from lesson content and browser storage.
+
 ## Output
 
 ```text
@@ -56,6 +66,10 @@ Where available, read `Lessons/base-harness-repo/lesson-data.json` as a
 reference before writing new lesson data.
 
 ## 1. Scope the source
+
+For a new path, use [the mission and sources](references/teach.md#mission-and-sources)
+to choose an observable outcome. Align Station 1 and the seven-day plan with
+that outcome. Keep personal details out of the shared path.
 
 Fix the source exactly: local path, or canonical URL with the commit, version or date
 you read. Clone a remote repository into the session scratch folder
