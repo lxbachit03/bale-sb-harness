@@ -26,3 +26,4 @@ belong to the owning harness. Keep personal feedback in the private Vault.
 - [Default research to Vault BASE](1220-default-base-research.md) — `#160_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
 - [Lesson Path with local Visual Explainer](1220-lesson-visual-explainer.md) — `#161_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
 - [Preserve research history for independent review](1220-research-history.md) — `#162_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
+- [Route Vault BASE 2.2.0](1223-route-base-220.md) — `#163_IMPROVE_HARNESS_1223`, `PRIORITY: [MEDIUM]`
