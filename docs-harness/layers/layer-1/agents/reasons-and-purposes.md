@@ -31,3 +31,5 @@ quickly, at the cost of thoroughness.
 Purpose: same as `gemini-3.8-flash-high.md` above — bias this exact
 model/effort combination toward quality over response speed, per the User's
 explicit instruction to reuse the same reason and purpose.
+
+[Layer 1 Agents](README.md)

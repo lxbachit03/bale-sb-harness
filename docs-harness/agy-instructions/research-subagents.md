@@ -38,3 +38,5 @@ If none or several are marked, use `flash`. `invoke_subagent` selects by model t
    another tier.
 5. Read the returned findings yourself, and open the cited lines before relying on any
    claim that decides the task.
+
+[Antigravity (AGY) Instructions](README.md)

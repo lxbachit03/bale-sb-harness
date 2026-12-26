@@ -75,3 +75,5 @@ foreground.
 - Act only on the windows and actions the task names.
 - Observe by snapshot text first; a screenshot only for a visual check.
 - A refusal is a stop to report, as in the Claude route.
+
+[Harness index](INDEX.md)

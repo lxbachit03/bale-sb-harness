@@ -35,6 +35,8 @@ event order, use [TLA+](../tla-workflows/SKILL.md).
 ## Check a permission decision
 
 Read the [model and run guide](references/checking.md) before solving.
+If Z3 is missing, offer the [install guide](../formal-verification/setup/README.md)
+and wait for the User's yes.
 Resolve paths from this skill. Read the applicable source rules, identify
 the same actor, action, target and task, and state any assumptions that
 change the answer.

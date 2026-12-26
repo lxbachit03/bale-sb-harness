@@ -277,3 +277,20 @@ acceptance
 evidence, lifecycle, and the final diff. Report outcomes, checks, open
 required and optional `ticket-DoD.md` items, defaults applied, and any unattempted proof. INDEX routes to stable ticket lifecycle
 folders; ordinary ticket records do not receive Harness IDs.
+
+[Harness index](../INDEX.md)
+
+## Runtime evidence when solving
+
+During authorized solving, use [runtime verification](../../.agents/skills/runtime-verification/SKILL.md)
+when a criterion depends on the target environment, measured effects
+or reuse of earlier observations. Prefer an existing focused project
+check that exposes the effect. Keep intake and status read-only with
+respect to execution.
+
+In the existing Validation section, name the AC, target, expected and
+observed effect, evidence source or safe reproduction steps, freshness
+and gaps. After a relevant change, measure the final behavior again.
+For a failed or inconclusive required claim keep the ticket open and
+name the next check. Use a DoD item only when the User must act.
+No new folder, saved run or Registry is required.

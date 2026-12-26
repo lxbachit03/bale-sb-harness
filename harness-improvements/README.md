@@ -28,3 +28,4 @@ belong to the owning harness. Keep personal feedback in the private Vault.
 - [Preserve research history for independent review](1220-research-history.md) — `#162_IMPROVE_HARNESS_1220`, `PRIORITY: [MEDIUM]`
 - [Route Vault BASE 2.2.0](1223-route-base-220.md) — `#163_IMPROVE_HARNESS_1223`, `PRIORITY: [MEDIUM]`
 - [Resume Lesson Path from learning evidence](1223-lesson-path-teach.md) — `#164_IMPROVE_HARNESS_1223`, `PRIORITY: [MEDIUM]`
+- [Merge Vault BASE skills into BaleSBH](1226-sync-base-skills.md) — `#165_IMPROVE_HARNESS_1226`, `PRIORITY: [MEDIUM]`

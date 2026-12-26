@@ -1,0 +1,14 @@
+{
+  "name": "visual-explainer",
+  "version": "0.16.0",
+  "description": "Runtime packages of the visual-explainer skill: MCP server, PPTX export, video renderer and visual check",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.0.0",
+    "node-html-parser": "^9.0.1",
+    "playwright-core": "^1.63.0",
+    "pptxgenjs": "^4.0.1",
+    "zod": "^4.4.3"
+  }
+}

@@ -110,9 +110,9 @@ only if volunteered. Never include raw answers, identity, health or other
 personal history in a handoff. A recap cannot authorize storage.
 
 Only if the learner explicitly asks to save progress, use their specified
-private local Markdown file outside repositories and shared Vaults. If no
+private local Markdown file outside repositories and shared folders (including Vaults). If no
 such destination is given, return the recap and ask for a private path before
 writing. Read only the authorized file. Append a unique ID and replacement
 link without deleting earlier entries. Confirm the saved entry and location.
 On a later visit read that file only when authorized. Never put learner records
-in course data, research history, git, agent memory or BALE handoffs.
+in course data, research history, git, agent memory or handoffs (including BALE).

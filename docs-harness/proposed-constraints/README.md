@@ -16,3 +16,5 @@ draft, the rule it describes stays where it was before (for example the host mem
   proposed it.
 - Only the User approves or rejects a draft; an agent proposes, through
   `improve-harness` with its record.
+
+[Harness index](../INDEX.md)

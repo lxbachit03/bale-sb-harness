@@ -37,7 +37,7 @@ Use the matching mode for a scoped task. Each runs separately.
 
 | Task | Arguments and action |
 | --- | --- |
-| Session alignment | `--quick`. For the read list, add `--session --model <id>` and set `--host` per [INDEX](../../../docs-harness/INDEX.md#session-retrieval). The list leaves RESULT unchanged. |
+| Session alignment | `--quick`. For the read list, add `--session --model <id>` with the applicable `--host` and workflow `--intent` flags per [INDEX](../../../docs-harness/INDEX.md#session-retrieval). The list leaves RESULT unchanged. |
 | One ticket | `--ticket "<path>"` accepts the folder or `ticket.md`. Add `--check-resolution` before resolution. Report blocking IDs, optional defaults and evidence gaps under the [ticket rules](../../../docs-harness/tickets/README.md#automated-ticket-checks). Leave acceptance, status and closure to the authorized workflow. |
 | PRD or FRD | `--prd "<ticket-folder>"` compares [reports and open items](../../../docs-harness/tickets/README.md#prd-report-consistency). Identify the report, AC, question and DoD IDs. Note skipped comparisons. Verify source coverage separately. Full and ticket checks include research on the ticket. |
 | Domain | `--domain` with [change selection](../../../docs-harness/domain/README.md#check-metadata-and-change-impact). Separate invalid records, stale claims and review candidates. Name the source or dependency and claim to check. |

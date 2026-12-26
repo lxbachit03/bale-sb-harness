@@ -38,3 +38,5 @@ When the User asks about a mod, or to update or remove one, read its file.
   chose one for (harness build).
 - [x] [mod-effort-optimizer](harness-usage-mods.md): a judge model picks the effort (low to max)
   of each typed turn; the session's level comes back after, never saved (harness build).
+
+[Claude Instructions](../README.md)

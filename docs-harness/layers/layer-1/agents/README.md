@@ -21,3 +21,5 @@ example `gemini-3.8-flash-high.md`.
 3. Give `## Activation` one enable checkbox. Only the User changes it.
    Optionally record the reason in `agents/reasons-and-purposes.md`.
    Reserve model identifiers for loadable prompts.
+
+[Layer 1](../README.md)

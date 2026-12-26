@@ -50,7 +50,10 @@ Stop here for intake-only work.
    [decide the scope](../formal-verification/SKILL.md#decide-the-scope).
    Map each affected criterion to its claim, observable effect and check
    IDs if any. Save the applicable baseline for this ticket before edits.
-   Use ordinary checks for routine work.
+   Use ordinary checks for routine work. If acceptance depends on
+   environment, persisted effects or a previous run, follow
+   [runtime verification](../runtime-verification/SKILL.md) and the
+   [ticket evidence guide](../../../docs-harness/tickets/README.md#runtime-evidence-when-solving).
 3. Implement the scoped solution and run routine local verification under
    docs-harness/harness-constraints/0822-user-authority-operation-gate.md. Record each solution decision as it is made in the ticket's dated
    decision/ files and maintain its index per the workspace guide. Keep

@@ -12,12 +12,13 @@ import sys
 import tempfile
 
 PREVIOUS = "formal-verification"
-FORMAL = "docs-harness/formal-verification"
-GUIDE = FORMAL + "/README.md"
+STORES = ("docs-harness/formal-verification", "docs-harness/runtime-verification")
+PLAN_DIRS = ("docs-harness/plans/active", "docs-harness/plans/completed")
+GUIDES = {path + "/README.md" for path in STORES}
 MARKER = "docs-harness/.base-revision"
 SKILLS = (".agents/skills/", ".claude/skills/")
 PROJECT_FOLDERS = ("domain", "onboarding", "project-constraints", "proposed-constraints",
-                   "tickets/active", "tickets/completed", "plans/active", "plans/completed")
+                   "tickets/active", "tickets/completed")
 
 
 def local(root, name):
@@ -42,10 +43,10 @@ def protected(root):
                 collect(path)
             elif not path.is_file():
                 raise ValueError(f"review non-file before sync: {name}")
-            elif name != GUIDE:
+            elif name not in GUIDES:
                 hashes[name] = hashlib.sha256(path.read_bytes()).hexdigest()
 
-    for name in (PREVIOUS, FORMAL):
+    for name in (PREVIOUS, *STORES, *PLAN_DIRS):
         folder = local(root, name)
         if folder.exists():
             collect(folder)
@@ -54,10 +55,13 @@ def protected(root):
 
 def shared(name):
     key = name.casefold()
+    # Both lifecycle lists reference records that belong to this checkout.
+    if any(key == path or key.startswith(path + "/") for path in PLAN_DIRS):
+        return False
     # Only the canonical guide can travel. Preserve all personal, old and
     # as-yet unregistered files, including the local ignore rule.
-    if key == FORMAL or key.startswith(FORMAL + "/"):
-        return name == GUIDE
+    if any(key == path or key.startswith(path + "/") for path in STORES):
+        return name in GUIDES
     if key == "agents.md":
         return True
     return key.startswith(("docs-harness/", ".agents/", ".claude/")) and "evals" not in key.split("/")
@@ -277,6 +281,12 @@ def check_mirrors(root, rows, projected, installed):
             row.update(action="conflict", reason=f"would diverge from {twin}", backup=False)
 
 
+def plan_entries(data):
+    """Keep project-specific plan links in INDEX even on a clean text merge."""
+    return re.findall(rb"\]\((?:\./)?plans/(?:active|completed)/(?!README\.md[)#])[^)\r\n]+\)",
+                      data, re.IGNORECASE)
+
+
 def plan_sync(args, root, hashes):
     base = args.plan.resolve(strict=True)
     if not base.is_dir() or base == root:
@@ -301,6 +311,11 @@ def plan_sync(args, root, hashes):
             action = "skip"
         else:
             action, reason, result = classify(base, root, name, old.get(name))
+            if result is not None and name.casefold() == "docs-harness/index.md":
+                path = local(root, name)
+                current = path.read_bytes() if path.is_file() else b""
+                if plan_entries(current) != plan_entries(result):
+                    action, reason = "conflict", "preserve the consumer's plan links in INDEX"
             if result is not None and name.startswith(SKILLS):
                 projected[name] = hashlib.sha256(result).digest()
         backup = action in ("copy", "merge") and name not in tracked and (root / name).is_file()

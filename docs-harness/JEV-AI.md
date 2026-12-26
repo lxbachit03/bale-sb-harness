@@ -79,3 +79,5 @@ Jev only when the User asks for it, for example by naming Jev.
   $r.Answers.gate_decision.choice
   ```
 - **Decision Logic**: Act on `Answers.gate_decision.choice` per the hook's Verdict handling; `Fallback = $true` means the hook's bypass rule applies.
+
+[Harness index](INDEX.md)

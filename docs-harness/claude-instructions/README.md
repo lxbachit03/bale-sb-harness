@@ -42,3 +42,5 @@ take no ID. An instruction for one exact model and effort belongs in
   check which are not installed and ask the User once before installing any.
 - [compact-before-task.md](compact-before-task.md): above 50% context, ask the User about
   `/compact` before a task and write the prompt for it.
+
+[Harness index](../INDEX.md)

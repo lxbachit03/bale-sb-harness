@@ -34,7 +34,7 @@ main agent of the current session coordinates other main agents for the task.
 
 1. Read [{{ROUTING_FILE}}]({{HARNESS_URL}}/{{ROUTING_URL}}) before any other
    repository documentation.
-2. Load the enabled layer instructions per
+2. Select enabled shared instructions and exact model add-ons per
    [layers/README.md]({{HARNESS_URL}}/layers/README.md).
 3. Apply every enabled constraint in
    [harness-constraints/]({{HARNESS_URL}}/harness-constraints/README.md) for
@@ -111,12 +111,14 @@ the harness repo's status.
 
 Read when: every session start and every status check.
 
-Skip when: never; the enabled layers decide what loads.
+Skip when: never. Apply shared toggles and exact model selection before
+loading instruction bodies.
 
 Resources:
 
 - [layers/README.md](layers/README.md)
 - [layers/layer-1/README.md](layers/layer-1/README.md)
+- [layers/layer-1/agents/README.md](layers/layer-1/agents/README.md)
 
 ## harness-constraints/
 
@@ -183,13 +185,14 @@ status. The User defines the instructions; this README holds the rules.
 - `layer-<N>/` folders are stages, loaded in ascending order (`layer-1`,
   `layer-2`, ...). A later layer may refine an earlier one; report any conflict
   between them to the User.
-- Each instruction is one `.md` file directly in a `layer-<N>/` folder. A
-  folder's `README.md` is documentation and is never loaded as an instruction.
+- Put shared instructions directly in a layer and model add-ons in its
+  flat `agents/` folder. Keep `README.md` and `reasons-and-purposes.md`
+  for documentation. Neither is an instruction.
 
 ## Toggle
 
-Every instruction file starts, right below its title, with one checklist line
-that works as the User's on/off switch:
+For a shared instruction put the toggle immediately under the title.
+For a model add-on put it under `## Activation`:
 
     - [x] Enabled: <one-line summary of the instruction>
 
@@ -202,15 +205,25 @@ that works as the User's on/off switch:
 
 At session start, and again when the User asks for the harness repo's status:
 
-1. Walk the `layer-<N>/` folders in ascending order.
-2. In each one, read the toggle line of every instruction file.
-3. Load each enabled instruction and tell the User its path.
+1. Walk `layer-<N>/` in numeric order. In each layer apply enabled shared
+   instructions, even when the runtime model is unknown.
+2. Use the runtime's exact model ID and effort in kebab-case, for example
+   `gemini-3.8-flash-high`. Use the ID alone only when effort is unavailable.
+   If the model is unknown, skip model add-ons.
+3. Compare filenames first. Only consider `agents/<exact-id>.md`.
+   Skip absent matches without guessing a family, another effort or a
+   shorter ID. Never inspect other models' instructions.
+4. Check the first checkbox under the matching file's heading that starts
+   with `## Activation`, including `## Activation (User-controlled)`.
+   Skip an unchecked add-on. As in Base, a legacy add-on with
+   no activation checkbox stays enabled. Announce each selected path
+   before loading its body. Selection needs no confirmation.
 
 ## Adding an instruction
 
-Create the file in the right `layer-<N>/` folder, starting from a template in
-`../templates/` when one exists. Begin it with the toggle line, then add it to
-the `layers/` Resources list in `../{{ROUTING_FILE}}`.
+Use a matching template from `../templates/` when available. Give each
+instruction its toggle and a link back to its folder README. List it in
+that README and in the `layers/` Resources of [{{ROUTING_FILE}}](../{{ROUTING_URL}}).
 ```
 
 ## `{{HARNESS_DIR}}/layers/layer-1/README.md`
@@ -221,8 +234,28 @@ the `layers/` Resources list in `../{{ROUTING_FILE}}`.
 Back to [layers/README.md](../README.md) and
 [{{ROUTING_FILE}}](../../{{ROUTING_URL}}).
 
-First instruction layer. Add instruction files here, each starting with the
-toggle line defined in `../README.md`.
+Put shared instructions here and [model add-ons](agents/README.md) in
+`agents/`. Follow the loading and toggle rules in the layers guide.
+```
+
+## `{{HARNESS_DIR}}/layers/layer-1/agents/README.md`
+
+```markdown
+# Model add-ons
+
+Back to [Layer 1](../README.md), [selection rules](../../README.md)
+and [{{ROUTING_FILE}}](../../../{{ROUTING_URL}}).
+
+The User defines the add-ons. Keep one Markdown file per exact runtime
+identifier, with no provider subfolders. For example, `gemini-3.8-flash-high.md`
+targets that effort only. Include this switch after the title:
+
+    ## Activation
+
+    - [x] Enabled: <purpose>
+
+Link back to this README. Add a link here and in the routing file.
+Leave switch changes to the User.
 ```
 
 ## `{{HARNESS_DIR}}/harness-constraints/README.md`

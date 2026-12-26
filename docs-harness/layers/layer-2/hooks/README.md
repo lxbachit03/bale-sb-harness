@@ -36,3 +36,8 @@ from the hook's gate, so a hook cannot deadlock on itself.
 
 Hooks carry no global resource ID and no TAG; they are routed only through
 this folder.
+
+[Layer 2](../README.md)
+
+- [Jev verdict gate](jev-hook.md)
+- [Search worker gate](search-worker-gate/README.md)

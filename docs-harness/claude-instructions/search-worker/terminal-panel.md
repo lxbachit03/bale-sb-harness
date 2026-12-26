@@ -32,3 +32,5 @@ each time.
    `result`, `session_id` and `total_cost_usd` of the result line. Read cited lines
    yourself only as part of an edit that relies on them. Leave the TUI tab open for the
    User until the next search.
+
+[Search worker steps](README.md)

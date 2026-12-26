@@ -157,6 +157,13 @@ For an A/B comparison, multiple agents or saved runs, follow
 across hosts. `scripts/replay_score.py` reads local evidence without a
 model call. A completed process alone establishes no task outcome.
 
+When an improvement claims a runtime effect, use
+[runtime verification](../runtime-verification/SKILL.md) to check the
+receiver independently. In Validation separate what the fresh Agent did
+from the target, expected and observed effect, freshness and limits.
+A replay of stored observations cannot replace a fresh Agent session.
+Leave a required effect open if the evidence is stale or conflicting.
+
 For a single fresh replay, record the observations directly in Validation
 or use the same scorer. Keep each run isolated. The guide covers preparing
 copies, running the optional Claude CLI and importing earlier results.

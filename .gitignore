@@ -9,3 +9,13 @@
 
 # Keep machine-local data private.
 .local/
+
+# Track the setup guides. Keep optional Motion Studio files and npm packages local.
+/.agents/skills/motion-studio/*
+!/.agents/skills/motion-studio/setup/
+/.agents/skills/motion-studio/setup/*.zip
+/.claude/skills/motion-studio/*
+!/.claude/skills/motion-studio/setup/
+/.claude/skills/motion-studio/setup/*.zip
+/.agents/skills/visual-explainer/node_modules/
+/.claude/skills/visual-explainer/node_modules/

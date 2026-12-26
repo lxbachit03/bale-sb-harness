@@ -17,7 +17,9 @@ or a User-reported change to a loaded file. Then repeat retrieval.
    defaults to `claude` for Claude models and `other` otherwise. Override
    with `--host` as needed. Use `claude` for Claude Code CLI or desktop,
    `claude-other` for other Claude platforms, `agy` for Antigravity and
-   `other` elsewhere. Open the first answer with RESULT and any drift rows.
+   `other` elsewhere. Add `--intent coding` for code changes or
+   `--intent prd-research` for PRD research. Use both when applicable.
+   Open the first answer with RESULT and any drift rows.
    Follow each `read` in order. Without Python 3 or a shell, compare
    `docs-harness/` paths except `templates/` with these routes and select
    files manually.
@@ -57,6 +59,7 @@ docs-harness/
 │           └── search-worker-gate/
 ├── domain/
 ├── formal-verification/
+├── runtime-verification/
 ├── harness-routing/
 ├── onboarding/
 ├── plans/
@@ -105,6 +108,7 @@ In study mode, it reads the course-root `MENTOR.md` before teaching and uses
 
 ## Root resources
 
+- [Retrospective handoff](harness-handoff.md) for the current session review.
 - [README.md](README.md)
 - For cross-provider code review, see [outside reviewers](AGENTS-CODE-REVIEW.md).
 - Read [work shape, proof and completion](harness-constraints/1120-work-shape-proof-completion.md)
@@ -150,6 +154,7 @@ They await approval and do not apply.
 | [claude-instructions/](claude-instructions/README.md) | Claude model or platform, step 5. |
 | [agy-instructions/](agy-instructions/README.md) | Antigravity, step 5. |
 | [domain/](domain/README.md) | Capture, confirm or check domain claims in the selected repository. |
+| [runtime-verification/](runtime-verification/README.md) | Check measured effects or replay saved runtime evidence. |
 | [formal-verification/](formal-verification/README.md) | Inspect the local registry or compare evidence before and after a change. |
 | [onboarding/](onboarding/README.md) | `$onboarding` or one flow. Load only that workspace. |
 | [templates/](templates/README.md) | Creating resources, choosing templates or checking IDs and metadata. Exclude example scaffolds from records. |

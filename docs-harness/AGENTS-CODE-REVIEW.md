@@ -45,3 +45,5 @@ Do not substitute another provider.
    ```
 
    Read `response` and judge failure as in step 3.
+
+[Harness index](INDEX.md)

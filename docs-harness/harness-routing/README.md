@@ -83,3 +83,5 @@ entry files and direct Markdown file references. They cannot prove runtime
 behavior, source script safety, every indirect dependency or host availability.
 When Python or Git is absent, apply the same checks manually and report any
 missing proof. Stop dependent work if identity or safety cannot be established.
+
+[Harness index](../INDEX.md)

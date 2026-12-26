@@ -25,3 +25,5 @@ started runs the skill itself and starts no other session.
    answer.
 5. When the new session reports, check the reports it names before telling the User the
    research is done, and pass on its open questions.
+
+[Claude Instructions](README.md)

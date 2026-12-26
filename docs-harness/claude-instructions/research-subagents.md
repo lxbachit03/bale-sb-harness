@@ -50,3 +50,5 @@ once: retry, switch host, use a Haiku Explore subagent (marked effort), or searc
 Leave the worker's tab or space open at the end of the session; the User closes it.
 User decisions behind these switches are recorded in
 [search-worker/README.md](search-worker/README.md).
+
+[Claude Instructions](README.md)

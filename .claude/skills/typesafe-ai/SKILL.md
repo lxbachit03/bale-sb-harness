@@ -51,7 +51,7 @@ API contracts, SDK usage, models, limits, and worked examples.
 | Decide how to handle uncertainty | [Confidence](https://docs.typesafe.ai/confidence.md) |
 | Write API code | [HTTP API](https://docs.typesafe.ai/api.md), [Python SDK](https://docs.typesafe.ai/sdk/python.md), or [JavaScript SDK](https://docs.typesafe.ai/sdk/javascript.md) |
 | Handle API limits and failures | [Request rules and errors](https://docs.typesafe.ai/api/errors.md), then the applicable SDK retry guidance |
-| Local zero-dependency invocation | [scripts/invoke-typesafe.ps1](scripts/invoke-typesafe.ps1) with dynamic key resolution and graceful fallback |
+| Local zero-dependency invocation | [scripts/invoke-typesafe.ps1](scripts/invoke-typesafe.ps1) with dynamic key resolution and graceful fallback; the User sets the key with the [setup guide](setup/README.md) |
 | Update an older integration | [Migration guide](https://docs.typesafe.ai/migrating-to-v1.md) and the installed SDK's current reference |
 
 ## Find the useful shape

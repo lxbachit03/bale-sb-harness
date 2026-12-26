@@ -34,7 +34,8 @@ digest before extraction within task authority. On Windows x64 the pilot's
 `lean-4.36.0-windows.tar.zst` SHA-256 was
 `8b910f5395fe13b70f2f662831e3fdbd523686e4ec999919927b1c18b505b696`.
 Use an absolute executable path. Keep global configuration unchanged.
-Report any missing toolchain and leave unexecuted claims open.
+Report any missing toolchain with the [install guide](../../formal-verification/setup/README.md)
+and leave unexecuted claims open.
 
 ## Develop or refute
 

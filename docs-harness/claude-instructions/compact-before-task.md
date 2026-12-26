@@ -29,3 +29,5 @@ themselves, at any context level, go straight to step 3.
 4. You cannot run `/compact`. Show the prompt, ask the User to send it, and start the task
    only after the User has, working from the compacted context. If the User declines
    after seeing the prompt, start the task here.
+
+[Claude Instructions](README.md)

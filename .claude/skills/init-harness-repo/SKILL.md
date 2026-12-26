@@ -126,6 +126,10 @@ files from the directory containing it. Apply the same checks:
 - `AGENTS.md` links to the routing file, and `CLAUDE.md` contains the line
   `@AGENTS.md` (skip the check for a file the User kept);
 - every folder README links back to the routing file;
+- Layer 1 and its `agents/README.md` link to each other. The add-on
+  guide links to the layers selection rules. Check that an enabled
+  shared instruction applies alongside only the enabled exact model
+  and effort match. An unknown model skips model add-ons;
 - `layers/README.md` and `harness-constraints/README.md` state the toggle
   rule.
 
@@ -156,11 +160,14 @@ Tell the User:
   base Harness repository writes `<harness folder>/.base-revision`
   (`harness-retro` LOOP.md phase 5).
 
-After a successful scaffold, add the next steps: layer instructions under
-`layers/layer-1/` and constraints under `harness-constraints/`, each with its
-toggle line, and templates under `templates/` as needed.
+After a successful scaffold, point out where to add shared instructions
+(`layers/layer-1/`), exact model add-ons (`layers/layer-1/agents/`),
+constraints (`harness-constraints/`) and templates (`templates/`).
+Model selection uses runtime identity. Keep the interview at four answers.
+Generate only the guide in `agents/` and preserve any existing add-ons.
 
-Preserve `docs-harness/formal-verification/local/`, the former root
+Preserve `docs-harness/runtime-verification/local/`,
+`docs-harness/formal-verification/local/`, the former root
 `formal-verification/` and existing evidence beside the shared guide.
 Keep personal data ignored. Registry setup is separate from scaffolding.
 For an explicit request follow [consumer setup](../../../docs-harness/formal-verification/README.md#consumer-setup).

@@ -51,3 +51,5 @@ no ID. An instruction for one exact model and effort belongs in
 - [coding-subagent.md](coding-subagent.md): run non-trivial coding tasks in a `self`
   subagent or `/swarm` worker, with selectable dispatch-mode, tier, and `/swarm` Gemini
   model checklists.
+
+[Harness index](../INDEX.md)

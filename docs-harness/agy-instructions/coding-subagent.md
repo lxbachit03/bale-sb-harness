@@ -102,3 +102,5 @@ coordinator's own model.
 Inspect the changed files (`git diff`) and the checks the worker names before telling the
 User the task is done. For a `share` or `branch` swarm worker, land its edits before
 calling `swarm(action="kill", ...)`.
+
+[Antigravity (AGY) Instructions](README.md)

@@ -35,3 +35,5 @@ retain the lifecycle above. For either location,
 implementation can be finished while an explicitly recorded behavioral rerun
 remains pending. Preserve a useful historical result rather than fabricating
 proof to close a plan.
+
+[Harness index](../INDEX.md)

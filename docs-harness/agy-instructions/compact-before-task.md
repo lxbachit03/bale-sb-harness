@@ -25,3 +25,5 @@ question that requires no work is not a task.
 4. You cannot execute `/compact`. Present the code block, ask the User to send it, and
    start the task only after compaction completes, working from the compacted context. If
    the User declines after seeing the prompt, start the task here.
+
+[Antigravity (AGY) Instructions](README.md)

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Runtime Verification"
+  short_description: "Check project behavior and replay local observations"

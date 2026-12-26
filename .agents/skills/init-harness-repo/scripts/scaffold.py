@@ -13,7 +13,8 @@ from urllib.parse import quote, unquote, urlsplit
 
 SPEC = Path(__file__).resolve().parents[1] / "scaffold.md"
 ROOTS = ("AGENTS.md", "CLAUDE.md")
-FOLDERS = ("harness-improvements", "layers", "layers/layer-1", "harness-constraints", "templates")
+FOLDERS = ("harness-improvements", "layers", "layers/layer-1", "layers/layer-1/agents",
+           "harness-constraints", "templates")
 TOKEN = re.compile(r"{{([A-Z_]+)}}")
 LINK = re.compile(r"\]\((<[^>\n]+>|[^)\s]+)(?:\s+\"[^\"\n]*\")?\)")
 
@@ -24,7 +25,7 @@ def relative(value):
     for part in value.split("/"):
         if (not part or part != part.strip() or part.endswith(".")
                 or re.search(r'[<>:"|?*`\x00-\x1f]', part) or "{{" in part
-                or part.casefold() in (".git", ".base-revision", "formal-verification")
+                or part.casefold() in (".git", ".base-revision", "formal-verification", "runtime-verification")
                 or re.fullmatch(r"(?i:con|prn|aux|nul|com[1-9]|lpt[1-9])", part.split(".")[0])):
             raise ValueError(f"unsafe or protected relative path: {value!r}")
     return value
@@ -91,6 +92,8 @@ def verify(root, files, route, readmes, kept, on_disk, report):
     problems = report["problems"]
     total = missing = 0
     folder = posixpath.dirname(route)
+    layer = f"{folder}/layers/layer-1/README.md"
+    agents = f"{folder}/layers/layer-1/agents/README.md"
     available = set(files)
     if on_disk:
         available = {name for name in files if inspect_path(root, name)}
@@ -127,6 +130,10 @@ def verify(root, files, route, readmes, kept, on_disk, report):
                 problems.append("CLAUDE.md: missing @AGENTS.md import")
             continue
         required = readmes | {"AGENTS.md"} if name == route else {route}
+        if name == layer:
+            required.add(agents)
+        elif name == agents:
+            required.update((layer, f"{folder}/layers/README.md"))
         for dest in sorted(required - links):
             problems.append(f"{name}: missing route to {dest}")
         if name in (folder + "/layers/README.md", folder + "/harness-constraints/README.md"):
@@ -164,8 +171,9 @@ def run(args, report):
     if redirected(args.root.lstat()):
         raise ValueError(f"redirected repository root: {args.root}")
     root = args.root.resolve(strict=True)
-    if not root.is_dir() or any(p.casefold() in (".git", "formal-verification") for p in root.parts):
-        raise ValueError(f"expected a repository root outside Git internals and Registry storage: {root}")
+    if not root.is_dir() or any(p.casefold() in (".git", "formal-verification", "runtime-verification")
+                                for p in root.parts):
+        raise ValueError(f"expected a repository root outside Git internals and verification storage: {root}")
     folder, routing = relative(args.folder), relative(args.routing)
     goal = args.goal.replace("\r\n", "\n").replace("\r", "\n")
     files, route, readmes = render(folder, routing, args.orchestrator, goal)

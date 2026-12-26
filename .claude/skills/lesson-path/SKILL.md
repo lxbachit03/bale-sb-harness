@@ -1,6 +1,6 @@
 ---
 name: lesson-path
-description: Create illustrated lessons with Visual Explainer, teach or resume a course, and review from learning evidence. Load the course MENTOR.md before teaching. Use for học tiếp, ôn tập and learning paths.
+description: Build a beginner learning path from one source (repository, codebase, folder, docs URL, PDF or Markdown) as illustrated, interactive Vietnamese pages under Lessons/, or teach, resume and review a saved course with its MENTOR.md. Use when the User asks for lessons, a course, a learning path or a beginner tutorial, or says học tiếp or ôn tập.
 ---
 
 # Lesson Path
@@ -14,7 +14,7 @@ Follow `AGENTS.md`, `docs-harness/INDEX.md` and its mandatory session retrieval 
 Always load the sibling [Visual Explainer](../visual-explainer/SKILL.md)
 and its style and kit references. Use the local copy even when BASE is offline.
 For creation and updates, design the cited illustrations with that skill and
-build them with step 4. In study mode, read the mentor and chapter first, then
+write them as `visual` data for step 4, never as standalone HTML. In study mode, read the mentor and chapter first, then
 use the same visual guidance for inline explanations or existing diagrams.
 Respect the mentor's reveal timing. Do not render or save a page in study mode
 unless the User also requests creation or an update.
@@ -60,10 +60,11 @@ Lessons/<slug>/
 └── <slug>.html        # built from the data; never edit it by hand
 ```
 
-Each independent chapter also needs its own `README.md`, `lesson-data.json`
-and `<chapter-slug>.html`. SDH also requires the glossaries in step 3.
-Where available, read `Lessons/base-harness-repo/lesson-data.json` as a
-reference before writing new lesson data.
+A course with chapters also needs a course `README.md` and the glossaries in step 3.
+Each independent chapter needs its own `README.md`, `lesson-data.json` and
+`<chapter-slug>.html`.
+Read [Lessons/base-harness-repo/lesson-data.json](../../../Lessons/base-harness-repo/lesson-data.json) where available
+as a reference before writing new lesson data, and its `MENTOR.md` before writing a mentor.
 
 ## 1. Scope the source
 
@@ -102,7 +103,8 @@ Write `Lessons/<slug>/lesson-data.json` with the writing rules in
 text in Vietnamese; keep the source's terms in English and explain each at first use.
 Mark code, paths and commands with backticks.
 
-Also write one course-root `MENTOR.md` for a full course. Tailor its mentor roles,
+Also write one course-root `MENTOR.md` for every new path, with or without
+chapters. Tailor its mentor roles,
 scope, teaching behavior, source boundaries and limits to the course. Chapters
 inherit this mentor. Frame expertise as a teaching perspective, not the agent's
 real work history or credentials. One-off explanations do not create a course or
@@ -152,11 +154,6 @@ downstream consequence. Allow a controlled retry with one variable changed.
 Verify both paths, pause, rewind, restart and reduced motion. Keep every
 state readable without motion. Do not imply an illustrative model is live.
 
-The packet journey assumes a plain HTTP GET / over TCP/IP and PPP. Its
-optional one-bit error changes G to F. Show FCS rejection before IP and
-compare with a fresh intact frame. Cite RFC 1662, explain the assumptions,
-and distinguish manual retry from automatic protocol behavior.
-
 When movement or changing structure is the learning objective, animate the
 object and its changing parts together. For a five-layer HTTP/TCP/IP trip
 over one link with a frame check sequence, choose `kind: "packet-journey"`.
@@ -165,6 +162,11 @@ Application down to Physical on the sender and Physical up to Application
 on the receiver. State single-frame assumptions in the caption. Cite the
 frame format and explain L2 and FCS. Check play, pause, step, replay and
 reduced motion. Other subjects need their own appropriate representation.
+
+The packet journey assumes a plain HTTP GET / over TCP/IP and PPP. Its
+optional one-bit error changes G to F. Show FCS rejection before IP and
+compare with a fresh intact frame. Cite RFC 1662, explain the assumptions,
+and distinguish manual retry from automatic protocol behavior.
 
 For flow, simulate and compare, use 2–6 distinct [label, explanation] pairs. For `compare`, all explanations
 appear together. For `flow`, select each node to inspect its step. Check
@@ -178,7 +180,7 @@ On course creation or update, start with the course outline and compare it
 with chapter directories and guides at every depth. Include older chapters
 even when both interactive files are absent. A folder that teaches its own
 lesson counts even if it has children. A navigation-only group needs just
-its README and, in SDH, its glossary index. Skip assets and tooling.
+its README and its glossary index. Skip assets and tooling.
 
 For each independent chapter in scope, apply steps 2–4 to its own sources
 and learning objectives. Write the full stations and plan to the chapter's
@@ -187,10 +189,11 @@ generated page from the chapter README and the page from the group index.
 Preserve existing guides and valid pages. For a single-chapter request,
 report unrelated gaps without changing sibling lessons.
 
-### SDH technical terms
+### Technical terms
 
-When creating or updating an SDH course or chapter, use the course README
-to identify the course root and chapter hierarchy. Study sessions and
+For SDH and other domains, when creating or updating a course with chapters, use the course README
+to identify the course root and chapter hierarchy. A path without chapters
+needs no glossary. Study sessions and
 one-off explanations leave files unchanged.
 
 - Write `technical-terms.md` beside each chapter README at every depth,
@@ -240,7 +243,7 @@ to detect stale HTML. Report complete pairs over expected chapters and
 list missing, invalid or stale files by path. Count the course overview
 and navigation groups separately. Resolve in-scope gaps before completion.
 
-For SDH, separately verify glossary coverage for each in-scope chapter,
+For a course with chapters, separately verify glossary coverage for each in-scope chapter,
 one course entry per meaning, and all relative links from their own folders.
 Report glossary paths and any missing coverage. The HTML build checks JSON
 and citations only.

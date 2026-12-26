@@ -5,7 +5,7 @@ Usage (from any directory):
     python -I .agents/skills/harness-check/scripts/harness_check.py
         [--quick] [--requirements] [--root PATH]
         [--formal [--full] [--baseline FILE]]
-        [--session [--model ID] [--host claude|agy|other]]
+        [--session [--model ID] [--host claude|claude-other|agy|other] [--intent WORKFLOW]...]
     ... harness_check.py --findings < findings.txt
     ... harness_check.py --next-id KIND [--slug SLUG]
     ... harness_check.py --record harness-improvements/<record>.md
@@ -44,6 +44,7 @@ Usage (from any directory):
 --session       also print the files INDEX's Session retrieval selects for
                 --model (exact model+effort identifier) and --host; it lists
                 reads and does not change the result
+--intent        include coding or prd-research dispatch guidance, repeat for both
 
 The script only reads files and writes only to stdout. Every row line and the
 RESULT line come first, then each row's items; redirect a full run to a file
@@ -81,7 +82,9 @@ DOD_RULE = "docs-harness/tickets/README.md > Ticket DoD"
 PRD_RULE = "docs-harness/tickets/README.md > PRD report consistency"
 DOMAIN_RULE = "docs-harness/domain/README.md > Capture and layout"
 FRESHNESS_RULE = "docs-harness/domain/README.md > Freshness after changes"
+AGENTS_RULE = "AGENTS.md > Length of this file"
 ENTRY_RULE = "docs-harness/templates/README.md > Routing and proof"
+GUIDE_TREES = ("layers", "claude-instructions", "agy-instructions")
 LINK_RULE = "docs-harness/templates/README.md > Routing and proof"
 MIRROR_RULE = "docs/tools/claude/README.md > 7.1"
 FORMAL_RULE = "docs-harness/formal-verification/README.md > Harness status"
@@ -94,8 +97,9 @@ PRIORITIES = ("[CRITIAL]", "[MEDIUM]", "[NORMAL]")
 REQUIRED_FIELDS = ("ID", "PRIORITY", "TITLE", "CREATED", "STATUS", "REFERENCES")
 # mock-sources/ holds git-ignored clones of other projects for replays.
 PRIVATE_REGISTRY = "docs-harness/formal-verification/local"
+PRIVATE_RUNTIME = "docs-harness/runtime-verification/local"
 OLD_REGISTRY = "formal-verification"
-SKIPPED_DIRS = (".claude/skills", "docs-harness/templates", "mock-sources", PRIVATE_REGISTRY)
+SKIPPED_DIRS = (".claude/skills", "docs-harness/templates", "mock-sources", PRIVATE_REGISTRY, PRIVATE_RUNTIME)
 VAULT_TEMPLATE_GLOB = "harness-vault/10 - Harnesses/*/docs-harness/templates"
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
@@ -183,9 +187,13 @@ def heading_slugs(heading, seen):
     return {slug, slug.replace("_", "")}
 
 
+def metadata_header(text):
+    return re.split(r"^## ", text, maxsplit=1, flags=re.M)[0]
+
+
 def metadata(text):
     """Fields such as ID or STATUS written before the first level-two heading."""
-    head = re.split(r"^## ", text, maxsplit=1, flags=re.M)[0]
+    head = metadata_header(text)
     fields = {}
     for line in head.split("\n"):
         match = FIELD_RE.match(line.strip())
@@ -196,6 +204,13 @@ def metadata(text):
             else:
                 fields.setdefault(name, value)
     return fields
+
+
+def reference_block(head):
+    """Keep the original block for Domain impact and ordered values for session reads."""
+    refs = re.search(r"^REFERENCES:[ \t]*(.*(?:\n(?:[ \t]+|[-*] ).*)*)", head, re.M)
+    block = refs[1].strip() if refs else ""
+    return block, [re.sub(r"^[-*]\s+", "", line.strip()) for line in block.splitlines()]
 
 
 def section(text, title, flags=0):
@@ -252,7 +267,7 @@ FRESHNESS_FIELDS = ("Last validated", "Validation scope", "Freshness", "Validati
 
 def domain_metadata(text, name, folder, problems):
     """The ID records creation. Current confirmation comes only from the two classifications."""
-    head = re.split(r"^## ", text, maxsplit=1, flags=re.M)[0]
+    head = metadata_header(text)
     fields = metadata(head)
     counts = Counter(m[1] for line in head.splitlines() if (m := FIELD_RE.match(line.strip())))
     for field in REQUIRED_FIELDS:
@@ -278,9 +293,7 @@ def domain_metadata(text, name, folder, problems):
     if fields.get("PRIORITY") not in PRIORITIES:
         problems.append(f"{name}: invalid PRIORITY")
 
-    refs = re.search(r"^REFERENCES:[ \t]*(.*(?:\n(?:[ \t]+|[-*] ).*)*)", head, re.M)
-    references = refs[1].strip() if refs else ""
-    values = [re.sub(r"^[-*]\s+", "", line.strip()) for line in references.splitlines()]
+    references, values = reference_block(head)
     if not values or any(not filled(v) or v.lower() in ("none", "tbd", "n/a", "-") for v in values):
         problems.append(f"{name}: supply concrete REFERENCES")
     for heading in ("Domain Statement", "Evidence/Authority", "Confidence", "Open Questions"):
@@ -720,7 +733,8 @@ def folder_tree(index_text):
 def tree_files(base):
     files = {}
     for dirpath, dirnames, filenames in os.walk(base):
-        dirnames[:] = sorted(d for d in dirnames if d != "__pycache__")
+        dirnames[:] = sorted(
+            d for d in dirnames if d not in ("__pycache__", "node_modules", ".tools"))
         for name in filenames:
             path = os.path.join(dirpath, name)
             files[os.path.relpath(path, base).replace(os.sep, "/")] = path
@@ -740,6 +754,8 @@ NEXT_ACTION = {
     "folder-tree": "Compare the listed folders with INDEX before editing the tree.",
     "folder-readmes": "Check the folder owner and manifest exemption before adding a README.",
     "routing": "Locate the resource and its classification route in INDEX or the linked folder guide.",
+    "agents-length": "Ask the User whether to move the AGENTS.md rules into project-constraints.",
+    "guide-routes": "Check the guide's route from INDEX or its owner README and its return link.",
     "index-links": "Verify the target path and anchor from INDEX.",
     "index-entries": "Compare each entry with its canonical ID and priority.",
     "links": "Verify the target and branch from the cited source location.",
@@ -1005,7 +1021,7 @@ class Checker:
     def shared_folders(self):
         """Personal models and records are data outside the shared INDEX."""
         for folder, dirs, files in os.walk(self.harness):
-            if self.rel(folder) == "docs-harness/formal-verification":
+            if self.rel(folder).casefold() + "/local" in (PRIVATE_REGISTRY, PRIVATE_RUNTIME):
                 dirs[:] = [d for d in dirs if d.casefold() != "local"]
             yield folder, dirs, files
 
@@ -1077,6 +1093,67 @@ class Checker:
                        "%d resource(s) routed through a folder README that INDEX links"
                        % len(readme_only))
 
+    def guide_owner(self, path):
+        """Navigation is scoped to shared guides, never inferred from arbitrary artifacts."""
+        rel = self.hrel(path)
+        if not rel.endswith(".md") or rel == "INDEX.md":
+            return None
+        folder, name = os.path.split(path)
+        if folder == self.harness or (name == "README.md" and os.path.dirname(folder) == self.harness):
+            return self.index
+        if name == "README.md":
+            if self.hrel(folder) in ("plans/active", "plans/completed", "tickets/active", "tickets/completed"):
+                return os.path.join(os.path.dirname(folder), "README.md")
+            folder = os.path.dirname(folder)
+        if rel.split("/", 1)[0] in GUIDE_TREES:
+            return os.path.join(folder, "README.md")
+        return None
+
+    def check_guide_routes(self, report, resources):
+        """Compare both directions, including disabled guides and deleted owner targets."""
+        numbered = {path for path, _ in resources}
+        owners = {}
+        for folder, dirs, files in self.shared_folders():
+            # Outside the guide trees, stop at the list README, before any workspaces.
+            rel = self.hrel(folder)
+            if folder != self.harness and rel.split("/", 1)[0] not in GUIDE_TREES:
+                dirs[:] = [d for d in dirs if rel in ("plans", "tickets") and d in ("active", "completed")]
+                files = [name for name in files if name == "README.md"]
+            for name in files:
+                if name.endswith(".md"):
+                    path = os.path.join(folder, name)
+                    owner = self.guide_owner(path)
+                    if owner and path not in numbered:
+                        owners[path] = owner
+
+        problems, links = [], {}
+        for source in sorted({self.index, *owners}):
+            links[source] = set()
+            for line, target in self.link_lines(source):
+                resolved = self.resolve(source, target)
+                if not resolved:
+                    continue
+                dest = resolved[0]
+                if dest not in owners and dest != self.index:
+                    # INDEX links have their own check. A deleted child is no longer in owners.
+                    if (source != self.index and dest.startswith(self.harness + os.sep)
+                            and self.guide_owner(dest) == source and not os.path.isfile(dest)):
+                        problems.append(f"{self.rel(source)}:{line}: missing guide {self.rel(dest)}")
+                    continue
+                _, problem = self.local_link(source, target)
+                if not problem:
+                    links[source].add(dest)
+                elif source != self.index:
+                    problems.append(f"{self.rel(source)}:{line}: {target} ({problem})")
+
+        for path, owner in sorted(owners.items()):
+            if path not in links[self.index] and path not in links.get(owner, ()):
+                problems.append(f"{self.rel(path)}: missing route from {self.rel(owner)}")
+            if owner not in links[path] and self.index not in links[path]:
+                problems.append(f"{self.rel(path)}: missing backlink to {self.rel(owner)}")
+        self.record_row(report, "guide-routes", ENTRY_RULE, problems,
+                        f"{len(owners)} unnumbered guides have routes and backlinks")
+
     def check_index_links(self, report):
         checked, problems, base_only = 0, [], []
         for target in self.links(self.index):
@@ -1113,6 +1190,24 @@ class Checker:
         else:
             report.add("ok", "folder-tree", INDEX_RULE,
                        "%d folders match the Folder Tree" % len(disk))
+
+    def check_agents_length(self, report):
+        """Count for the agent, which misses a limit it has to measure itself."""
+        path = os.path.join(self.root, "AGENTS.md")
+        if not os.path.isfile(path):
+            return
+        text = self.text(path)
+        limit = re.search(r"longer than (\d+) lines", text)
+        if not limit:  # The rule owns the number; without it there is nothing to check.
+            return
+        count = len(text.splitlines())
+        if count > int(limit[1]):
+            report.add("info", "agents-length", AGENTS_RULE,
+                       "AGENTS.md has %d lines, over its limit of %s: in your next reply, ask the User "
+                       "whether to move its rules into docs-harness/project-constraints/" % (count, limit[1]))
+        else:
+            report.add("ok", "agents-length", AGENTS_RULE,
+                       "AGENTS.md has %d of at most %s lines" % (count, limit[1]))
 
     # Next identity (--next-id) -------------------------------------------
 
@@ -1937,7 +2032,7 @@ class Checker:
                 line_endings.append(path)
             else:
                 items.append("content differs: " + path)
-        skills = len(set(p.split("/")[0] for p in left))
+        skills = sum(p.count("/") == 1 and p.endswith("/SKILL.md") for p in left)
         if items:
             report.add("drift", "skill-mirror", MIRROR_RULE,
                        "%d difference(s) across %d skills" % (len(items), skills), items)
@@ -2252,7 +2347,52 @@ def activation(text):
     return checked, scopes[0] if len(scopes) == 1 else None
 
 
-def session_manifest(root, model, host, data):
+def selected_persona(text):
+    """Extract a top-level style and its required rules. Leave unfamiliar layouts to the reader."""
+    styles = {}
+    checked = []
+    current = None
+    for line in strip_code(text, inline=False).splitlines():
+        option = CHECKBOX_RE.match(line) if line.startswith("- ") else None
+        if option:
+            current = option[2].strip().strip("*")
+            if not current or current in styles:
+                return None, None
+            styles[current] = []
+            if option[1] != " ":
+                checked.append(current)
+        elif current and line[:1].isspace():
+            styles[current].append(line.rstrip())
+        elif line.strip():
+            current = None
+
+    if len(checked) == 1:
+        label = chosen = checked[0]
+    else:
+        defaults = [s for s in styles if s == "Default" or s.startswith("Default (")]
+        if len(defaults) != 1:
+            return None, None
+        chosen = defaults[0]
+        label = "Default (%d personas checked; PERSONA.md fallback rule)" % len(checked)
+
+    rules = "\n".join(styles[chosen]).rstrip()
+    # The Send check option explicitly refers to its base description.
+    parent = re.search(r"Every rule of (.+?) above,", rules)
+    if parent:
+        base = styles.get(parent[1], [])
+        if parent[1] == chosen or not base or "Every rule of " in "\n".join(base):
+            return label, None
+        rules = "\n".join(base).rstrip() + "\n" + rules
+    return label, rules if rules.strip() else None
+
+
+WORKFLOW_GUIDES = {
+    "coding": ("coding-sub-session.md", "coding-subagent.md"),
+    "prd-research": ("prd-research-sub-session.md", "prd-research-subagent.md"),
+}
+
+
+def session_manifest(root, model, host, data, intents=()):
     """Files INDEX's Session retrieval selects for this model and host."""
     docs = os.path.join(root, "docs-harness")
     claude_model = "claude" in (model or "").lower()
@@ -2269,7 +2409,8 @@ def session_manifest(root, model, host, data):
         with open(path, encoding="utf-8", errors="replace") as handle:
             return handle.read()
 
-    session = {"model": model, "host": host, "persona": None, "steps": [], "plans": [], "tickets": []}
+    session = {"model": model, "host": host, "intents": list(dict.fromkeys(intents)),
+               "persona": None, "steps": [], "plans": [], "tickets": []}
     data["session"] = session
     index_text = read(os.path.join(docs, "INDEX.md"))
     lines = ["## Session reads (docs-harness/INDEX.md > Session retrieval)",
@@ -2302,41 +2443,48 @@ def session_manifest(root, model, host, data):
                     "docs-harness/agy-instructions/README.md"):
                 note("host unknown: rerun with --model or --host to select %s" % name)
                 continue
-            if name == "docs-harness/claude-instructions/README.md":
-                if not claude_guides:
+            if name in ("docs-harness/claude-instructions/README.md",
+                        "docs-harness/agy-instructions/README.md"):
+                agy = name == "docs-harness/agy-instructions/README.md"
+                if not agy and not claude_guides:
                     if model:
                         note("skip Claude instructions (host %s, non-Claude model)" % host)
                     else:
                         note("model unknown: rerun with --model to select %s" % name)
                     continue
-                owner = "owner: %s" % name
-                for md in markdown_files(os.path.dirname(path), root):
-                    sub = md[len("docs-harness/claude-instructions/"):]
-                    if "/" in sub and sub != "mods/README.md":
-                        continue
-                    select(md, owner if md != name else "")
-                continue
-            if name == "docs-harness/agy-instructions/README.md":
-                if host != "agy":
+                if agy and host != "agy":
                     note("skip Antigravity instructions (host %s)" % host)
                     continue
+                # Only known dispatch guides are conditional. Preserve custom startup rules.
+                deferred = {files[1 if agy else 0] for intent, files in WORKFLOW_GUIDES.items()
+                            if intent not in intents or (host == "agy" and not agy)}
+                # Some consumers require all host guides even without a workflow intent.
+                owner_text = " ".join(read(path).split())
+                if ("every Markdown file directly in this folder" in owner_text
+                        or "every Markdown file under this folder" in owner_text):
+                    deferred.clear()
+                folder = name.rsplit("/", 1)[0] + "/"
                 for md in markdown_files(os.path.dirname(path), root):
-                    select(md)
+                    sub = md[len(folder):]
+                    if sub in deferred or (not agy and "/" in sub and sub != "mods/README.md"):
+                        continue
+                    select(md, "owner: %s" % name if not agy and md != name else "")
                 continue
             if name == "docs-harness/project-constraints/README.md":
                 for md in markdown_files(os.path.dirname(path), root):
                     status = metadata(read(os.path.join(root, md))).get("STATUS")
                     select(md, "STATUS: %s" % status if status else "")
                 continue
-            select(name)
             if name == "docs-harness/PERSONA.md":
-                picked = [m.group(2) for m in map(CHECKBOX_RE.match, read(path).split("\n"))
-                          if m and m.group(1) != " "]
-                choice = (re.sub(r"\*\*(.+?)\*\*.*", r"\1", picked[0]) if len(picked) == 1
-                          else "Default (%d personas checked; PERSONA.md fallback rule)" % len(picked))
+                choice, rules = selected_persona(read(path))
                 session["persona"] = choice
-                note("persona: %s" % choice)
-            elif name == "docs-harness/layers/README.md":
+                if rules:
+                    note("persona: %s (chat only)\n%s" % (choice, rules))
+                else:
+                    select(name, "resolve the selected style and its dependencies manually")
+                continue
+            select(name)
+            if name == "docs-harness/layers/README.md":
                 select_layers(os.path.dirname(path), root, model, read, possible_claude_code, select, note)
         for entry in entries:
             if "path" in entry:
@@ -2403,12 +2551,18 @@ def work_lines(docs, root, read, session):
     plans = [md for md in markdown_files(os.path.join(docs, "plans", "active"), root)
              if not md.endswith("/README.md")]
     for md in plans:
-        fields = metadata(read(os.path.join(root, md)))
+        head = metadata_header(read(os.path.join(root, md)))
+        fields = metadata(head)
+        # Allow blank lines in Markdown plan lists without relaxing Domain validation.
+        _, references = reference_block("\n".join(line for line in head.splitlines() if line.strip()))
         session["plans"].append({"path": md, "id": fields.get("ID"), "title": fields.get("TITLE"),
-                                 "status": fields.get("STATUS"), "priority": fields.get("PRIORITY")})
+                                 "status": fields.get("STATUS"), "priority": fields.get("PRIORITY"),
+                                 "references": references})
         lines.append("  plan %s | %s | %s | %s | %s" % (
             md, fields.get("ID", "no ID"), fields.get("TITLE", "no TITLE"),
             fields.get("STATUS", "no STATUS"), fields.get("PRIORITY", "no PRIORITY")))
+        lines.append("    REFERENCES:" if references else "    REFERENCES: (none listed)")
+        lines.extend("    - " + ref for ref in references)
     if not plans:
         lines.append("  plans/active: none")
     tickets = [os.path.join(folder, "ticket.md")
@@ -2480,11 +2634,15 @@ def options(argv):
     parser.add_argument("--session", action="store_true",
                         help="also print the files INDEX's Session retrieval selects")
     parser.add_argument("--model", help="exact model ID for --session, with effort when reported")
+    parser.add_argument("--intent", action="append", choices=sorted(WORKFLOW_GUIDES), default=[],
+                        help="include the applicable workflow guide in --session, repeat for both")
     parser.add_argument("--host", choices=("claude", "claude-other", "agy", "other"),
                         help="Claude Code CLI/desktop (claude), other Claude platforms (claude-other),"
                              " Antigravity (agy) or other. Defaults to claude for Claude models,"
                              " other for another model, unknown without --model.")
     args = parser.parse_args(argv)
+    if args.intent and (not args.session or args.findings or args.record or args.next_id):
+        parser.error("--intent requires a session read list")
     if (args.since is not None or args.changed) and not args.domain:
         parser.error("--since and --changed require --domain")
     if args.domain and (args.ticket is not None or args.prd is not None or args.quick or args.session
@@ -2586,8 +2744,10 @@ def collect(args, root, report):
         checker.check_ids(report, resources)
         return None, checker.next_identity(report, resources, args.next_id, args.slug)
     checker.check_routing(report, resources)
+    checker.check_guide_routes(report, resources)
     checker.check_index_links(report)
     checker.check_folder_tree(report)
+    checker.check_agents_length(report)
     checker.check_base_revision(report)
     if (Path(root).resolve() == Path(default_root()).resolve()
             or os.path.isdir(os.path.join(root, "docs-harness", "harness-routing"))):
@@ -2615,7 +2775,7 @@ def collect(args, root, report):
     if args.session:
         if appendix:
             appendix.append("")
-        appendix.extend(session_manifest(root, args.model, args.host, report.data))
+        appendix.extend(session_manifest(root, args.model, args.host, report.data, args.intent))
     return None, appendix
 
 

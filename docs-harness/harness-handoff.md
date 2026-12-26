@@ -36,3 +36,5 @@ Every claim was true when written and may have moved on: recheck it before actin
 - Harness owner: `.agents/skills/harness-retro/SKILL.md`, retrospective intake.
 - Proposal: If the User asks to retro the current session and names no ticket, use the current conversation as session evidence and write the no-ticket handoff. Ask only when the session or scope cannot be identified, or the User requests a different session.
 - Scope: Harness-wide.
+
+[Harness index](INDEX.md)

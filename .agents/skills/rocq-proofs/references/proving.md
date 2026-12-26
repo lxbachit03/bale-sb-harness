@@ -19,7 +19,8 @@ docker run --rm --pull=never --network none --cap-drop ALL --mount "type=bind,sr
 ```
 
 If the toolchain is missing, use an authorized isolated environment or
-report the missing prerequisite. Avoid changing global opam switches.
+report the missing prerequisite with the
+[install guide](../../formal-verification/setup/README.md). Avoid changing global opam switches.
 
 ## State the claim
 

@@ -24,4 +24,6 @@ const result = renderPage(source, { models: false });
 if (result.errors.length || !result.kit || !result.html.includes('class="ve-bars"')) {
   throw new Error(result.errors.join("\n") || "Lesson chart missing");
 }
-process.stdout.write(prepareRenderedHtml(result.html));
+// Lessons open offline: drop the font links that the kit adds.
+const offline = result.html.replace(/<link [^>]*https:\/\/fonts\.(?:googleapis|gstatic)\.com[^>]*>\r?\n/g, "");
+process.stdout.write(prepareRenderedHtml(offline));

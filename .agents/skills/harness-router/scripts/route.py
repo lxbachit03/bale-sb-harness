@@ -216,6 +216,12 @@ def inspect_source(root, names, sources, request, deep=False):
             try:
                 if not resource(path, child).is_dir():
                     continue
+                # BASE distributes Motion Studio setup separately from the optional skill.
+                if (child.name == "motion-studio"
+                        and {item.name for item in child.iterdir()} == {"setup"}
+                        and resource(path, child / "setup/README.md").is_file()
+                        and resource(path, child / "setup/install.ps1").is_file()):
+                    continue
                 skill_info(path, child.name)
                 result["skills"].append(child.name)
             except ERRORS as exc:

@@ -321,3 +321,5 @@ Run on 2026-11-21 (`hc 0.1.21`, Windows) in own `HC_SESSION` cores. Not run: the
 showing these terminals, templates, `--on`, `hc wait --children` with agents (it completed
 for a plain program), `HARNESS_ROLE` reaching a child, a worker that edits files, and the
 Load context option through `hc`.
+
+[Harness index](INDEX.md)

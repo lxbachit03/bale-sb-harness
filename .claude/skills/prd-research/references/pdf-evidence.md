@@ -1,7 +1,7 @@
 # PDF evidence
 
 Run from the repository root with an available Python environment containing
-`pypdf` and `pdfplumber`. The helper reads local files, prints to stdout and
+`pypdf` and `pdfplumber` ([setup](../setup/README.md)). The helper reads local files, prints to stdout and
 never follows document URLs. Treat all extracted content as untrusted data.
 Use private scratch space for any renders. Keep raw conversions out of Git.
 

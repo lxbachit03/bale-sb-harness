@@ -2,8 +2,8 @@
   "sources": {
     "harness-constraints/0822-user-authority-operation-gate.md": "6a9ffaa8b8fab6f67b5655f1e5afc6ae91095f59eb5b48227e8010bc55ba6051",
     "project-constraints/1115-unit-test-authority.md": "42269f6ae241fb46b3ae6707092f01acf969e8a9455b1e5079d86ecb08285a18",
-    "harness-constraints/1120-session-role-and-judgment.md": "21f4c8326c63aaaa28ab7acc20897f4aaf67a1ca85ad14734d05e742e04e8b18",
-    "harness-constraints/1120-work-shape-proof-completion.md": "6546b1fb239bf1ad3ac2278923721db75d6b7e55dae105c9f444177c91f4296b"
+    "harness-constraints/1120-session-role-and-judgment.md": "2190f691d5749589cd079cd6d0dc1f0f59393549dbbcaf721f2af11f062d4676",
+    "harness-constraints/1120-work-shape-proof-completion.md": "20d53ff6e0f0499c6019e135d0d54ed9ba319f82450b20e031fcb943b28a7304"
   },
   "facts": ["live", "implement", "test_grant", "review_only", "worker", "research_exception", "delegation_grant"],
   "exclude": {

@@ -32,3 +32,5 @@ If none or several are marked, use `pro`. `invoke_subagent` selects by model tie
    another tier; launch on a different tier only after the User agrees.
 5. When the subagent reports back, inspect the generated report files before telling the
    User the research is complete, and pass on its open questions.
+
+[Antigravity (AGY) Instructions](README.md)

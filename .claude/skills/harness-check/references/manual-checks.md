@@ -10,8 +10,10 @@ any manual gaps. For reporting and requirements comparison, return to
 | `registry` | Check unique aliases, paths, approved roots and startup links. For full checks verify both router copies and the guide. | harness-routing/README.md |
 | `source`, `source-unavailable` | For deep or targeted checks verify identity, revision, worktree state, entry files and required skill links without running source code. Report unavailable targets separately. | harness-routing/README.md |
 | `routing` | Every `docs-harness/` file with an `ID:` line is linked from INDEX, directly or through a folder README.md that INDEX links (templates excluded) | INDEX.md > Session retrieval |
+| `guide-routes` | Enumerate unnumbered shared guides on disk, including disabled hooks. Check links both ways with INDEX or the owning README, and follow owner links to detect missing children. See [scope](../../../../docs-harness/templates/README.md#routing-and-proof). | templates/README.md > Routing and proof |
 | `index-links` | Every local INDEX link and anchor resolves; in a consumer repository (git does not track `docs-harness/`) a missing target under a base-only path (`harness-improvements`, `docs/raw-requirements`, `docs/tools`, `Lessons`, `R&D`) is `info` | INDEX.md > Session retrieval |
 | `folder-tree` | Shared folders on disk and in INDEX's Folder Tree match both ways. Personal Registry data stays outside the tree. | INDEX.md > Session retrieval |
+| `agents-length` | AGENTS.md stays within the line limit its own rule states. Over it, an `info` row asks for the question to the User. No row when AGENTS.md has no such rule. | AGENTS.md > Length of this file |
 | `base-revision` | In a consumer only, an `info` row: the first line of `docs-harness/.base-revision` that the last sync wrote, or "base revision unknown" | harness-retro LOOP.md > 5. Sync to the consumer |
 | `ids` | IDs are unique, sequence numbers unreused, and the name prefix and CREATED match the ID date | templates/README.md > Immutable identity |
 | `metadata` | Required fields, PRIORITY, plan lifecycle, ticket identity, creation date, source and status in active and completed folders. Scoped checks show `ticket-lifecycle`. | templates/README.md > Common metadata and tickets/README.md > Work and lifecycle |
@@ -22,7 +24,7 @@ any manual gaps. For reporting and requirements comparison, return to
 | `ticket-prd`, `prd-review` | Paired report entries, quoted AC text, question links and pending questions against open User items. Scope notes identify any excluded reports or missing ticket. | tickets/README.md > PRD report consistency |
 | `ticket-review` | Informational IDs, recorded defaults and unchecked criteria that need review. Check what the evidence establishes. | tickets/README.md > Evidence and handoff |
 | `index-entries` | Each ID entry in INDEX and in the folder READMEs it links matches its file's ID and PRIORITY, once per route | templates/README.md > Routing and proof |
-| `links` | Local links and anchors in Markdown resolve, with exact letter case (`.claude/skills`, `docs-harness/templates`, `mock-sources` and personal Registry data skipped); base-only targets in a consumer as in `index-links`; in a consumer, a missing file outside `docs-harness/` linked from inside it is one `info` row that lists every such link; each item names `file:line` | templates/README.md > Routing and proof |
+| `links` | Local links and anchors in Markdown resolve, with exact letter case. Skip `.claude/skills`, `docs-harness/templates`, `mock-sources` `harness-vault/10 - Harnesses/*/docs-harness/templates` and personal formal and runtime data. Treat base-only targets as in `index-links`. For a consumer, list each missing target outside `docs-harness/` linked from inside it with `file:line` in an `info` row. | templates/README.md > Routing and proof |
 | `skill-mirror` | `.agents/skills` and `.claude/skills` are byte-identical | docs/tools/claude/README.md > 7.1 |
 | `folder-readmes` | Every `docs-harness/` folder outside template scaffolds has README.md; a folder that a ticket `docs/README.md` manifest links, and every folder inside it, is exempt and listed in an `info` row | docs/raw-requirements/skills/init-harness-repo.json > Yêu cầu 1.6 |
 | `formal` | With `--formal`, check registered inputs and recorded verdicts. List exceptions, or all checks with `--full`. | docs-harness/formal-verification/README.md > Harness status |
@@ -37,5 +39,5 @@ any manual gaps. For reporting and requirements comparison, return to
 | `record-backup` | With `--record`, each `~/.harness-backup/<stamp>/` the record names has `RESTORE.md` and holds each backup copy's SHA-256 there; `info` when it names none | improve-harness SKILL.md > 2. Change the owning contract |
 | `findings` | With `--findings`, each `- ` line on stdin has the review finding shape, and its quote matches the cited file within 2 lines; a command source is taken as given | improve-harness SKILL.md > 1. Preserve the baseline |
 
-The `--quick` mode runs the first four rows. The `--findings` mode runs only its
+The `--quick` mode runs the rows from `routing` to `base-revision`. The `--findings` mode runs only its
 own row, for `improve-harness` review findings.

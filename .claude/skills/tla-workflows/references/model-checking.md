@@ -45,7 +45,8 @@ The runner stages the inputs in a new directory, runs one TLC search worker
 and saves `summary.json`, `tlc.stdout` and `tlc.stderr`. It uses an in-memory
 fingerprint set for small models. Inspect the inputs before running. Keep
 private traces in task-owned storage. If the tools are missing, return the
-prepared inputs and name the missing prerequisite.
+prepared inputs, name the missing prerequisite and offer the
+[install guide](../../formal-verification/setup/README.md).
 
 | Exit | Meaning | Next step |
 | --- | --- | --- |

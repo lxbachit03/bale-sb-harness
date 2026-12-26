@@ -133,3 +133,5 @@ The comparison works at file and directory level. It cannot infer the
 meaning of a changed symbol, discover undeclared dependencies or decide
 whether a User confirmed a policy. Check those separately. A clean Git
 working tree alone says nothing about changes since earlier validation.
+
+[Harness index](../INDEX.md)

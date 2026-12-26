@@ -21,3 +21,5 @@ you to the one file of the marked worker host.
   `HARNESS_SEARCH_WORKER=1` so the worker is not blocked.
 - 2026-11-29: the gate's canonical source and installer live in
   `layers/layer-2/hooks/search-worker-gate/`; a session installs it only after the User's yes.
+
+[Claude Instructions](../README.md)

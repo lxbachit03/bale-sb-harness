@@ -105,3 +105,7 @@ Risk and proposed-response notes follow the canonical constraint and stay
 together inline in the authorized ticket or plan. Keep accepted decisions
 separate from unaccepted recommendations. Templates keep stable names and no
 real IDs.
+
+[Harness index](../INDEX.md)
+
+Link each unnumbered shared guide from its owning README or INDEX and link back to that owner. Include disabled hooks in navigation.

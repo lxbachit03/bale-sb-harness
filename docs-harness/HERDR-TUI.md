@@ -254,3 +254,5 @@ model for one task.
 - A session that is itself a delegated worker starts no agents
   ([#074](harness-constraints/1120-session-role-and-judgment.md)); it reports the request
   to its coordinator.
+
+[Harness index](INDEX.md)

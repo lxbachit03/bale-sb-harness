@@ -1,3 +1,11 @@
+This skill is adapted from nicobailon/visual-explainer:
+https://github.com/nicobailon/visual-explainer/tree/916b21212eac7ed002d00ef5dd12695099775521/plugins/visual-explainer
+Imported into BASE on 2026-12-25 from upstream commit
+916b21212eac7ed002d00ef5dd12695099775521; changes are listed in
+harness-vault/10 - Harnesses/BASE/harness-improvements/1226-merge-visual-explainer-skills.md.
+For BaleSBH adaptations see harness-improvements/1226-sync-base-skills.md.
+The upstream license follows.
+
 MIT License
 
 Copyright (c) 2025 Nico Bailon

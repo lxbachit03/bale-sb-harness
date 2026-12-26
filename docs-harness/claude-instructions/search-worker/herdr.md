@@ -27,3 +27,5 @@ The worker is kept for the whole session in a Herdr app space
 5. When the Herdr core does not answer or the worker shows no Code Mode banner, the
    failure rule in research-subagents.md applies, with "open Herdr and retry" as the
    retry option.
+
+[Search worker steps](README.md)

@@ -50,8 +50,11 @@ revision needs a verified baseline.
 
 Text comparison ignores line-ending style and one final newline. Binary
 comparison uses bytes. The planner excludes host installation files,
-project records and private verification data. The shared guides remain
-eligible. Exit 0 means no conflicts, 1 means review the listed conflicts,
+project records and private verification data. The active and completed
+plan lists belong to the Consumer, including both README files.
+The parent `docs-harness/plans/README.md` remains shared.
+Keep the Consumer's own plan entries when resolving INDEX conflicts.
+Exit 0 means no conflicts, 1 means review the listed conflicts,
 and 2 means the plan is incomplete. Report the baseline, counts, backup
 needs and conflicts. For a preview, leave both trees and the revision
 marker untouched. Approval, backup and application are separate actions.
@@ -198,9 +201,15 @@ Check `$LASTEXITCODE` and inspect the plan. On exit 2, correct the inputs
 before relying on it. On exit 1, hold the conflicting files for a decision
 and continue independent agreed work with a scoped plan. Keep the original
 protected snapshot for the final comparison.
-Report `skip` paths as preserved. Never mirror a
-whole directory. Under `docs-harness/formal-verification/`, only the
-shared `README.md` syncs. Protect `local/` including its hidden ignore
+Report `skip` paths as preserved. Never mirror a whole directory.
+Preserve both `docs-harness/plans/active/` and `docs-harness/plans/completed/`
+in full. The guard includes their contents in the protected snapshot.
+For a new installation prepare missing local list READMEs with links
+to the Consumer INDEX and parent guide before the sync snapshot.
+Leave Base plan entries out. Under `docs-harness/formal-verification/` and
+[`docs-harness/runtime-verification/`](../../../docs-harness/runtime-verification/README.md),
+sync only each shared `README.md`. Use a guard that covers both stores.
+Protect `local/` including its hidden ignore
 rule, any older data beside the guide and the former root store
 `formal-verification/`. Leave missing files absent. Never remove ignored
 data while cleaning or replacing Harness files. Initialization and

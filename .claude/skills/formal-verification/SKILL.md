@@ -133,7 +133,8 @@ skill. Run the selected checks when verification was requested.
 
 Stay within [task authority](../../../docs-harness/harness-constraints/0822-user-authority-operation-gate.md).
 A menu choice gives no permission to edit policy, dispatch workers, issue
-real grants or install dependencies.
+real grants or install dependencies. When a solver, TLC, Lean or Rocq is missing, offer the
+[install guide](setup/README.md) and wait for the User's yes.
 
 For implementation claims, replay a meaningful witness, boundary or
 trace on the actual code under the same assumptions. Report the first

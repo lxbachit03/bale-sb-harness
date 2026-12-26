@@ -13,7 +13,9 @@ this skill runs that file's route for one task.
 1. **Fix the task.** Done when you know the target (app window or page), the
    actions, and the result the User wants back. With no task given, ask for it.
 
-2. **Pick the route.** Read DESKTOP-CONTROL.md. Name your host and the target
+2. **Pick the route.** On Windows Codex, use the direct agent-desktop CLI for
+   agent-desktop requests. Keep its requested visible result open.
+   Read DESKTOP-CONTROL.md. Name your host and the target
    kind (web page or Windows app), and run its Code Mode check when the host is
    Claude. Done when one table cell gives your tool.
    - When that cell says to stop (a Windows app outside terminal `claude` with
@@ -26,9 +28,9 @@ this skill runs that file's route for one task.
    action's own reply.
    - A refusal ends this step: keep its command and error for the report.
 
-4. **Clean up.** On Codex, keep the requested visible agent-desktop result
-   open. Close temporary windows and sessions this run opened. Verify the
-   remaining windows against the requested result.
+4. **Clean up.** Keep requested visible results open. Close only temporary
+   windows, tabs and sessions created for this task. Verify the remaining
+   windows or tabs against the request.
 
 5. **Report.** In a few lines: the result as observed, the tool and route used,
    each refusal or failed action, and anything left open.

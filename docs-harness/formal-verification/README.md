@@ -281,3 +281,5 @@ covers the check ID, sources and check definition. An `@model.check` key
 binds a comparison to a particular prerequisite snapshot. Refreshing one
 result cannot silently refresh a comparison. Treat snapshots as reviewed
 repository data. Hashes cannot establish the truth of a recorded verdict.
+
+[Harness index](../INDEX.md)

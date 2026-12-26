@@ -57,3 +57,5 @@ high. Ignored while the switch is off.
    in its report and continue alone.
 5. When the new session reports, inspect the changes and the checks it names before telling
    the User the task is done.
+
+[Claude Instructions](README.md)
