@@ -5,8 +5,8 @@ description: Deep-dive R&D on an external repository, skill, plugin, mod or MCP 
 
 # RnD
 
-Follow the [BASE research default](../../../docs-harness/harness-routing/README.md#choose-a-source)
-through harness-router, including Codex model selection in Vault BASE.
+Follow the [domain routing rules](../../../docs-harness/harness-routing/README.md#choose-a-source)
+through harness-router, using the selected owner’s model settings. Use SBH for business, the project for its domain and BASE for general technology.
 Continue below only for explicit local R&D. Default to reading and reporting.
 An executable trial requires separate User approval for installation and execution.
 For a read-only request skip the trial and explain the evidence limits.

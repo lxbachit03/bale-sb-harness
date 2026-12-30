@@ -11,8 +11,8 @@ tracks its pointer, not the Vault's note contents.
 2. Follow only the route needed for the current task.
 3. For a named skill such as `BASE/desktop-control`, a domain task or combined
    workflows, use [cross-Harness routing](docs-harness/harness-routing/README.md).
-   Enter each selected source through its own AGENTS and INDEX. Keep all
-   sources read-only except for the routed BASE research history output. Avoid sibling copies.
+   Enter each selected source through its own AGENTS and INDEX. Route business and MMO to SBH,
+   project research to its owner and general technology to BASE. Respect scoped writes. Avoid sibling copies.
 4. For saved lessons, select SDH and follow its lesson route and the shared
    [lesson-path skill](.agents/skills/lesson-path/SKILL.md).
 

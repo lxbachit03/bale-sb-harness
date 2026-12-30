@@ -19,3 +19,5 @@
 /.claude/skills/motion-studio/setup/*.zip
 /.agents/skills/visual-explainer/node_modules/
 /.claude/skills/visual-explainer/node_modules/
+
+/workspace.local.yaml

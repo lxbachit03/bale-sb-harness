@@ -224,7 +224,7 @@ def inspect_source(root, names, sources, request, deep=False):
                     continue
                 skill_info(path, child.name)
                 result["skills"].append(child.name)
-            except ERRORS as exc:
+            except (ERRORS + (KeyError, TypeError, AttributeError)) as exc:
                 issues.append(str(exc))
         if issues or not result["skills"]:
             raise ValueError("; ".join(issues) or "empty skill catalog")
@@ -245,6 +245,44 @@ def validate(root, quick=False):
             for file in ("SKILL.md", "scripts/route.py"):
                 resource(root, host + "/skills/harness-router/" + file)
     return names, sources
+
+
+"""Read-only PPH resolver. No target execution or discovery by scanning."""
+import json, os, sys
+from pathlib import Path
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+def resolve(home, alias, standalone=False):
+    home=Path(home).resolve()
+    local=home/"workspace.local.yaml"
+    cfg=read(local) if local.is_file() else {}
+    def path(key, default):
+        ref=cfg.get(key) or os.environ.get(key+"_ROOT") or default
+        return (home/ref).resolve(strict=True)
+    if standalone:
+        root=path("BALESBH","../../harness-repos/bale-sb-harness")
+    else:
+        root=home
+    sbh=root/"harness-vault/10 - Harnesses/SBH"
+    if read(sbh/"docs-harness/BALE.json").get("harness")!="Self-Business Harness":
+        raise ValueError("Invalid SBH")
+    reg=read(sbh/"docs-harness/project-registry.yaml")["PPH"]
+    if alias.casefold().removesuffix(" engineering") not in [t.casefold() for t in reg["aliases"]]:
+        raise ValueError("Unknown project")
+    target=home if standalone else path("PPH",reg["relative_to_balesbh"])
+    c=read(target/"docs-harness/BALE.json")
+    if (c["id"],c["business"],c["project"],c["harness"],c["version"])!=("PPH","BIZ-002","PRJ-001","Printing Platform Harness",reg["version"]):
+        raise ValueError("Unexpected project identity or version")
+    project=(sbh/reg["workspace"]).resolve(strict=True)
+    if not project.is_relative_to(sbh.resolve()) or "harness: PPH" not in (project/"repository.yaml").read_text(encoding="utf8").splitlines():
+        raise ValueError("Invalid workspace")
+    dest=sbh if standalone else target
+    for name in ("AGENTS.md","docs-harness/INDEX.md"):
+        if not (dest/name).is_file() or not (dest/name).resolve().is_relative_to(dest.resolve()):
+            raise ValueError("Missing or unsafe entry")
+    return dict(alias="SBH" if standalone else "PPH",path=str(dest),project=str(project),version=reg["version"],entry=["AGENTS.md","docs-harness/INDEX.md"],access="read only, no implicit edits")
 
 
 def main():
@@ -272,6 +310,13 @@ def main():
     failed = False
     for target in targets:
         try:
+            if target.casefold().removesuffix(" engineering") in ("pph","printing website","printing platform"):
+                if args.find:
+                    raise ValueError("Lookup is limited to vault sources")
+                locate(ROOT,names,sources["SBH"])
+                print(json.dumps(resolve(ROOT,target)))
+                found=True
+                continue
             if args.find:
                 path = locate(ROOT, names, sources[target])
                 try:
@@ -281,7 +326,7 @@ def main():
                 target += "/" + args.find
             print(json.dumps(inspect_source(ROOT, names, sources, target, args.deep)))
             found = True
-        except ERRORS as exc:
+        except (ERRORS + (KeyError, TypeError, AttributeError)) as exc:
             print(json.dumps({"unavailable": target, "reason": str(exc)}))
             failed = True
     if args.find and not found:
@@ -292,5 +337,5 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except ERRORS as exc:
+    except (ERRORS + (KeyError, TypeError, AttributeError)) as exc:
         sys.exit(str(exc))

@@ -29,3 +29,7 @@ belong to the owning harness. Keep personal feedback in the private Vault.
 - [Route Vault BASE 2.2.0](1223-route-base-220.md) — `#163_IMPROVE_HARNESS_1223`, `PRIORITY: [MEDIUM]`
 - [Resume Lesson Path from learning evidence](1223-lesson-path-teach.md) — `#164_IMPROVE_HARNESS_1223`, `PRIORITY: [MEDIUM]`
 - [Merge Vault BASE skills into BaleSBH](1226-sync-base-skills.md) — `#165_IMPROVE_HARNESS_1226`, `PRIORITY: [MEDIUM]`
+- [Route business work to SBH](1226-business-routing.md) — `#166_IMPROVE_HARNESS_1226`, `PRIORITY: [MEDIUM]`
+- [Route printing research to its project](1226-printing-research.md) — `#167_IMPROVE_HARNESS_1226`, `PRIORITY: [MEDIUM]`
+
+- [Route Printing Platform engineering](1226-pph-routing.md) — `#168_IMPROVE_HARNESS_1226`, `PRIORITY: [MEDIUM]`
