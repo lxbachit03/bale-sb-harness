@@ -1,9 +1,9 @@
-# HANDUP — Khôi phục Bale Second Brain Harness trên máy mới
+# SETUP-HANDOFF — Khôi phục Bale Second Brain Harness trên máy mới
 
 Bạn có thể gửi riêng file này cho AI agent có quyền chạy lệnh trên máy Windows mới.
 Lưu file ngoài thư mục định clone, chẳng hạn trong Downloads. Gửi kèm yêu cầu sau.
 
-> Đọc HANDUP.md và thực hiện ngay trên máy này. Hãy tự clone BaleSBH cùng toàn bộ
+> Đọc SETUP-HANDOFF.md và thực hiện ngay trên máy này. Hãy tự clone BaleSBH cùng toàn bộ
 > submodule, chạy setup, kiểm tra và báo kết quả. Chỉ hỏi tôi khi thực sự cần
 > đăng nhập, cấp quyền hoặc xử lý xung đột với dữ liệu đang có.
 
