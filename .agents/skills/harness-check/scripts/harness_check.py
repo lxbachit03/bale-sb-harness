@@ -11,7 +11,7 @@ Usage (from any directory):
     ... harness_check.py --record harness-improvements/<record>.md
     ... harness_check.py --ticket PATH [--check-resolution] [--root PATH]
     ... harness_check.py --prd PATH [--root PATH]
-    ... harness_check.py --domain [--since REV | --changed PATH ...] [--root PATH]
+    ... harness_check.py --business [--no-save] [--root PATH]
 
 --findings      check review finding lines read from stdin instead of the
                 repository: each "- " line must have the improve-harness shape
@@ -27,9 +27,9 @@ Usage (from any directory):
 
 --ticket PATH   check one ticket folder or ticket.md and its Definition of Done
 --prd PATH      compare PRD research reports and questions in one ticket folder
---domain        check domain records and select claims to review for local changes
---since REV     include committed changes from REV to HEAD
---changed PATH  use explicit repository-relative paths instead of Git
+--business      compare kept business rules with the commits since their last check,
+                and decisions in tickets with the ledger of reviewed decisions
+--no-save       leave the drift log as it is
 --check-resolution  apply resolution checks before changing the ticket status
 
 --quick         run only INDEX's session-start alignment check
@@ -46,7 +46,9 @@ Usage (from any directory):
                 reads and does not change the result
 --intent        include coding or prd-research dispatch guidance, repeat for both
 
-The script only reads files and writes only to stdout. Every row line and the
+The script reads files and writes to stdout. One exception: a full or --business
+run on its own repository keeps docs-harness/business-verification/drift-log.md up
+to date; it never changes a rule, result, decision or ticket. Every row line and the
 RESULT line come first, then each row's items; redirect a full run to a file
 when its items may be long.
 Exit code: 0 clean, 1 drift found, 2 error or incomplete formal evidence.
@@ -80,8 +82,7 @@ METADATA_RULE = "docs-harness/templates/README.md > Common metadata"
 TICKET_RULE = "docs-harness/tickets/README.md > Work and lifecycle"
 DOD_RULE = "docs-harness/tickets/README.md > Ticket DoD"
 PRD_RULE = "docs-harness/tickets/README.md > PRD report consistency"
-DOMAIN_RULE = "docs-harness/domain/README.md > Capture and layout"
-FRESHNESS_RULE = "docs-harness/domain/README.md > Freshness after changes"
+BUSINESS_RULE = "docs-harness/business-verification/README.md > Drift"
 AGENTS_RULE = "AGENTS.md > Length of this file"
 ENTRY_RULE = "docs-harness/templates/README.md > Routing and proof"
 GUIDE_TREES = ("layers", "claude-instructions", "agy-instructions")
@@ -140,8 +141,6 @@ NEXT_ID_FOLDERS = {
     "IMPROVE_HARNESS": ("harness-improvements",),
     "CONSTRAINTS": ("docs-harness/harness-constraints", "docs-harness/project-constraints",
                     "docs-harness/proposed-constraints"),
-    "DOMAIN_UNCERTAIN": ("docs-harness/domain",),
-    "DOMAIN_CONFIRMED": ("docs-harness/domain",),
     "PLAN": ("docs-harness/plans/active",),
 }
 CHECKBOX_RE = re.compile(r"^\s*- \[([ xX])\]\s+(.*)$")
@@ -207,7 +206,7 @@ def metadata(text):
 
 
 def reference_block(head):
-    """Keep the original block for Domain impact and ordered values for session reads."""
+    """The original block and its ordered values, for session reads."""
     refs = re.search(r"^REFERENCES:[ \t]*(.*(?:\n(?:[ \t]+|[-*] ).*)*)", head, re.M)
     block = refs[1].strip() if refs else ""
     return block, [re.sub(r"^[-*]\s+", "", line.strip()) for line in block.splitlines()]
@@ -259,93 +258,43 @@ def filled(value):
     return bool(value and not (value.startswith("<") and value.endswith(">")))
 
 
-DOMAIN_FOLDER = re.compile(r"(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*")
-DOMAIN_KINDS = ("DOMAIN_UNCERTAIN", "DOMAIN_CONFIRMED")
-DOMAIN_REFERENCE = re.compile(r"(?<!\w)#\d{3,}_[A-Z][A-Z_]*_\d{4}\b")
-FRESHNESS_FIELDS = ("Last validated", "Validation scope", "Freshness", "Validation result", "Changed sources")
+# Business drift. Every column is read by position; the guide shows the tables.
+DECISION_NAME = re.compile(r"\d{2}-\d{2}-[a-z0-9-]+\.md")
+KEPT_RULE = re.compile(r"([a-z0-9]+(?:-[a-z0-9]+)*) #?(\d+)")
+DRIFT_HEAD = """# Drift log
+
+Written by `harness-check`. Do not edit by hand: a row closes by itself once the
+User has approved the update and the next check no longer finds the drift.
+Meaning of each kind: [Drift](README.md#drift). Rows that came from the Base Harness
+are only an example: [Sample data](README.md#sample-data).
+"""
 
 
-def domain_metadata(text, name, folder, problems):
-    """The ID records creation. Current confirmation comes only from the two classifications."""
-    head = metadata_header(text)
-    fields = metadata(head)
-    counts = Counter(m[1] for line in head.splitlines() if (m := FIELD_RE.match(line.strip())))
-    for field in REQUIRED_FIELDS:
-        if counts[field] != 1 or (field != "REFERENCES" and not filled(fields.get(field, ""))):
-            problems.append(f"{name}: expected one populated {field} field")
-    tags = fields.get("TAG", "")
-    tokens = re.findall(r"\[([A-Z_]+)\]", tags)
-    if (not re.fullmatch(r"\[[A-Z_]+\](?:[,\s]*\[[A-Z_]+\])*", tags)
-            or tokens.count("DOMAIN") != 1 or len(tokens) != 2
-            or tokens.count("CONFIRMED") + tokens.count("UNCERTAIN") != 1):
-        problems.append(f"{name}: expected [DOMAIN] and exactly one [CONFIRMED] or [UNCERTAIN], got {tags!r}")
-    ident = ID_RE.fullmatch(fields.get("ID", ""))
-    created = fields.get("CREATED", "")
-    match = DOMAIN_FOLDER.fullmatch(folder)
-    if not match:
-        problems.append(f"{name}: expected <MMDD>-<lowercase-kebab-case-name>/README.md")
-    if not ident or ident[2] not in DOMAIN_KINDS:
-        problems.append(f"{name}: expected a DOMAIN_UNCERTAIN or DOMAIN_CONFIRMED creation ID")
-    if not valid_date(created):
-        problems.append(f"{name}: invalid CREATED date {created!r}")
-    elif any(day != created[5:7] + created[8:] for day in (match and match[1], ident and ident[3]) if day):
-        problems.append(f"{name}: folder, ID and CREATED must agree on MMDD")
-    if fields.get("PRIORITY") not in PRIORITIES:
-        problems.append(f"{name}: invalid PRIORITY")
-
-    references, values = reference_block(head)
-    if not values or any(not filled(v) or v.lower() in ("none", "tbd", "n/a", "-") for v in values):
-        problems.append(f"{name}: supply concrete REFERENCES")
-    for heading in ("Domain Statement", "Evidence/Authority", "Confidence", "Open Questions"):
-        if not filled(section(text, heading)):
-            problems.append(f"{name}: missing or empty ## {heading}")
-    return fields, references, section(text, "Evidence/Authority")
+def table_rows(text, heading):
+    """Cells of the table under a level-two heading, without header and separator."""
+    rows = []
+    for line in section(strip_code(text, inline=False), heading).splitlines():
+        line = line.strip()
+        if line.startswith("|") and line.endswith("|"):
+            rows.append([cell.strip().replace("\\|", "|")
+                         for cell in re.split(r"(?<!\\)\|", line[1:-1])])
+    return rows[2:]
 
 
-def domain_freshness(text, name, fields, problems):
-    """Validate the recorded review separately from any newly detected source overlap."""
-    if SECTION_RE.findall(text).count("Freshness") != 1:
-        problems.append(f"{name}: expected one ## Freshness section")
-        return
-    body = section(text, "Freshness")
-    review = {}
-    for label in FRESHNESS_FIELDS:
-        values = re.findall(rf"^{label}:[ \t]*(.*)$", body, re.M)
-        if (len(values) != 1 or not filled(values[0]) or
-                (label != "Changed sources" and values[0].strip().lower() in ("none", "tbd", "n/a"))):
-            problems.append(f"{name}: expected one populated {label} field")
-        else:
-            review[label] = values[0].strip()
-    date = review.get("Last validated")
-    if date and (not valid_date(date) or date < fields.get("CREATED", "")):
-        problems.append(f"{name}: invalid Last validated date or earlier than CREATED: {date}")
-    state, status = review.get("Freshness"), fields.get("STATUS")
-    if (state, status) not in (("CURRENT", "active"), ("STALE", "needs-review")):
-        problems.append(f"{name}: got {status}/{state or 'unknown'}, expected active/CURRENT or needs-review/STALE")
-    elif state == "STALE":
-        result = review.get("Validation result", "see ## Freshness")
-        problems.append(f"{name}: recorded STALE ({date or 'unknown date'}) — {result[:180]}")
+def fingerprint(*parts):
+    """Wording only: line wrapping and spacing do not count as a change."""
+    return hashlib.sha256(" ".join(" ".join(parts).split()).encode("utf-8")).hexdigest()[:12]
 
 
-def domain_git_paths(root, since):
-    """Keep both sides of renames and changes that cancel between the index and worktree."""
-    def git(*args):
-        command = ["git", "--no-optional-locks", "-C", root, *args]
-        proc = subprocess.run(command, capture_output=True, timeout=30)
-        if proc.returncode:
-            raise ValueError(proc.stderr.decode("utf-8", "replace").strip() or "Git failed")
-        return proc.stdout
+def git_lines(root, *args):
+    proc = subprocess.run(["git", "--no-optional-locks", "-C", root, *args], capture_output=True, timeout=60)
+    if proc.returncode:
+        raise ValueError(proc.stderr.decode("utf-8", "replace").strip() or "Git failed")
+    return [os.fsdecode(p) for p in re.split(rb"[\0\n]", proc.stdout) if p]
 
-    if git("rev-parse", "--show-prefix").strip():
-        raise ValueError("run the comparison at the Git root")
-    diff = ("diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--name-only", "-z")
-    groups = []
-    if since is not None:
-        commit = git("rev-parse", "--verify", "--end-of-options", since + "^{commit}").decode().strip()
-        groups.append(git(*diff, commit, "HEAD", "--"))
-    groups.extend((git(*diff, "--cached", "--"), git(*diff, "--"),
-                   git("ls-files", "--others", "--exclude-standard", "-z", "--")))
-    return {os.fsdecode(p) for group in groups for p in group.split(b"\0") if p}
+
+def shorten(names, limit=4):
+    return ", ".join(names[:limit]) + (f" and {len(names) - limit} more" if len(names) > limit else "")
 
 
 def check_ticket_evidence(text, name, problems, review):
@@ -767,10 +716,11 @@ NEXT_ACTION = {
     "ticket-review": "Review open items, defaults and acceptance evidence with the ticket owner.",
     "ticket-prd": "Compare the named ACs and questions with the source and DoD.",
     "prd-review": "Check skipped coverage and open User items.",
-    "domain-metadata": "Check the canonical README, tags, identity and cited evidence.",
-    "domain-freshness": "Revalidate the unresolved claim before relying on it.",
-    "domain-impact": "Inspect the affected sources and dependent claims before changing freshness.",
-    "domain-review": "Resolve evidence gaps or supply explicit changed paths.",
+    "business-records": "Correct the named table so that the comparison can read it.",
+    "business-code": "Review the commits against the rule and propose the update to the User.",
+    "business-decisions": "Compare the decision with the kept rule and propose the update to the User.",
+    "business-review": "Compare the decisions with the kept rules and propose how to record them.",
+    "business-log": "Read the open drift. Change rules and results only after the User approves.",
     "skill-mirror": "Compare both installed copies before reconciling differences.",
     "formal": "Inspect the recorded claim and prerequisites. Keep the saved result intact.",
     "formal-impact": "Review the baseline and changed inputs before reusing evidence.",
@@ -1231,15 +1181,10 @@ class Checker:
         folders = NEXT_ID_FOLDERS[kind]
 
         def targets(name):
-            return [os.path.join(self.root, folder, name if not kind.startswith("DOMAIN")
-                                 else os.path.join(name[:-3], "README.md"))
-                    for folder in folders]
-
-        def taken(path):  # a domain takes its whole <MMDD>-<name>/ folder
-            return os.path.exists(os.path.dirname(path) if kind.startswith("DOMAIN") else path)
+            return [os.path.join(self.root, folder, name) for folder in folders]
 
         name, suffix = "%s-%s.md" % (mmdd, slug), 1
-        while any(taken(p) for p in targets(name)):
+        while any(os.path.exists(p) for p in targets(name)):
             suffix += 1
             name = "%s-%s-%d.md" % (mmdd, slug, suffix)
         wanted = targets("%s-%s.md" % (mmdd, slug))
@@ -1485,176 +1430,217 @@ class Checker:
         else:
             report.add("ok", "metadata", METADATA_RULE, summary)
 
-    def domain_sources(self, path, text, resources, review):
-        """Resolve citations without opening project code, following URLs or running report content."""
-        root = key(self.root) + os.sep
-        for ident in sorted(set(DOMAIN_REFERENCE.findall(text))):
-            if ident in resources:
-                yield key(resources[ident])
+    def business_rules(self, base, problems, review):
+        """{(area, number): (commit, paths) or None} from each area's two files."""
+        kept = {}
+        for area in sorted(self.names(base)):
+            folder = os.path.join(base, area)
+            if not os.path.isdir(folder):
+                continue
+            path = os.path.join(folder, "business-rules.md")
+            if not os.path.isfile(path):
+                problems.append(f"{self.rel(folder)}: missing business-rules.md")
+                continue
+            numbers = {int(m[1]) for line in section(self.text(path), "Rules").splitlines()
+                       if (m := re.match(r"\|\s*(\d+)\s*\|", line)) and "withdrawn" not in line.lower()}
+            if not numbers:
+                problems.append(f"{self.rel(path)}: no numbered rule under ## Rules")
+            kept.update({(area, n): None for n in numbers})
+            results = os.path.join(folder, "results.md")
+            rows = table_rows(self.text(results), "Code compared") if os.path.isfile(results) else []
+            for row in rows:
+                where = f"{self.rel(results)}: Code compared, rule {row[0]}"
+                number = int(row[0]) if row[0].isdigit() else None
+                if (area, number) not in kept or len(row) != 3:
+                    problems.append(f"{where}: expected a current rule number, a commit and code paths")
+                    continue
+                commit = row[1].strip("`")
+                paths = [m[2].strip().replace("\\", "/") for m in INLINE_CODE_RE.finditer(row[2])]
+                if kept[area, number]:
+                    problems.append(f"{where}: listed twice")
+                elif not re.fullmatch(r"[0-9a-f]{7,40}", commit) or not paths:
+                    problems.append(f"{where}: expected a commit hash and paths in backticks")
+                elif any(p.startswith(("/", ":", "../")) or "/../" in p or SCHEME_RE.match(p) for p in paths):
+                    problems.append(f"{where}: expected repository-relative paths")
+                else:
+                    kept[area, number] = (commit, paths)
+            unlisted = sorted(n for (a, n), code in kept.items() if a == area and not code)
+            if unlisted:
+                review.append(f"{self.rel(folder)}: no code listed for rule "
+                              + ", ".join(map(str, unlisted)) + ", so commits are not compared")
+        return kept
+
+    def business_code(self, kept):
+        """Committed drift per rule, plus local edits that have no commit yet."""
+        drift, local = {}, []
+        if any(kept.values()):
+            git_lines(self.root, "rev-parse", "HEAD")  # no Git is not the same as an unknown commit
+        for (area, number), code in sorted(kept.items()):
+            if not code:
+                continue
+            commit, paths = code
+            name = f"{area} {number}"
+            try:
+                git_lines(self.root, "rev-parse", "--verify", "--quiet", commit + "^{commit}")
+            except ValueError:
+                drift["code", name] = f"commit {commit} is not in this repository, compare the code again"
+                continue
+            quiet = ("diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--name-only", "-z")
+            changed = sorted(git_lines(self.root, *quiet, commit, "HEAD", "--", *paths))
+            gone = [p for p in paths if not os.path.exists(os.path.join(self.root, p)) and p not in changed]
+            if changed or gone:
+                log = git_lines(self.root, "log", "--format=%h", f"{commit}..HEAD", "--", *paths)
+                detail = [f"{len(changed)} file(s) changed since {commit}: {shorten(changed)}"] if changed else []
+                detail += [f"missing: {shorten(gone)}"] if gone else []
+                detail += [f"commits {shorten(log)}"] if log else []
+                drift["code", name] = "; ".join(detail)
+            edits = set(git_lines(self.root, *quiet, "HEAD", "--", *paths))
+            edits.update(git_lines(self.root, "ls-files", "--others", "--exclude-standard", "-z", "--", *paths))
+            if edits:
+                local.append(f"{name}: uncommitted changes in {shorten(sorted(edits))}")
+        return drift, local
+
+    def ticket_decisions(self):
+        """{name: (fingerprint, path, settled)}. The name leaves out active/ or completed/,
+        so closing a ticket is not a change."""
+        found = {}
+        for area in ("active", "completed"):
+            base = os.path.join(self.harness, "tickets", area)
+            for folder in ticket_folders(base):
+                ticket = os.path.relpath(folder, base).replace(os.sep, "/")
+                notes = os.path.join(folder, "decision")
+                for file in sorted(self.names(notes)) if os.path.isdir(notes) else ():
+                    if not DECISION_NAME.fullmatch(file):
+                        continue
+                    path = os.path.join(notes, file)
+                    text = self.text(path)
+                    status = bullet_fields(metadata_header(text), "", []).get("status", "")
+                    found[f"{ticket}/{file[:-3]}"] = (
+                        fingerprint(status, section(text, "Decision") or text), self.rel(path),
+                        status.lower().startswith("accepted"))
+                rules = os.path.join(folder, "docs", "formal-verification", "business-rules.md")
+                if os.path.isfile(rules):
+                    text = strip_code(self.text(rules), inline=False)
+                    # The last section holds the User's choice; a date marks it as answered.
+                    choice = re.split(r"^## ", text, flags=re.M)[-1]
+                    found[f"{ticket}/rules"] = (fingerprint(text), self.rel(rules),
+                                                bool(re.search(r"\b\d{4}-\d{2}-\d{2}\b", choice)))
+                dod = os.path.join(folder, "ticket-DoD.md")
+                if not os.path.isfile(dod):
+                    continue
+                closed = section(strip_code(self.text(dod), inline=False), "Closed")
+                for item in re.split(r"^### +(?=U\d)", closed, flags=re.M)[1:]:
+                    fields = bullet_fields(item, "", [])
+                    uid = re.match(r"U\d+", item)[0]
+                    # An answer applied in a decision file is read there.
+                    if fields.get("kind") == "question" and "decision/" not in fields.get("applied in", ""):
+                        found[f"{ticket}/{uid}"] = (
+                            fingerprint(fields.get("status", ""), fields.get("answer", "")),
+                            self.rel(dod), fields.get("status") == "answered")
+        return found
+
+    def business_decisions(self, base, kept, problems):
+        """(drift, unreviewed) between the tickets and the ledger of reviewed decisions."""
+        drift, fresh = {}, {}
+        decisions = self.ticket_decisions()
+        path = os.path.join(base, "decisions.md")
+        ledger = {}
+        for row in table_rows(self.text(path), "Reviewed decisions") if os.path.isfile(path) else ():
+            name = row[0].strip("`")
+            targets = [KEPT_RULE.fullmatch(t.strip(" `")) for t in row[1].split(",")] if len(row) == 4 else []
+            if (len(row) != 4 or name in ledger or not re.fullmatch(r"[0-9a-f]{12}", row[2].strip("`"))
+                    or not valid_date(row[3]) or not (all(targets) or row[1] == "not a business rule")):
+                problems.append(f"{self.rel(path)}: {name or 'empty name'}: expected one row with a decision, "
+                                "'<area> <rule number>' (several with commas) or 'not a business rule', a fingerprint and a date")
+                continue
+            ledger[name] = row[2].strip("`")
+            if name not in decisions:
+                drift["decision", name] = f"no longer in any ticket, kept as {row[1]}"
+            elif decisions[name][0] != ledger[name]:
+                state = "changed" if decisions[name][2] else "changed and no longer accepted"
+                drift["decision", name] = (f"{state} since {row[3]}, kept as {row[1]}, "
+                                           f"now {decisions[name][0]} ({decisions[name][1]})")
+            elif row[1] != "not a business rule":
+                gone = [t[0] for t in targets if (t[1], int(t[2])) not in kept]
+                if gone:
+                    drift["decision", name] = f"points to {', '.join(gone)}, which is not a current rule"
+        for name, (mark, source, settled) in sorted(decisions.items()):
+            if settled and name not in ledger:
+                fresh["unreviewed", name] = f"not compared with the kept rules yet, {mark} ({source})"
+        return drift, fresh, len(decisions)
+
+    def save_drift(self, path, found, skipped):
+        """Keep the first date of each open row and close a row when its drift is gone."""
+        old = self.text(path) if os.path.isfile(path) else ""
+        today = datetime.datetime.now(BANGKOK).date().isoformat()
+        opened, closed = {}, []
+        for row in table_rows(old, "Open"):
+            if len(row) == 4:
+                opened[row[0], row[1].strip("`")] = row
+        closed = [row for row in table_rows(old, "Closed") if len(row) == 4]
+        lines = []
+        for (kind, name), detail in sorted(found.items()):
+            first = opened.get((kind, name), (0, 0, today))[2]
+            lines.append((kind, f"`{name}`", first, detail.replace("|", "\\|")))
+        for (kind, name), row in sorted(opened.items()):
+            if (kind, name) in found:
+                continue
+            if kind in skipped:
+                lines.append(tuple(row))
             else:
-                review.add(f"{self.rel(path)}: unresolved resource {ident}")
+                closed.insert(0, [kind, f"`{name}`", row[2], today])
+        def table(head, rows):
+            return "\n".join("| " + " | ".join(r) + " |" for r in [head, ["---"] * 4, *rows])
+        text = (DRIFT_HEAD + "\n## Open\n\n" + table(["Kind", "Item", "First seen", "What was found"], lines)
+                + "\n\n## Closed\n\n" + table(["Kind", "Item", "First seen", "Closed"], closed) + "\n")
+        if text == old:
+            return False
+        temporary = path + ".tmp"
+        with open(temporary, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)
+        os.replace(temporary, path)
+        self._text.pop(key(path), None)
+        self._names.pop(key(os.path.dirname(path)), None)
+        return True
 
-        for line in text.splitlines():
-            # Markdown targets are document-relative. Code citations and plain
-            # REFERENCES entries are repository-relative, including deleted files.
-            plain = INLINE_CODE_RE.sub(" ", line)
-            for link in LINK_RE.finditer(plain):
-                target = link[1].strip("<>")
-                resolved = self.resolve(path, target)
-                if resolved and not target.startswith("#") and key(resolved[0]).startswith(root):
-                    yield key(resolved[0])
-            cited = [m[2] for m in INLINE_CODE_RE.finditer(line)]
-            bare = re.sub(r"^\s*(?:[-*]\s+)?(?:Sources?:\s*)?", "", plain)
-            if bare.strip() and not LINK_RE.search(bare):
-                cited.append(bare.split()[0].rstrip(",;."))
-                # An unquoted line citation in prose is still a precise file reference.
-                cited.extend(re.findall(r"(?<![\w./:])([\w./\\-]+\.\w+)(?::|#)L?\d+\b", bare))
-            for name in cited:
-                name = re.split(r"#|::|:(?=L?\d)|\s+@", name.replace("\\", "/"), maxsplit=1)[0]
-                if (not name or name.startswith("/") or SCHEME_RE.match(name)
-                        or ("/" not in name and not re.search(r"\.\w+$", name)
-                            and not os.path.isfile(os.path.join(self.root, name)))):
-                    continue
-                start = os.path.dirname(path) if name.startswith("../") else self.root
-                dest = key(os.path.join(start, name))
-                if dest.startswith(root):
-                    yield dest
-
-    def check_domains(self, report, resources, *, focused=False, since=None, changed=None):
-        base = os.path.join(self.harness, "domain")
-        catalog, documents = {}, {}
-        problems, stale = [], []
-        review, unresolved = set(), set()
-        states = Counter()
-        for path, fields in resources:
-            ident = fields["ID"]
-            if ident in catalog and "_DOMAIN_" in ident:
-                problems.append(f"{self.rel(path)}: duplicate domain ID {ident}")
-            catalog[ident] = path
-            if "[DOMAIN]" in fields.get("TAG", "") or "_DOMAIN_" in ident:
-                if os.path.basename(path) != "README.md" or key(os.path.dirname(os.path.dirname(path))) != key(base):
-                    problems.append(f"{self.rel(path)}: expected a canonical README under docs-harness/domain/")
-
-        # An absent ID must not hide a canonical README from the inventory.
-        for folder in sorted(self.names(base) if os.path.isdir(base) else ()):
-            directory = os.path.join(base, folder)
-            if not os.path.isdir(directory):
-                continue
-            path = os.path.join(directory, "README.md")
-            name = self.rel(path)
-            if "README.md" not in self.names(directory) or not os.path.isfile(path):
-                problems.append(f"{name}: missing domain README")
-                continue
-            if key(os.path.realpath(path)) != key(os.path.join(os.path.realpath(self.root), name)):
-                problems.append(f"{name}: redirected domain README")
-                continue
-            text = strip_code(self.text(path), inline=False)
-            fields, refs, evidence = domain_metadata(text, name, folder, problems)
-            states.update(re.findall(r"\[(CONFIRMED|UNCERTAIN)\]", fields.get("TAG", "")))
-            previous = len(stale)
-            domain_freshness(text, name, fields, stale)
-            if len(stale) != previous:
-                unresolved.add(path)
-            docs = {path: refs + "\n" + evidence + "\n" + section(text, "Dependencies")}
-            for support in ("schemas", "data-flows"):
-                subtree = os.path.join(directory, support)
-                if key(os.path.realpath(subtree)) != key(os.path.join(os.path.realpath(directory), support)):
-                    review.add(f"{name}: redirected {support}/, inspect dependencies manually")
-                    continue
-                for here, dirs, files in os.walk(subtree):
-                    for file in sorted(files):
-                        child = os.path.join(here, file)
-                        if file.endswith(".md") and not os.path.islink(child):
-                            docs[child] = strip_code(self.text(child), inline=False)
-            documents[path] = (fields, docs)
-        count = len(documents)
-        report.data["domain"] = {"records": count, "confirmed": states["CONFIRMED"],
-                                 "uncertain": states["UNCERTAIN"], "impact": None}
-        self.record_row(report, "domain-metadata", DOMAIN_RULE, problems,
-                        f"{count} domain records, {states['CONFIRMED']} CONFIRMED, {states['UNCERTAIN']} UNCERTAIN")
-        self.record_row(report, "domain-freshness", FRESHNESS_RULE, stale,
-                        f"{count} recorded CURRENT, no revalidation" if count else "no recorded claims to assess")
-        if not count and since is None and changed is None:
+    def check_business(self, report, save):
+        base = os.path.join(self.harness, "business-verification")
+        if not os.path.isfile(os.path.join(base, "README.md")):
+            report.add("info", "business-records", BUSINESS_RULE, "no docs-harness/business-verification/")
             return
-        exported = not focused and not os.path.exists(os.path.join(self.root, ".git"))
-        if exported:
-            review.add("no Git checkout, supply paths with --domain --changed")
-            changed = []
+        problems, review, skipped = [], [], set()
+        kept = self.business_rules(base, problems, review)
         try:
-            paths = changed if changed is not None else domain_git_paths(self.root, since)
-            changes = {}
-            for path in sorted(paths):
-                local = path.replace("\\", "/")
-                if (not local or local.startswith("/") or SCHEME_RE.match(local)
-                        or ".." in local.split("/") or os.path.normpath(local) == "."):
-                    raise ValueError(f"expected a repository-relative changed path: {path!r}")
-                changes[key(os.path.join(self.root, local))] = local
+            code, local = self.business_code(kept)
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
-            report.add("error", "domain-impact", FRESHNESS_RULE,
-                       f"comparison unavailable: {exc}. Check the revision or use --domain --changed PATH")
-            return
-
-        reasons = self.domain_impact(documents, catalog, changes, review, unresolved)
-        report.data["domain"]["impact"] = [
-            {"path": self.rel(path), "id": documents[path][0].get("ID"), "reasons": sorted(reasons[path])}
-            for path in sorted(reasons)]
-        scope = "explicit paths" if changed is not None else "local changes"
-        if exported:
-            scope = "recorded state only"
-        if since is not None:
-            scope += f" and {since} to HEAD"
-        items = []
-        for path in sorted(reasons):
-            fields = documents[path][0]
-            causes = sorted(reasons[path])
-            if len(causes) > 5:
-                causes = causes[:5] + [f"and {len(causes) - 5} more"]
-            items.append(f"{self.rel(path)} {fields.get('ID', '?')} {fields.get('TAG', '')}: "
-                         + ", ".join(causes))
-        report.add("info", "domain-impact", FRESHNESS_RULE,
-                   f"{scope} | paths {len(changes)}, domains to review {len(items)}, no verdict changed", items)
-        if review:
-            report.add("info", "domain-review", FRESHNESS_RULE,
-                       "check missing sources or non-file evidence manually", sorted(review))
-
-    def domain_impact(self, documents, catalog, changes, review, unresolved):
-        """Match declared paths, then walk the reverse dependency graph once, including cycles."""
-        owners = {key(file): path for path, (_, docs) in documents.items() for file in docs}
-        owners.update({key(os.path.dirname(path)): path for path in documents})
-        dependents = {path: set() for path in documents}
-        reasons = {path: {"unresolved recorded freshness"} for path in unresolved}
-        # Keep directory boundaries even if the last file under a prefix was removed.
-        by_source = {}
-        root = key(self.root)
-        for dest, display in changes.items():
-            while dest != root and os.path.dirname(dest) != dest:
-                by_source.setdefault(dest, set()).add(display)
-                dest = os.path.dirname(dest)
-        for path, (_, docs) in documents.items():
-            sources = set()
-            for file, text in docs.items():
-                sources.update(self.domain_sources(file, text, catalog, review))
-                if file != path:
-                    sources.add(key(file))
-            if not sources:
-                review.add(f"{self.rel(path)}: no file dependency identified")
-            for source in sorted(sources):
-                parent = owners.get(source)
-                if source == key(path):
-                    continue
-                if parent and parent != path:
-                    dependents[parent].add(path)
-                if source in by_source:
-                    reasons.setdefault(path, set()).update(by_source[source])
-                elif not os.path.exists(source):
-                    review.add(f"{self.rel(path)}: source unavailable {self.rel(source)}")
-        queue = sorted(reasons)
-        for parent in queue:
-            for child in sorted(dependents[parent]):
-                if child not in reasons:
-                    reasons[child] = {"depends on " + self.rel(parent)}
-                    queue.append(child)
-        return reasons
+            code, local, skipped = {}, [], {"code"}
+            report.add("info", "business-code", BUSINESS_RULE, f"commits not compared: {exc}")
+        decided, fresh, total = self.business_decisions(base, kept, problems)
+        listed = sum(1 for value in kept.values() if value)
+        self.record_row(report, "business-records", BUSINESS_RULE, problems,
+                        f"{len(kept)} kept rules, {total} decisions and answers in tickets")
+        def show(rows):
+            return [f"{name}: {detail}" for (_, name), detail in sorted(rows.items())]
+        if not skipped:
+            self.record_row(report, "business-code", BUSINESS_RULE, show(code),
+                            f"no commit since the last check of {listed} rules with listed code")
+        self.record_row(report, "business-decisions", BUSINESS_RULE, show(decided),
+                        "no reviewed decision changed")
+        if fresh or review or local:
+            report.add("info", "business-review", BUSINESS_RULE,
+                       f"{len(fresh)} decisions to compare, {len(review)} areas without listed code, "
+                       f"{len(local)} rules with uncommitted code changes", show(fresh) + review + local)
+        found = {**code, **decided, **fresh}
+        report.data["business"] = {
+            "rules": len(kept), "decisions": total, "commits_compared": not skipped,
+            "open": [{"kind": k, "item": n, "detail": d} for (k, n), d in sorted(found.items())]}
+        path = os.path.join(base, "drift-log.md")
+        if save and not problems:
+            state = "updated" if self.save_drift(path, found, skipped) else "unchanged"
+        else:
+            state = "not saved" + (", correct the tables first" if problems else "")
+        report.add("info", "business-log", BUSINESS_RULE,
+                   f"{len(found)} open, {self.rel(path)} {state}. Rules and results were left as they are")
 
     def check_tickets(self, report, tickets, scoped=False, resolving=False):
         records, dod, review = [], [], []
@@ -2553,7 +2539,7 @@ def work_lines(docs, root, read, session):
     for md in plans:
         head = metadata_header(read(os.path.join(root, md)))
         fields = metadata(head)
-        # Allow blank lines in Markdown plan lists without relaxing Domain validation.
+        # Allow blank lines in Markdown plan lists without relaxing other validation.
         _, references = reference_block("\n".join(line for line in head.splitlines() if line.strip()))
         session["plans"].append({"path": md, "id": fields.get("ID"), "title": fields.get("TITLE"),
                                  "status": fields.get("STATUS"), "priority": fields.get("PRIORITY"),
@@ -2623,12 +2609,10 @@ def options(argv):
                         help="check one ticket folder or ticket.md and its DoD")
     parser.add_argument("--prd", metavar="PATH",
                         help="compare PRD Markdown, HTML and DoD in one ticket folder")
-    parser.add_argument("--domain", action="store_true",
-                        help="inspect domain metadata, recorded freshness and change impact")
-    selection = parser.add_mutually_exclusive_group()
-    selection.add_argument("--since", metavar="REV", help="with --domain, include changes from REV to HEAD")
-    selection.add_argument("--changed", metavar="PATH", nargs="+", action="extend",
-                           help="with --domain, compare these paths instead of asking Git")
+    parser.add_argument("--business", action="store_true",
+                        help="compare kept business rules with commits and ticket decisions")
+    parser.add_argument("--no-save", action="store_true",
+                        help="report business drift without updating the drift log")
     parser.add_argument("--check-resolution", action="store_true",
                         help="with --ticket, check resolution requirements before changing status")
     parser.add_argument("--session", action="store_true",
@@ -2643,13 +2627,9 @@ def options(argv):
     args = parser.parse_args(argv)
     if args.intent and (not args.session or args.findings or args.record or args.next_id):
         parser.error("--intent requires a session read list")
-    if (args.since is not None or args.changed) and not args.domain:
-        parser.error("--since and --changed require --domain")
-    if args.domain and (args.ticket is not None or args.prd is not None or args.quick or args.session
+    if args.business and (args.ticket is not None or args.prd is not None or args.quick or args.session
                         or args.record or args.findings or args.next_id or args.formal or args.requirements):
-        parser.error("--domain runs separately from other checks")
-    if args.since is not None and not args.since.strip():
-        parser.error("--since needs a revision")
+        parser.error("--business runs separately from other checks")
     if args.check_resolution and not args.ticket:
         parser.error("--check-resolution requires --ticket PATH")
     if args.prd is not None and args.ticket is not None:
@@ -2659,7 +2639,7 @@ def options(argv):
                 or args.findings or args.next_id or args.formal or args.requirements):
             parser.error("--ticket or --prd needs a path and runs separately from other checks")
     if (args.deep or args.target is not None) and (
-            args.quick or args.session or args.record or args.next_id or args.domain or args.ticket
+            args.quick or args.session or args.record or args.next_id or args.business or args.ticket
             or args.prd or args.formal or args.requirements or args.findings or args.target == ""):
         parser.error("use --deep or --target ALIAS[/skill] as a separate check")
     if (args.full or args.baseline) and not args.formal:
@@ -2672,7 +2652,7 @@ def options(argv):
 def check_mode(args):
     if args.deep or args.target:
         return "deep" if args.deep else "target"
-    for mode in ("findings", "prd", "ticket", "record", "domain", "next_id", "quick"):
+    for mode in ("findings", "prd", "ticket", "record", "business", "next_id", "quick"):
         if getattr(args, mode):
             if mode == "ticket" and args.check_resolution:
                 return "resolution"
@@ -2737,8 +2717,10 @@ def collect(args, root, report):
         checker.check_record(report, os.path.abspath(path))
         return checker.rel(path), []
     resources = checker.resources()
-    if args.domain:
-        checker.check_domains(report, resources, focused=True, since=args.since, changed=args.changed)
+    # Another checkout keeps its own log: --root only reads it.
+    save = not args.no_save and key(root) == key(default_root())
+    if args.business:
+        checker.check_business(report, save)
         return None, []
     if args.next_id:
         checker.check_ids(report, resources)
@@ -2757,7 +2739,7 @@ def collect(args, root, report):
         checker.check_ids(report, resources)
         tickets = checker.ticket_paths()
         checker.check_metadata(report, resources, tickets)
-        checker.check_domains(report, resources)
+        checker.check_business(report, save)
         checker.check_tickets(report, tickets)
         checker.check_index_entries(report, resources)
         checker.check_links(report)

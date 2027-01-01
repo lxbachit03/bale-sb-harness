@@ -7,16 +7,16 @@ starting one.
 
 ## Effort (select exactly one by marking `[x]`)
 
-If none or several are marked, use high.
+If none or several are marked, use medium.
 
-- [ ] Sonnet 5.5, effort: medium
-- [x] Sonnet 5.5, effort: high
-- [ ] Sonnet 5.5, effort: extra
-- [ ] Sonnet 5.5, effort: max
+- [x] Sonnet 5.6, effort: medium
+- [ ] Sonnet 5.6, effort: high
+- [ ] Sonnet 5.6, effort: extra
+- [ ] Sonnet 5.6, effort: max
 
 ## Advisor (add-on)
 
-Mark the switch `[x]` to let the coding session consult Opus 5.5 as its advisor; leave it
+Mark the switch `[x]` to let the coding session consult Opus 5.6 as its advisor; leave it
 `[ ]` for no advisor and skip every advisor line below.
 
 - [x] Advisor on
@@ -24,8 +24,8 @@ Mark the switch `[x]` to let the coding session consult Opus 5.5 as its advisor;
 Advisor effort (select exactly one by marking `[x]`). If none or several are marked, use
 high. Ignored while the switch is off.
 
-- [x] Opus 5.5, effort: medium
-- [ ] Opus 5.5, effort: high
+- [x] Opus 5.6, effort: medium
+- [ ] Opus 5.6, effort: high
 
 ## Steps
 
@@ -37,7 +37,7 @@ high. Ignored while the switch is off.
    the question: say so in one line and do the task here.
 2. Start a new session with the host's session tool (`mcp__ccd_session__start_session` in
    the Claude desktop app):
-   - `model`: `claude-sonnet-5-5`, `effort`: the answer (`xhigh` for "extra").
+   - `model`: `claude-sonnet-5-6`, `effort`: the answer (`xhigh` for "extra").
    - `context`: `fresh`; a fork ignores model and effort.
    - `use_worktree`: `false`, so the changes land in this checkout.
    - `wake_when_done`: `true`.
@@ -46,7 +46,7 @@ high. Ignored while the switch is off.
    knows: the task in the User's own words and language, the files or area, the decisions
    so far, what done looks like, and the User's authority and limits (for example whether
    unit tests may be written). Edit none of the brief's files here while it runs. With
-   the advisor on, the brief also says that the session may consult Opus 5.5 at the chosen
+   the advisor on, the brief also says that the session may consult Opus 5.6 at the chosen
    effort through the host's advisor tool, sending it only what the question needs, and
    that the advice informs the work while the task, the User's limits and the project
    constraints decide.

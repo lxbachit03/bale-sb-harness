@@ -42,6 +42,8 @@ Load bodies as needed, including proposals with their ticket or plan.
 Read completed history only by request or dependency. Before resuming
 an experiment, check its scope and decision. Current policy governs.
 
+For a requested Harness check, follow [harness-check](../.agents/skills/harness-check/SKILL.md) and run the full check with business drift. Session startup only runs the quick check.
+
 ## Folder Tree
 
 ```text
@@ -57,10 +59,11 @@ docs-harness/
 │   └── layer-2/
 │       └── hooks/
 │           └── search-worker-gate/
-├── domain/
 ├── formal-verification/
 ├── runtime-verification/
 ├── harness-routing/
+├── business-verification/
+├── domain/
 ├── onboarding/
 ├── plans/
 │   ├── active/
@@ -71,6 +74,8 @@ docs-harness/
 │   ├── active/
 │   │   └── 01-sample-ticket/
 │   │       └── docs/
+│   │           ├── formal-verification/
+│   │           │   └── models/
 │   │           └── prd-research/
 │   └── completed/
 │       └── TBD-code-graph-pilot-ygz/
@@ -79,10 +84,6 @@ docs-harness/
     ├── {sample-big-ticket}/
     │   ├── {ticket-number}-{ticket-1}/
     │   └── {ticket-number}-{ticket-2}/
-    ├── {service-name}/
-    │   ├── data-flows/
-    │   │   └── {data-flow-name}/
-    │   └── schemas/
     └── {ticket-number}-{single-ticket}/
 ```
 
@@ -114,8 +115,6 @@ In study mode, it reads the course-root `MENTOR.md` before teaching and uses
 - Read [work shape, proof and completion](harness-constraints/1120-work-shape-proof-completion.md)
   before any change and before reporting results, including self-review.
 - Look up unfamiliar terms and abbreviations in [Ubiquitous language](UBIQUITOUS-LANGUAGES.md).
-- Follow [harness-check](../.agents/skills/harness-check/SKILL.md) for Harness
-  status or User requirements checks.
 - See [Jev](JEV-AI.md) for project context, semantic scripts and criteria.
 - Read [UI controls](DESKTOP-CONTROL.md) before driving a web page or Windows app.
 - Only on request, use [Herdr TUI](HERDR-TUI.md) for the TUI, a pane or `herdr`,
@@ -144,6 +143,8 @@ They await approval and do not apply.
 | Folder | Read when |
 | :--- | :--- |
 | [harness-improvements/](../harness-improvements/README.md) `[IMPROVE_HARNESS]` | Changing Harness guidance, tools, routing or workflows, or locating a record from `#015`. See completed plans for `#002`–`#014`. |
+| [domain/](domain/README.md) | Archived guidance only. |
+| [business-verification/](business-verification/README.md) | Keeping, finding or rechecking a business rule of the project, reviewing drift, or changing code that a kept rule lists. |
 | [plans/](plans/README.md) | Work spans sessions, contributors or dependencies, or needs recovery. |
 | [plans/active/](plans/active/README.md) | Resuming or coordinating work. None indexed. |
 | [plans/completed/](plans/completed/README.md) | Relevant execution history. |
@@ -153,7 +154,6 @@ They await approval and do not apply.
 | [layers/](layers/README.md) | Step 4. [Layer 1](layers/layer-1/README.md) and [add-ons](layers/layer-1/agents/README.md), [Layer 2](layers/layer-2/README.md) and [hooks](layers/layer-2/hooks/README.md). |
 | [claude-instructions/](claude-instructions/README.md) | Claude model or platform, step 5. |
 | [agy-instructions/](agy-instructions/README.md) | Antigravity, step 5. |
-| [domain/](domain/README.md) | Capture, confirm or check domain claims in the selected repository. |
 | [runtime-verification/](runtime-verification/README.md) | Check measured effects or replay saved runtime evidence. |
 | [formal-verification/](formal-verification/README.md) | Inspect the local registry or compare evidence before and after a change. |
 | [onboarding/](onboarding/README.md) | `$onboarding` or one flow. Load only that workspace. |

@@ -4,7 +4,7 @@
 
 - Canonical ticket record: **TBD** — thư mục mẫu chưa có ticket.md.
 - Ticket owner: **TBD**.
-- Last reviewed: 2026-12-17.
+- Last reviewed: 2026-12-31.
 - Tài liệu nguồn: [FRD_Package with multi currency.pdf](../FRD_Package%20with%20multi%20currency.pdf), giữ nguyên tại ticket root.
 
 ## Artifact Inventory
@@ -13,10 +13,16 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | [prd-research/](prd-research/) | supporting folder | TBD | Chứa báo cáo nghiên cứu FRD. | $prd-research; PDF tại ticket root | Manifest này | current |
 | [frd-package-with-multi-currency-research.md](prd-research/frd-package-with-multi-currency-research.md) | artifact | TBD | Phân tích FRD, AC, lớp đề xuất và câu hỏi. | $prd-research; FRD 97 trang | Manifest này | draft — cần User xác nhận |
+| [frd-package-with-multi-currency-research-baseline.md](prd-research/frd-package-with-multi-currency-research-baseline.md) | artifact | TBD | Mốc trước khi cập nhật, 158 nhóm AC và 12 câu hỏi. | prd-research | Manifest này | comparison |
 | [frd-package-with-multi-currency-research.html](prd-research/frd-package-with-multi-currency-research.html) | artifact | TBD | Bản HTML ngoại tuyến có bộ lọc của cùng phân tích. | $prd-research; FRD 97 trang | Manifest này | draft — cần User xác nhận |
+| [frd-package-with-multi-currency-research-baseline.html](prd-research/frd-package-with-multi-currency-research-baseline.html) | artifact | TBD | Mốc trước khi cập nhật, 158 nhóm AC và 12 câu hỏi. | prd-research | Manifest này | comparison |
 | [frd-package-with-multi-currency-research-markitdown.md](prd-research/frd-package-with-multi-currency-research-markitdown.md) | artifact | TBD | Bản đối chiếu có 31 user story, 158 nhóm AC và 16 câu hỏi chờ. | MarkItDown 0.1.10 + prd_evidence.py tại d3b6c60, FRD 97 trang | Manifest này | comparison |
 | [frd-package-with-multi-currency-research-markitdown.html](prd-research/frd-package-with-multi-currency-research-markitdown.html) | artifact | TBD | Bản HTML ngoại tuyến tra AC, lớp và chủ đề. | MarkItDown 0.1.10 + prd_evidence.py tại d3b6c60, FRD 97 trang | Manifest này | comparison |
+| [formal-verification/](formal-verification/) | supporting folder | TBD | Khung mẫu cho kết quả của `/formal-verification`. | $formal-verification; FRD research trong ticket | Manifest này | draft — khung mẫu, chưa kiểm |
+| [business-rules.md](formal-verification/business-rules.md) | artifact | TBD | Quy tắc, yếu tố bên ngoài, câu hỏi và lựa chọn của User. | $formal-verification; FRD research trong ticket | Manifest này | draft — khung mẫu, chưa kiểm |
+| [models/](formal-verification/models/) | supporting folder | TBD | Mô hình của quy tắc được chọn; hiện là một khung chưa điền. | $formal-verification; FRD research trong ticket | Manifest này | draft — khung mẫu, chưa kiểm |
+| [results.md](formal-verification/results.md) | artifact | TBD | Kết quả từng quy tắc; hiện đều chưa kiểm. | $formal-verification; FRD research trong ticket | Manifest này | draft — khung mẫu, chưa kiểm |
 
-Cặp có hậu tố `-research-markitdown` dùng để so sánh. Cặp `*-research.md` và `*-research.html` gốc vẫn là cặp chính mà công cụ #202 tự nhận diện.
+Hai cặp `-research-baseline` và `-research-markitdown` giữ nguyên kết quả cũ để đối chiếu. Cặp `*-research.md` và `*-research.html` được kiểm tra lại ngày 31/12/2026, dùng 31 user story, 158 nhóm AC và 16 câu hỏi.
 
 Các báo cáo sử dụng giả định của User rằng ví dụ hiện không có mã nguồn WeMasterTrade; không tạo hoặc suy đoán ticket.md, owner hay decision.

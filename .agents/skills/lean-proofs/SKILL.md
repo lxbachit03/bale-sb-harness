@@ -38,8 +38,8 @@ checking a claim. Resolve paths relative to this skill.
 - **Counterexample.** Check the negated claim in Lean. For a universal
   claim show concrete inputs meeting the premises and violating the result.
 - **Audit or repair.** Identify the exact declarations and expected types.
-  Keep a review read-only. For repairs preserve the statements and rerun
-  the affected proofs and axiom checks.
+  Keep a review read-only. Before a repair [save the statements](references/proving.md#keep-the-claim-fixed-during-a-repair),
+  then rerun the affected proofs and axiom checks against that file.
 - **Comparison.** Reuse supplied observations. When the evidence is open,
   offer existing logs or an authorized disposable trial. Match inputs,
   decisions and resulting state. A choice alone grants no worker dispatch.

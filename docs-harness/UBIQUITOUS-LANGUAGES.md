@@ -15,11 +15,11 @@ behavior. A term the User defines in a prompt wins over this file for that task.
 | `hc` | herdr-core command line: runs every terminal and agent; the HDA is one client of it | [HERDR-APP.md](HERDR-APP.md) |
 | space, tab, terminal (`t5`) | HDA units: a sidebar space holds tabs, a tab holds a terminal with an address | [HERDR-APP.md](HERDR-APP.md) |
 | pane | A generic word for both programs, not tied to one: it means what the Herdr the User is currently asking for calls a unit on screen. In the HDA that is a space or terminal ("the `agy-` panes" = the spaces named `agy-...`); in the TUI it is a TUI pane. When the User has not said which, ask as for "Herdr" alone | [HERDR-APP.md](HERDR-APP.md), [HERDR-TUI.md](HERDR-TUI.md) |
-| "Claude Shop" (dictated) | Claude Desktop, the Claude desktop app; confirm the reading before acting on it | [Claude tool selection](../.agents/skills/utilizing-tools-claude/SKILL.md) |
+| "Claude Shop" (dictated) | Claude Desktop, the Claude desktop app; confirm the reading before acting on it | [docs/tools/claude/README.md](https://github.com/lxbachit03/base-harness-repo/blob/7c715dfaf8fec5bca0a6e7626a18333308f33d6b/docs/tools/claude/README.md) |
 | "Horrible" (dictated) | Harness: this repository and `docs-harness/`; confirm the reading before acting on it | [README.md](README.md) |
-| agy, AGY | Antigravity CLI (`agy`), Google's agent CLI | [Antigravity tool selection](../.agents/skills/utilizing-tools-agy/SKILL.md) |
-| hydrogen, neon, argon | Gemini 4 model families, ID `gemini-4-<family>-<effort>` (low, medium, high or xhigh) | [HERDR-APP.md](HERDR-APP.md) section 3 |
-| Orchestrator (Neon), Orchestrator (Argon) | `gemini-pro-orchestrator-neon`, `gemini-pro-orchestrator-g1-pro` (Plan Mode sessions) | [HERDR-APP.md](HERDR-APP.md) section 3 |
+| agy, AGY | Antigravity CLI (`agy`), Google's agent CLI | [docs/tools/antigravity/README.md](https://github.com/lxbachit03/base-harness-repo/blob/7c715dfaf8fec5bca0a6e7626a18333308f33d6b/docs/tools/antigravity/README.md) |
+| hydrogen, helium | Gemini model families in `agy`, IDs `gemini-4-hydrogen-<effort>` and `gemini-helium-<effort>` (low, medium, high or xhigh) | [HERDR-APP.md](HERDR-APP.md) section 3 |
+| neon, argon, carbon, Orchestrator | Gemini models that earlier records name; `agy models` did not list them on 2026-12-24, so ask the User for a listed model | [HERDR-APP.md](HERDR-APP.md) section 3 |
 | worker, coordinator | The agent that does a delegated task, and the session that briefed it and reviews it; a delegated worker starts no agents | [session role](harness-constraints/1120-session-role-and-judgment.md) |
 | brief | The message that carries a task, limits and report shape to a worker | [HERDR-APP.md](HERDR-APP.md) section 4 |
 | blocked | An `agy` status: the worker waits at a dialog; only the User answers it | [HERDR-APP.md](HERDR-APP.md) section 4 |
@@ -35,7 +35,8 @@ behavior. A term the User defines in a prompt wins over this file for that task.
 | ID `#NNN_TAG_MMDD` | A resource's global number, its tag and the creation month and day | [templates/README.md](templates/README.md) |
 | record | One improvement file under `harness-improvements/` (baseline, progress, validation, decision) | [harness-improvements/README.md](../harness-improvements/README.md) |
 | constraint, project constraint | A rule that binds work; project constraints are the User's rules for the project, read at every start | [harness-constraints/README.md](harness-constraints/README.md), [project-constraints/README.md](project-constraints/README.md) |
-| plan, ticket, domain | Durable execution memory, a unit of requested work, confirmed project knowledge | [README.md](README.md) |
+| plan, ticket | Durable execution memory, a unit of requested work | [README.md](README.md) |
+| kept rule, drift | A business rule the project keeps checked; the code or a ticket decision moved on since that check | [business-verification/README.md](business-verification/README.md) |
 | layer | A model-specific add-on prompt loaded at session start | [layers/README.md](layers/README.md) |
 | persona | The conversation style the User selected; it never touches files | [PERSONA.md](PERSONA.md) |
 | raw requirements | `docs/raw-requirements/`, the User's own words; agents propose changes, never edit | [INDEX.md](INDEX.md) |

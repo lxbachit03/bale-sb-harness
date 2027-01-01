@@ -33,20 +33,18 @@ check as a pass.
 
 | Request | Evidence in `data` |
 | --- | --- |
-| `--deep` or `--target ALIAS[/skill]` | `sources` lists verified paths, entry points, revision and worktree status for successful lookups. Deep adds skill names. Targeted skills include a hash and direct references. Check `source-unavailable` rows for failed lookups. |
 | `--quick --session --model gpt-6` | `session` includes model, host, persona, steps, plans and tickets. Follow entries with `path` in step order. Honor `announce` before reading an add-on. Entries with only `note` explain selection. |
 | `--next-id KIND --slug NAME` | `next_id` includes id, created and candidate paths. A suggestion reserves nothing. |
 | `--ticket PATH` and full checks | `tickets` carries identity and state. `dod` gives open IDs by priority, defaulted IDs and `locations` for item headings. Consult the rows for missing or invalid files. |
 | `--prd PATH` | `prd` lists counts and DoD availability per workspace. |
-| `--domain` | `domain` counts and `impact` with IDs, paths and reasons. Null impact means no comparison. |
+| `--business` and full checks | `business` counts rules and decisions and lists `open` drift by `kind`, `item` and `detail`. `commits_compared` is false when Git could not be read. |
 | `--formal` | `formal` includes freshness, verdict counts for current inputs, exceptions and any baseline impact. Add `--full` for all checks. Use the Registry CLI's own `--json` for its baseline. |
 | `--requirements` | `requirements` contains parsed source nodes only when explicitly requested. It does not assess compliance. |
 
 `data.session.intents` lists the requested workflows once, in argument
 order. Omit `--intent` for common startup reads. Add `--intent coding`
 or `--intent prd-research` with `--session`, or pass both flags. Only the
-applicable host supplies dispatch details. BaleSBH keeps the full startup
-list when the host guide requires every Markdown file. These flags grant no authority.
+applicable host supplies dispatch details. BaleSBH keeps the full startup list when the host guide requires every Markdown file. These flags grant no authority.
 
 `data.session.persona` identifies the conversation style. Apply the
 step 3 `note` with the selected instructions, including inherited rules.

@@ -176,7 +176,11 @@ def check(args, report):
             conflict = True
         elif not args.when and results["allowed"]["status"] != "sat":
             raise ValueError(f"no reachable permission for {action}")
-    return "conflict" if conflict else "no_conflict"
+    if conflict:
+        return "conflict"
+    if args.no_gaps and any(r["uncovered"]["status"] == "sat" for r in report["results"].values()):
+        return "gap"
+    return "no_conflict"
 
 
 def main():
@@ -187,6 +191,7 @@ def main():
     proposal = parser.add_mutually_exclusive_group()
     proposal.add_argument("--allow", nargs="+", help="proposed grant when all listed literals hold")
     proposal.add_argument("--deny", nargs="+", help="proposed refusal when all listed literals hold")
+    parser.add_argument("--no-gaps", action="store_true", help="also fail when a case has no decision")
     parser.add_argument("--z3", default=os.getenv("Z3_EXE", "z3"))
     parser.add_argument("--cvc5", default=os.getenv("CVC5_EXE"), help="optional second solver")
     parser.add_argument("--timeout", type=int, default=5, help="seconds per solver process")
@@ -200,7 +205,7 @@ def main():
     except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.TimeoutExpired) as exc:
         report["reason"] = str(exc)
     print(json.dumps(report, indent=2))
-    return {"no_conflict": 0, "conflict": 1, "inconclusive": 2}[report["status"]]
+    return {"no_conflict": 0, "conflict": 1, "gap": 1, "inconclusive": 2}[report["status"]]
 
 
 if __name__ == "__main__":

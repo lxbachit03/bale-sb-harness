@@ -67,8 +67,10 @@ Stop here for intake-only work.
    and applicable artifacts. Add a triaged `ticket-DoD.md` item whenever
    the work needs a User answer or action. Close items with the answer
    and where it was applied.
-5. For domain discovery or runtime changes, follow the
-   [domain check and scoped review](../../../docs-harness/domain/README.md#check-metadata-and-change-impact).
+5. Run `harness_check.py --business` from [harness-check](../harness-check/SKILL.md).
+   For drift that this ticket's code or decisions caused, follow
+   [Review drift](../formal-verification/SKILL.md#review-drift): report it, and change a
+   kept rule only after the User agrees.
    Pair every reported risk with an inline mitigation or investigation proposal.
 6. Keep the ticket open while a required claim is contradicted or lacks
    adequate evidence. Separate unrelated registry drift from ticket scope.

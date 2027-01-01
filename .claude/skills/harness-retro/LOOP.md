@@ -209,6 +209,10 @@ to the Consumer INDEX and parent guide before the sync snapshot.
 Leave Base plan entries out. Under `docs-harness/formal-verification/` and
 [`docs-harness/runtime-verification/`](../../../docs-harness/runtime-verification/README.md),
 sync only each shared `README.md`. Use a guard that covers both stores.
+In `docs-harness/business-verification/` the guide's area list, `decisions.md`,
+`drift-log.md` and every area folder belong to the Consumer. When `decisions.md` is
+absent, create it from the Base copy without its rows. The Base no longer has
+`docs-harness/domain/`: keep a Consumer's folder, and ask the User what to do with it.
 Protect `local/` including its hidden ignore
 rule, any older data beside the guide and the former root store
 `formal-verification/`. Leave missing files absent. Never remove ignored

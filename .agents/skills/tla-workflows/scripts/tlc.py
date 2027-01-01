@@ -13,7 +13,34 @@ import tempfile
 # TLC 2.19 -tool messages (tlc2.output.EC). Evaluation errors also use exits 12/13.
 VIOLATIONS = {2107, 2108, 2110, 2112, 2114, 2116}
 TRACE = {2216, 2217, 2218, 2122}
+CLAIMS = {"INVARIANT", "INVARIANTS", "PROPERTY", "PROPERTIES"}
+KEYWORDS = CLAIMS | {"CONSTANT", "CONSTANTS", "CONSTRAINT", "CONSTRAINTS", "ACTION_CONSTRAINT",
+                     "ACTION_CONSTRAINTS", "INIT", "NEXT", "VIEW", "ALIAS", "SYMMETRY", "SPECIFICATION",
+                     "POSTCONDITION", "CHECK_DEADLOCK", "TYPE", "TYPE_CONSTRAINT"}
 REPORT = re.compile(r"^@!@!@STARTMSG (\d+):(\d+) @!@!@\n(.*?)^@!@!@ENDMSG \1 @!@!@$", re.M | re.S)
+
+
+def properties(cfg):
+    """List the invariants and properties that a configuration names, without comments."""
+    names, section = [], None
+    for word in re.findall(r"[\w!]+", re.sub(r"\(\*.*?\*\)|\\\*[^\n]*", " ", cfg, flags=re.S)):
+        if word in KEYWORDS:
+            section = word
+        elif section in CLAIMS:
+            names.append(word)
+    return names
+
+
+def vacuous(result):
+    """Say why a clean finish is no evidence, or return None."""
+    if not result["properties"]:
+        return "The configuration names no INVARIANT or PROPERTY, so no requirement was checked."
+    if result["initial"] is None:
+        return "TLC did not report its initial states, so reachability is unknown."
+    if result["distinct"] <= result["initial"]:
+        return ("No step reached a state beyond the initial ones. Check the action guards and "
+                "constraints; the properties saw initial states only.")
+    return None
 
 
 def parse(log, code):
@@ -29,6 +56,8 @@ def parse(log, code):
     if stats:
         result.update(zip(("generated", "distinct", "remaining"),
                           (int(s.replace(",", "")) for s in stats.groups())))
+    initial = re.search(r"([\d,]+) distinct state|with ([\d,]+) of them distinct", text.get(2190) or text.get(2191, ""))
+    result["initial"] = int((initial[1] or initial[2]).replace(",", "")) if initial else None
     if violation and code in (11, 12, 13):
         result.update(status="violation", property_failure=violation)
     elif (code == 0 and 2193 in text and not errors and not violation and not trace
@@ -65,6 +94,12 @@ def run(args, folder):
         process = subprocess.run(command, cwd=folder, stdout=stdout, stderr=stderr,
                                  timeout=args.timeout, check=False)
     result = parse(log.read_text(encoding="utf-8", errors="replace"), process.returncode)
+    result["properties"] = properties(
+        (folder / args.cfg.name).read_text(encoding="utf-8-sig", errors="replace"))
+    if result["status"] == "completed":
+        reason = vacuous(result)
+        if reason:
+            result.update(status="inconclusive", reason=reason)
     return dict(result, inputs_sha256=hashes, command=command)
 
 

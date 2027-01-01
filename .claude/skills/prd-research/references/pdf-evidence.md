@@ -14,9 +14,14 @@ python -I -B .agents/skills/prd-research/scripts/prd_evidence.py "<source.pdf>" 
 For a long file omit `--pages` for a review map, then use `--pages 1-8`,
 `--pages 9-16` and so on through the last page. Check for truncated output.
 Record any gaps. Read each page's text once, including material outside ACs.
-If MarkItDown is available, `python -I -B -m markitdown "<source.pdf>"`
-can supply local search text. Avoid loading two full conversions. Use the
-PDF for page boundaries and layout.
+When MarkItDown is installed, use it locally for targeted searches across
+stories, table continuations and repeated terms. Run
+`python -I -B -m markitdown "<source.pdf>" -o "<private-scratch-file.md>"`
+once and search the saved text for relevant passages. Keep the conversion
+private and load only matching excerpts. Without it, or on a miss, search
+the page reader output. Use the PDF for page numbers, exact words and layout.
+Resolve reordered cells, drawings and revisions visually before quoting.
+A heading or empty search result cannot establish that a page is blank.
 
 Each warning shows a count and one-based page numbers. Render the flagged
 pages locally, zoom into the affected regions and follow continuation rows.

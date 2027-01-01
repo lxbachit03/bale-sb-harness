@@ -1,5 +1,6 @@
 """Inspect the registry, capture a verifier run or record reviewed evidence."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from graphlib import TopologicalSorter
 import hashlib
@@ -9,6 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[4]
 PROJECT = "formal-verification"
@@ -91,6 +93,17 @@ def string_list(items):
             and len(set(items)) == len(items))
 
 
+def valid_controls(controls, inputs):
+    """A control is one wrong edit that the verifier must refuse with the expected text."""
+    return (isinstance(controls, dict) and controls and identifiers(controls)
+            and all(isinstance(c, dict) and {"file", "find", "replace", "expect"} <= set(c)
+                    <= {"file", "find", "replace", "expect", "with", "property"}
+                    and all(isinstance(v, str) for v in c.values())
+                    and all(v.strip() for k, v in c.items() if k != "replace")
+                    and c["find"] != c["replace"] and c.get("with", inputs[0]) in inputs
+                    for c in controls.values()))
+
+
 def specifications(models):
     require(identifiers(models), "invalid model ID")
     for model_id, model in models.items():
@@ -103,12 +116,14 @@ def specifications(models):
         graph = {}
         for key, check in checks.items():
             label = f"{model_id}.{key}"
-            require(isinstance(check, dict) and set(check) - {"requires"} ==
+            require(isinstance(check, dict) and set(check) - {"requires", "controls"} ==
                     {"skill", "claim", "inputs", "record"}
                     and all(isinstance(check[k], str) and check[k].strip()
                             for k in ("skill", "claim", "record"))
                     and identifiers([check["skill"]]) and check["inputs"]
                     and string_list(check["inputs"]), f"invalid check: {label}")
+            require("controls" not in check or valid_controls(check["controls"], check["inputs"]),
+                    f"invalid controls: {label}")
             deps = check.get("requires", [])
             require(string_list(deps) and set(deps) <= checks.keys(),
                     f"invalid prerequisites: {label}")
@@ -230,6 +245,7 @@ def inspect(root, selected=None, *, folder=None, evidence=None):
             "revision": saved.get("revision"), "verdict": saved.get("verdict"),
             "reasons": reasons, "observed_sha256": observed,
             "evidence_sha256": digest(saved) if saved else None,
+            "controls": len(check.get("controls", {})),
         }
         if "run" in saved:
             reports[label]["run"] = saved["run"]
@@ -342,6 +358,77 @@ def verifier(root, check, command):
     return path
 
 
+def applicable(check, command):
+    """A control bound to one input runs only with a command that uses that input."""
+    return {k: c for k, c in check.get("controls", {}).items() if c.get("with", command[0]) in command}
+
+
+def run_controls(root, label, check, command):
+    """Repeat the command on copies, first unchanged and then with each wrong edit."""
+    controls = applicable(check, command)
+    if not controls:
+        return {}
+    require(not any(Path(a).is_absolute() and Path(a).resolve().is_relative_to(root) for a in command),
+            "use repository-relative paths, so that controls run on the copy")
+    model = load(root, location(root), FILES[0], "models")[label.split(".")[0]]
+    names, pending = set(model["sources"]), [label.split(".")[1]]
+    while pending:
+        item = model["checks"][pending.pop()]
+        names.update(item["inputs"])
+        pending.extend(item.get("requires", []))
+    texts = {name: local(root, name).read_text(encoding="utf-8-sig") for name in sorted(names)}
+    for key, control in controls.items():
+        require(control["file"] in texts and control["file"] != command[0],
+                f"control {key} must edit a declared input other than the runner")
+        require(texts[control["file"]].count(control["find"]) == 1,
+                f"control {key}: the text to replace must occur exactly once in {control['file']}")
+
+    def attempt(control):
+        with tempfile.TemporaryDirectory(prefix="control-") as folder:
+            for name, text in texts.items():
+                if control and name == control["file"]:
+                    text = text.replace(control["find"], control["replace"])
+                path = Path(folder) / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8", newline="\n")
+            return subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", command[0], *command[1:]],
+                                  cwd=folder, capture_output=True)
+
+    clean = attempt(None)
+    clean_text = (clean.stdout + clean.stderr).decode("utf-8", "replace")
+    require(clean.returncode == 0, "the unchanged copy must pass before its controls count: " + clean_text[-600:])
+    for key, control in controls.items():
+        require(control["expect"] not in clean_text,
+                f"control {key}: the unchanged run prints the expected text too, name the failure exactly")
+    with ThreadPoolExecutor(4) as pool:
+        runs = dict(zip(controls, pool.map(attempt, controls.values())))
+    results = {}
+    for key, proc in runs.items():
+        text = (proc.stdout + proc.stderr).decode("utf-8", "replace")
+        results[key] = {"exit": proc.returncode, "output": text[-4000:],
+                        "caught": proc.returncode == 1 and controls[key]["expect"] in text}
+    return results
+
+
+def control_gaps(run, check):
+    """Name each missed control and each TLC property that no control makes fail."""
+    controls = check.get("controls")
+    if not controls:
+        return []
+    results = run.get("controls", {})
+    gaps = [f"control {key} was not caught" for key in applicable(check, run["command"])
+            if not results.get(key, {}).get("caught")]
+    if check["skill"] == "tla-workflows" and Path(run["command"][0]).name == "tlc.py":
+        try:
+            names = json.loads(run["stdout"]).get("properties", [])
+        except (ValueError, AttributeError):
+            names = []
+        named = {word for c in controls.values()
+                 for word in re.findall(r"[\w!]+", c["expect"]) + [c.get("property")]}
+        gaps += [f"property {name} has no control" for name in names if name not in named]
+    return gaps
+
+
 def capture(root, label, command, output):
     require(not output.exists() and not output.is_symlink() and output.parent.is_dir(),
             "choose a new run file in an existing directory")
@@ -355,12 +442,15 @@ def capture(root, label, command, output):
     path = verifier(root, check, command)
     proc = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", str(path), *command[1:]],
                           cwd=root, capture_output=True)
+    controls = run_controls(root, label, check, command) if proc.returncode == 0 else {}
     require(context == run_context(root, label)[0],
             "verification inputs or prior evidence changed during the run, capture again")
     run = {"context": context, "command": command, "exit": proc.returncode,
            "finished": datetime.now(timezone.utc).isoformat(),
            "stdout": proc.stdout.decode("utf-8", "replace"),
            "stderr": proc.stderr.decode("utf-8", "replace")}
+    if controls:
+        run["controls"] = controls
     with output.open("x", encoding="utf-8") as stream:
         json.dump({"run": run, "sha256": digest(run)}, stream, ensure_ascii=False, indent=2)
     return run, check
@@ -372,15 +462,22 @@ def read_capture(path):
             and isinstance(data["run"], dict) and digest(data["run"]) == data["sha256"],
             "expected an intact --capture file, not a status report")
     run = data["run"]
-    require(set(run) == {"context", "command", "exit", "finished", "stdout", "stderr"}
+    require(set(run) - {"controls"} == {"context", "command", "exit", "finished", "stdout", "stderr"}
             and isinstance(run["context"], dict) and isinstance(run["context"].get("id"), str)
-            and type(run["exit"]) is int and all(isinstance(run[k], str) for k in ("stdout", "stderr", "finished")),
+            and type(run["exit"]) is int and all(isinstance(run[k], str) for k in ("stdout", "stderr", "finished"))
+            and isinstance(run.get("controls", {}), dict)
+            and all(isinstance(c, dict) for c in run.get("controls", {}).values()),
             "invalid captured run")
     return run
 
 
 def supported_verdict(run, check):
     """Upper bound on the verdict an operator may select after reviewing this run."""
+    verdict = verifier_verdict(run, check)
+    return "INCONCLUSIVE" if verdict == "PASS" and control_gaps(run, check) else verdict
+
+
+def verifier_verdict(run, check):
     code, output = run["exit"], run["stdout"].strip()
     if code not in (0, 1) or not output:
         return "INCONCLUSIVE"
@@ -429,11 +526,11 @@ def supported_verdict(run, check):
             return "INCONCLUSIVE"
         if "--model" in args:
             model = args[args.index("--model") + 1]
-        flags = {"--model", "--z3", "--cvc5", "--timeout", "--out"}
+        flags = {"--model", "--no-gaps", "--z3", "--cvc5", "--timeout", "--out"}
         if (model not in check["inputs"] or any(a.startswith("-") and a not in flags for a in args)
                 or not result.get("results") or result.get("when")):
             return "INCONCLUSIVE"
-        statuses = ("no_conflict", "conflict")
+        statuses = ("no_conflict", "gap" if result.get("status") == "gap" else "conflict")
     elif skill == "tla-workflows" and name == "tlc.py":
         files = [a for a in args if a.endswith((".tla", ".cfg"))]
         if (args.count("--spec") != 1 or args.count("--cfg") != 1
@@ -480,6 +577,9 @@ def proposed_result(root, runs, verdict, context, check):
     runner, code = runs[0]["command"][0], runs[0]["exit"]
     require(all(r["command"][0] == runner and r["exit"] == code for r in runs),
             "combine only runs of the same verifier with the same exit code")
+    if verdict == "PASS":
+        unused = check.get("controls", {}).keys() - {k for r in runs for k in r.get("controls", {})}
+        require(not unused, f"record these controls' runs together with this one: {sorted(unused)}")
     receipts = sorted(digest(r) for r in runs)
     require(len(set(receipts)) == len(receipts), "duplicate capture")
     if note.startswith("{"):
@@ -566,6 +666,8 @@ def import_files(root, source):
         for check in model["checks"].values():
             check["inputs"] = [relocate(p) for p in check["inputs"]]
             check["record"] = relocate(check["record"])
+            for control in check.get("controls", {}).values():
+                control.update({k: relocate(control[k]) for k in ("file", "with") if k in control})
     # Keep evidence.json byte-identical. Never certify the new paths here.
     files[FILES[0]] = (json.dumps(catalog, ensure_ascii=False, indent=2) + "\n").encode()
     return files
@@ -649,9 +751,13 @@ def main():
             supported = supported_verdict(run, check)
             if args.json:
                 print(json.dumps({"id": args.capture, "file": str(args.out), "exit": run["exit"],
-                                  "supported": supported}))
+                                  "supported": supported, "gaps": control_gaps(run, check)}))
             else:
                 print(f"Captured {args.capture} (exit {run['exit']}) in {args.out}")
+                for key, result in run.get("controls", {}).items():
+                    print(f"  {'caught' if result['caught'] else 'MISSED'}  {key} (exit {result['exit']})")
+                for gap in control_gaps(run, check):
+                    print(f"  - {gap}")
                 print(f"Review {supported} against the registered claim. Registry unchanged.")
             return VERDICTS.index(supported)
         if args.record:
@@ -694,6 +800,8 @@ def main():
             if row["revision"]:
                 source = "working tree based on" if "run" in row else "at"
                 print(f"  Recorded {row['verdict']} {source} {row['revision'][:12]} in {row['record']}")
+            if not row["controls"]:
+                print("  No controls: this check has not been shown to fail.")
             for reason in row["reasons"]:
                 print(f"  - {reason}")
         if "impact" in result:

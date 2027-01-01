@@ -147,7 +147,8 @@ the history and report the correction. Location does not itself grant a write.
 
 ## Formal evidence when solving
 
-Use the [formal-verification skill](../../.agents/skills/formal-verification/SKILL.md)
+Use the [registry](../formal-verification/README.md) and
+[formal-verification](../../.agents/skills/formal-verification/SKILL.md)
 only for relevant acceptance work during authorized solving. Intake
 records the source requirements and stops. A status review can inspect
 existing evidence without changing the workspace.
@@ -157,12 +158,31 @@ initial and final freshness, method, actual result, evidence, bounds and
 gaps in `ticket.md` under Validation. Keep material choices in `decision/`.
 Use the existing manifest only for retained artifacts. A temporary
 registry report needs no new ticket folder. Keep prior evidence intact.
+When the User calls `formal-verification` for a ticket, it keeps the rule
+list, the User's choice, the models and the results under the ticket's
+`docs/formal-verification/`, as its
+[ticket files](../../.agents/skills/formal-verification/references/ticket-files.md) describe.
 
 Check the criterion against the implementation too. A matching fingerprint
 only describes the recorded result. A stale snapshot can coexist with a
 new successful run. If a required check is unavailable, record the missing
 proof and next step. Add a DoD item only for an action or answer the User
 must supply. Do not make optional checks or unrelated drift new criteria.
+
+## Runtime evidence when solving
+
+During authorized solving, use [runtime verification](../../.agents/skills/runtime-verification/SKILL.md)
+when a criterion depends on the target environment, measured effects
+or reuse of earlier observations. Prefer an existing focused project
+check that exposes the effect. Keep intake and status read-only with
+respect to execution.
+
+In the existing Validation section, name the AC, target, expected and
+observed effect, evidence source or safe reproduction steps, freshness
+and gaps. After a relevant change, measure the final behavior again.
+For a failed or inconclusive required claim keep the ticket open and
+name the next check. Use a DoD item only when the User must act.
+No new folder, saved run or Registry is required.
 
 ## Automated ticket checks
 
@@ -265,7 +285,9 @@ Read the ticket and applicable inventories/manifest before solving. Record
 evidence after meaningful progress; do not report resolution from folder
 creation. Missing tool access is distinct from failing acceptance criteria.
 
-Record each risk and
+Settled decisions and User answers of active and completed tickets are compared with
+the project's [kept business rules](../business-verification/README.md#drift) at each
+harness check. Record each risk and
 its proposed response together inline in ticket.md under the task's authority;
 follow harness-constraints/0812-risk-proposal-suggestion-cross-link.md. A
 proposal remains a suggestion until accepted by the relevant authority.
@@ -278,19 +300,4 @@ evidence, lifecycle, and the final diff. Report outcomes, checks, open
 required and optional `ticket-DoD.md` items, defaults applied, and any unattempted proof. INDEX routes to stable ticket lifecycle
 folders; ordinary ticket records do not receive Harness IDs.
 
-[Harness index](../INDEX.md)
-
-## Runtime evidence when solving
-
-During authorized solving, use [runtime verification](../../.agents/skills/runtime-verification/SKILL.md)
-when a criterion depends on the target environment, measured effects
-or reuse of earlier observations. Prefer an existing focused project
-check that exposes the effect. Keep intake and status read-only with
-respect to execution.
-
-In the existing Validation section, name the AC, target, expected and
-observed effect, evidence source or safe reproduction steps, freshness
-and gaps. After a relevant change, measure the final behavior again.
-For a failed or inconclusive required claim keep the ticket open and
-name the next check. Use a DoD item only when the User must act.
-No new folder, saved run or Registry is required.
+[Harness Index](../INDEX.md)

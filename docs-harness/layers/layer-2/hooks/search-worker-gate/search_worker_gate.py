@@ -31,6 +31,9 @@ SEARCH_CMD = re.compile(
     r"(?:^|[|;&(]\s*)(rg|git\s+grep|grep|egrep|find|findstr|Get-ChildItem|gci|ls|dir)\b",
     re.IGNORECASE,
 )
+# One shell command: text up to | ; & or a newline that stands outside quotes.
+SEGMENT = re.compile(r"""(?:'[^'\n]*'|"(?:\\.|[^"\\\n])*"|[^|;&\n'"])+""")
+REDIRECT = re.compile(r"\d*>>?(\S*)")
 
 
 def allow():
@@ -50,6 +53,8 @@ def deny(root):
 
 
 def resolve(path, cwd):
+    if re.match(r"^/[a-zA-Z](/|$)", path):  # Git Bash /d/x -> D:/x
+        path = path[1].upper() + ":/" + path[3:]
     return os.path.normpath(path if os.path.isabs(path) else os.path.join(cwd, path))
 
 
@@ -69,17 +74,35 @@ def exempt_path(path, root, cwd):
     return under_docs_harness(path, root, cwd) or outside_repo(path, root, cwd)
 
 
+def drop_redirects(tokens):
+    kept, skip = [], False
+    for t in tokens:
+        m = REDIRECT.fullmatch(t)
+        if m:
+            skip = not m.group(1)  # "> file": the next token is the file
+        elif skip:
+            skip = False
+        else:
+            kept.append(t)
+    return kept
+
+
+def searches_outside(tokens, args, root, cwd):
+    """True when every path of a recursive search clearly lies outside the repository."""
+    pattern_in_option = any(re.match(r"-[a-zA-Z]*[ef]$|--(regexp|file)", t) for t in tokens)
+    paths = (args if pattern_in_option else args[1:]) or ["."]
+    return all(not re.search(r"[$`]|^[a-zA-Z]:(?![\\/])", p) and outside_repo(p, root, cwd)
+               for p in paths)
+
+
 def shell_search_allowed(command, root, cwd):
     """True unless the command holds a repository-wide search."""
-    segments = re.split(r"[|;&\n]+", command)
+    segments = SEGMENT.findall(command)
     for seg in segments:
         seg = seg.strip().lstrip("(")
         cd = re.match(r"(?:cd|Set-Location|sl|pushd)\s+(?:-Path\s+)?(\S+)", seg, re.IGNORECASE)
         if cd:
-            target = cd.group(1).strip("'\"")
-            if re.match(r"^/[a-zA-Z]/", target):  # Git Bash /d/x -> D:/x
-                target = target[1].upper() + ":" + target[2:]
-            cwd = resolve(target, cwd)
+            cwd = resolve(cd.group(1).strip("'\""), cwd)
             continue
         m = SEARCH_CMD.match(seg)
         if not m:
@@ -89,6 +112,7 @@ def shell_search_allowed(command, root, cwd):
             tokens = shlex.split(seg, posix=True)
         except ValueError:
             tokens = seg.split()
+        tokens = drop_redirects(tokens)
         args = [t for t in tokens[1:] if t and not t.startswith("-")
                 and not (tool == "findstr" and re.fullmatch(r"/\w+(:\S*)?", t))]
         if tool.startswith("git"):
@@ -106,9 +130,11 @@ def shell_search_allowed(command, root, cwd):
             return False
         if tool in ("grep", "egrep") and not recursive:
             continue  # plain grep reads named files or a pipe
-        # rg, git grep, recursive grep: allowed only when every path arg is a file.
+        # rg, git grep, recursive grep: allowed on named files or outside the repository.
         paths = args[1:]
         if paths and all(os.path.isfile(resolve(p, cwd)) for p in paths):
+            continue
+        if searches_outside(tokens, args, root, cwd):
             continue
         return False
     return True

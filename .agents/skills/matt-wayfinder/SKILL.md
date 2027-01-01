@@ -83,7 +83,7 @@ Every ticket is either **HITL** (human in the loop, worked _with_ a human who sp
 
 - **Research** (AFK): Reading documentation, third-party APIs, or local resources like knowledge bases to surface a fact a decision waits on. Resolved by a subagent that calls the Skill tool with "xia". Use when knowledge outside the current working directory is required.
 - **Prototype** (HITL): Call the Skill tool with "matt-prototype". Links the prototype as an asset. Use when "how should it look" or "how should it behave" is the key question.
-- **Grilling** (HITL): Conversation. The default case. Always **interview** the user one question at a time, each with your recommended answer, and read the domain resources that `docs-harness/INDEX.md` routes.
+- **Grilling** (HITL): Conversation. The default case. Always **interview** the user one question at a time, each with your recommended answer, and read the kept business rules and ticket decisions that `docs-harness/INDEX.md` routes.
 - **Task** (HITL or AFK): Manual work that must happen before a _decision_ can be made: nothing to decide, prototype, or research, but the discussion is blocked until it's done. Signing up for a service so its API can be judged, provisioning access, moving data so its shape can be seen. This is the one type that _does_ rather than decides, and it earns its place by unblocking a decision, not by delivering the destination. The agent drives it alone where it can (AFK); otherwise it hands the human a precise checklist (HITL). Resolved when the work is done; the answer records what was done and any resulting facts (credentials location, new URLs, row counts) later tickets depend on.
 
 ## Fog of war
@@ -108,6 +108,37 @@ Out-of-scope work never graduates (the frontier stops at the destination), so it
 Ruling something out of scope is a scoping act, not a step on the route. When a ticket that already exists turns out to sit past the destination (mis-scoped in while charting, or exposed by a resolution), **close it** (a closed ticket is unambiguously off the frontier) and leave one line in the **Out of scope** section: the gist plus why it's out of scope, linking the closed ticket. It stays out of **Decisions so far**, which records the route actually walked; a scope boundary isn't a step on it.
 
 ## Invocation
+
+Before either mode, start a new history entry for **each invocation**, including
+resuming a map. Create `wayfinder-history/YYYY-MM-DD-<request>/` at the repo root.
+Use today's date in Asia/Bangkok and a short lowercase kebab-case description
+of the specific request, e.g. `2026-12-27-chon-co-so-du-lieu`. For a bare map
+reference, use its title. Create the folder exclusively. If taken, try
+`-2`, `-3`, and so on until creation succeeds.
+
+**Verbatim history**
+
+Start `history.md` in that folder with the user's exact request. Append each
+user-visible turn in order, including interviews and selection dialogs.
+Save each prompt before waiting and each reply before continuing.
+
+- **Wayfinder** — copy the entire message, including every question, suggestion,
+  recommendation, rationale and option in display order, even unselected options.
+- **User** — copy the complete reply, choices, decisions and follow-ups. For a
+  UI selection, record the exact submitted value and full selected option text.
+  Preserve free text alongside selections. Append corrections as new turns.
+
+Use UTF-8 and put speaker labels on separate lines outside the original text.
+Preserve spelling, punctuation, whitespace, line breaks, Markdown and code.
+Never summarize, shorten, translate, normalize, deduplicate or replace text
+with links. If source text is unavailable, flag the gap separately and tell
+the user. Never reconstruct it from memory or infer a choice from a default.
+
+Before pausing or finishing, check the transcript against the available turns,
+even if no map was needed. Include the exact outcome and next step as given
+in the handoff. Keep map and ticket links separate from the transcript.
+Keep raw history local unless the user authorizes sharing. Include the path
+in the handoff.
 
 Two modes. Either way, **never resolve more than one ticket per session**, with the exception of research tickets.
 

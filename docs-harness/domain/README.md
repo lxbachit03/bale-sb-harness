@@ -1,5 +1,8 @@
 # Domain Knowledge
 
+> Archived guidance. The domain-audit skill and --domain command are retired. Use [business verification](../business-verification/README.md) for current checks. Preserve existing domain notes until the User decides their disposition.
+
+
 Use this guide for domain records in the selected repository. For Vault work,
 select the owning Harness through the [BaleSBH entry point](../../README.md#start-here).
 Keep private claims in that Harness.

@@ -1,46 +1,46 @@
-# Nghiên cứu FRD: Package với nhiều loại tiền tệ
+# Gói giao dịch đa tiền tệ · Nghiên cứu FRD với MarkItDown
 
-**Trạng thái:** Ví dụ nghiên cứu dựa trên FRD; các đề xuất phân công chưa được xác nhận.
+**Trader chọn tiền tệ cho gói MT5. Số dư và phí dùng đồng tiền của gói, số tiền phải trả tùy phương thức thanh toán. Ví và khoản chi trả cuối cùng vẫn dùng USD.**
 
-**Nguồn:** [FRD_Package with multi currency.pdf](../../FRD_Package%20with%20multi%20currency.pdf) · 97 trang · SHA-256: 6830F91D184088303B66858E72C7531FBFA65B851519BE8BDC453C93CA08C392.
-**Phiên bản:** Bìa ghi 1.0; bảng revision có 1.1, không có ngày phát hành; chưa xác định bản được duyệt (Q-11).
-**Giả định theo User:** Không có mã nguồn WeMasterTrade trong ví dụ. Repo hiện tại là [Base Harness](../../../../../../README.md), nên không có bằng chứng để khẳng định team, API, bảng dữ liệu hay hành vi runtime. Phân công trong báo cáo là đề xuất cần User xác nhận.
-**Ticket:** Thư mục mẫu chưa có ticket.md và chưa xác định owner; không tự tạo thông tin.
+**97** trang PDF · **31** user story · **158** nhóm AC · **205** đoạn trích · **16** câu hỏi chờ
 
-## 1. BA muốn làm gì và ai bị ảnh hưởng
+**Nguồn** [FRD_Package with multi currency.pdf](../../FRD_Package%20with%20multi%20currency.pdf) · SHA-256: 6830f91d184088303b66858e72c7531fbfa65b851519be8bdc453c93ca08c392
 
-BA muốn trader chọn currency khác USD cho gói MT5 Instant, 2-Phase và 1-Phase; số tiền gói, balance, điều kiện và thông tin lợi nhuận được thể hiện theo lựa chọn đó. Admin quản lý currency, tỷ giá thủ công và cấu hình theo từng gói. Ví/chi trả cuối cùng vẫn dùng USD. Xem [trang 3–4](../../FRD_Package%20with%20multi%20currency.pdf#page=3).
+**Kiểm tra lại ngày 31/12/2026.** [Xem bản HTML có bộ lọc](frd-package-with-multi-currency-research.html) · [Báo cáo gốc](frd-package-with-multi-currency-research-baseline.md).
 
-- **Trader:** dễ xem và chọn gói theo currency quen thuộc; cần hiểu số tiền hiển thị có thể khác currency thanh toán/chi trả.
-- **Admin:** cấu hình currency, tỷ giá, group, package, theo dõi transaction và profit request.
-- **Finance/vận hành:** cần đối chiếu số tiền gốc, tỷ giá, số USD và số tiền thực tế qua phương thức thanh toán. Đây là tác động suy luận từ yêu cầu, chưa được xác nhận bằng vận hành thực tế.
+Bìa ghi 1.0. Bảng sửa đổi có 1.1 cho gói 1-Phase nhưng chưa có ngày phát hành. Cần BA chốt bản áp dụng ở Q-11. Xem [trang 1](../../FRD_Package%20with%20multi%20currency.pdf#page=1), [trang 2](../../FRD_Package%20with%20multi%20currency.pdf#page=2).
 
-### Phạm vi và ranh giới
+Mẫu chưa có ticket.md, người phụ trách, DoD hay mã nguồn WeMasterTrade. Phân công dưới đây là đề xuất từ FRD. Chưa có bằng chứng về API, mã triển khai hoặc kết quả chạy thật.
 
-- **Trong phạm vi:** MT5 Instant, 2-Phase, 1-Phase; FO, BO và các màn Trading Service được liệt kê trong FRD.
-- **Ngoài phạm vi theo trang 4:** luồng mua/checkout/trading account/profit request multicurrency cho cTrader, nguồn tỷ giá thị trường realtime và thay đổi settlement cuối cùng khỏi USD. Riêng màn hiển thị cTrader tại trang 19 cần làm rõ ở Q-02.
-- **Chưa kiểm tra:** tài liệu FRD cũ, spreadsheet, Figma, SharePoint và hệ thống/runtime được PDF tham chiếu. Không coi những tham chiếu đó là bằng chứng đã được xác minh.
+[Phạm vi](#pham-vi) · [Công thức và ví dụ](#doi-soat) · [Các điểm dễ đọc sai](#bang-chung) · [Phân công](#phan-cong) · [16 câu hỏi](#hoi-dap) · [Tra 158 AC](#tieu-chi) · [Cách đối chiếu](#phuong-phap)
 
-### Luồng nghiệp vụ ở mức khái quát
+<a id="pham-vi"></a>
 
-1. Admin cấu hình Currency Rate, Currency List và currency/group được hỗ trợ bởi package.
-2. Trader chọn currency và gói; giao diện trình bày balance, phí, discount và điều kiện theo currency.
-3. Checkout tính số tiền theo currency của phương thức thanh toán; transaction lưu currency, số tiền và tỷ giá liên quan theo FRD.
-4. Tài khoản trading/phase tiếp theo kế thừa currency; profit request hoặc refund được quy đổi sang USD để xử lý ví/chi trả.
+## Phạm vi
 
-## 2. Công thức và ví dụ BA
+Áp dụng cho MT5 Instant, 2-Phase và 1-Phase. Admin quản lý tỷ giá thủ công, danh sách tiền và group theo gói. Trader chọn gói và thanh toán. Vận hành cần đối soát tiền gốc, USD quy đổi và tiền thực thu. Phần đối soát là tác động dự kiến. Xem [trang 3](../../FRD_Package%20with%20multi%20currency.pdf#page=3), [trang 4](../../FRD_Package%20with%20multi%20currency.pdf#page=4).
 
-- Tỷ giá r(C) là số đơn vị currency C cho 1 USD. Quy đổi USD → C: số USD × r(C); quy đổi C → USD: số C ÷ r(C). USD dùng r = 1. Nguồn: trang 29, 60, 63, 90. Nguồn PDF: [trang 29](../../FRD_Package%20with%20multi%20currency.pdf#page=29), [trang 60](../../FRD_Package%20with%20multi%20currency.pdf#page=60), [trang 63](../../FRD_Package%20with%20multi%20currency.pdf#page=63), [trang 90](../../FRD_Package%20with%20multi%20currency.pdf#page=90).
-- Equivalent amount: cùng currency với phương thức thì giữ số tiền; nếu phương thức dùng USD thì chia r(C); nếu cần đổi sang currency phương thức khác, FRD mô tả qua USD rồi nhân tỷ giá Country. Bảng trang 92 còn có ví dụ USD → VND. Nguồn PDF: [trang 29](../../FRD_Package%20with%20multi%20currency.pdf#page=29), [trang 38](../../FRD_Package%20with%20multi%20currency.pdf#page=38), [trang 92](../../FRD_Package%20with%20multi%20currency.pdf#page=92).
-- Discount cố định có gốc USD được nhân r(C); discount phần trăm giữ tỷ lệ phần trăm. Phí 1-Phase customize = Initial Balance × X; Original Fee = Fee + Fee × Original Fee %. Nguồn: trang 26. Nguồn PDF: [trang 26](../../FRD_Package%20with%20multi%20currency.pdf#page=26).
-- Refund 2-Phase funded = Checkout amount USD × Refund ratio + Profit Share; Profit Share USD = (Share₁ × Closed Net Profit₁ + Share₂ × Closed Net Profit₂) ÷ r(C). 1-Phase dùng một phase. Nguồn: trang 45–49. Nguồn PDF: [trang 45](../../FRD_Package%20with%20multi%20currency.pdf#page=45), [trang 46](../../FRD_Package%20with%20multi%20currency.pdf#page=46), [trang 47](../../FRD_Package%20with%20multi%20currency.pdf#page=47), [trang 49](../../FRD_Package%20with%20multi%20currency.pdf#page=49).
-- Profit request: khi đạt ngưỡng, Available Profit quy đổi USD bằng Available Profit ÷ r(C); Net Profit to Receive = Available Profit × Profit Share Rate. Ví cuối cùng nhận USD. Nguồn: trang 53–54, 83–85. Nguồn PDF: [trang 53](../../FRD_Package%20with%20multi%20currency.pdf#page=53), [trang 54](../../FRD_Package%20with%20multi%20currency.pdf#page=54), [trang 83](../../FRD_Package%20with%20multi%20currency.pdf#page=83), [trang 85](../../FRD_Package%20with%20multi%20currency.pdf#page=85).
+Ngoài phạm vi đợt này có tỷ giá thị trường tự động, thay đổi đồng tiền chi trả và luồng mua đa tiền tệ cho cTrader. Mục 7.5 vẫn nêu giao diện cTrader chỉ chọn USD. Xem Q-02 và [trang 4](../../FRD_Package%20with%20multi%20currency.pdf#page=4), [trang 19](../../FRD_Package%20with%20multi%20currency.pdf#page=19).
 
-### Năm trường hợp transaction trong FRD
+<a id="doi-soat"></a>
 
-Bảng dưới đây được đối chiếu trực quan từ [trang 92](../../FRD_Package%20with%20multi%20currency.pdf#page=92). Dấu phẩy/dấu chấm được trình bày theo cách dễ đọc; số liệu vẫn là ví dụ của BA.
+## Công thức và ví dụ
 
-| Package / method | Amount | Rate package | Convert USD | Method | Rate country | Equivalent | Balance currency |
+Ký hiệu r(C) là số đơn vị tiền C cho 1 USD. Với USD, r = 1. Giữ nguyên đơn vị của từng thành phần trước khi cộng.
+
+- **Quy đổi** — Từ USD sang C, nhân r(C). Từ C về USD, chia r(C). Nếu trùng đồng tiền phương thức, giữ nguyên số tiền tương đương. Khi cần đồng tiền thứ ba, đổi qua USD rồi nhân tỷ giá Country. [trang 29](../../FRD_Package%20with%20multi%20currency.pdf#page=29), [trang 38](../../FRD_Package%20with%20multi%20currency.pdf#page=38), [trang 60](../../FRD_Package%20with%20multi%20currency.pdf#page=60), [trang 92](../../FRD_Package%20with%20multi%20currency.pdf#page=92).
+
+- **Tùy chỉnh** — Giảm cố định bằng USD nhân r(C). Giảm theo phần trăm giữ nguyên tỷ lệ. Với 1-Phase, Fee = Initial Balance × X và Original Fee = Fee + Fee × Original Fee %. [trang 25](../../FRD_Package%20with%20multi%20currency.pdf#page=25), [trang 26](../../FRD_Package%20with%20multi%20currency.pdf#page=26).
+
+- **Checkout** — Bảng tùy chỉnh ghi Fee − Discount Amount. Mô tả giao dịch ghi số đã trả sau giảm giá và phí xử lý. Đối chiếu Q-06 trước khi tính tiền. [trang 18](../../FRD_Package%20with%20multi%20currency.pdf#page=18), [trang 23](../../FRD_Package%20with%20multi%20currency.pdf#page=23), [trang 26](../../FRD_Package%20with%20multi%20currency.pdf#page=26), [trang 90](../../FRD_Package%20with%20multi%20currency.pdf#page=90), [trang 92](../../FRD_Package%20with%20multi%20currency.pdf#page=92).
+
+- **Hoàn tiền** — Ở Funded 2-Phase, cộng phí hoàn theo tỷ lệ với Profit Share. Ở 1-Phase, công thức Profit Share chỉ lấy một pha. Đối chiếu Q-05 và Q-16. [trang 45](../../FRD_Package%20with%20multi%20currency.pdf#page=45), [trang 46](../../FRD_Package%20with%20multi%20currency.pdf#page=46), [trang 47](../../FRD_Package%20with%20multi%20currency.pdf#page=47), [trang 48](../../FRD_Package%20with%20multi%20currency.pdf#page=48), [trang 49](../../FRD_Package%20with%20multi%20currency.pdf#page=49).
+
+- **Lợi nhuận** — Kiểm tra ngưỡng trước khi tính. Net Profit to Receive = Available Profit × Profit Share Rate. Đối chiếu riêng giá trị chia tỷ giá để ghi USD vào ví. [trang 53](../../FRD_Package%20with%20multi%20currency.pdf#page=53), [trang 54](../../FRD_Package%20with%20multi%20currency.pdf#page=54), [trang 83](../../FRD_Package%20with%20multi%20currency.pdf#page=83), [trang 84](../../FRD_Package%20with%20multi%20currency.pdf#page=84), [trang 85](../../FRD_Package%20with%20multi%20currency.pdf#page=85).
+
+Năm trường hợp dưới đây giữ đúng quan hệ hàng và cột. Dấu chấm tách hàng nghìn và dấu phẩy chỉ phần thập phân. Xem bảng gốc ở [trang 92](../../FRD_Package%20with%20multi%20currency.pdf#page=92).
+
+| Gói / phương thức | Số tiền | Tỷ giá gói | Quy USD | Tiền trả | Tỷ giá Country | Tương đương | Tiền số dư |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | USD / USD | 30 USD | 1 | 30 USD | USD | — | 30 USD | USD |
 | EUR / USD | 30 EUR | 0,8 | 37,5 USD | USD | — | 37,5 USD | EUR |
@@ -48,47 +48,298 @@ Bảng dưới đây được đối chiếu trực quan từ [trang 92](../../F
 | EUR / VND | 30 EUR | 0,8 | 37,5 USD | VND | 26.000 | 975.000 VND | EUR |
 | USD / VND | 30 USD | 1 | 30 USD | VND | 26.000 | 780.000 VND | USD |
 
-**Ví dụ sơ đồ refund:** (80% × 1.000 EUR + 90% × 500 EUR) ÷ 0,92 = 1.358,70 USD cho phần Profit Share. Đây không phải toàn bộ Refund Amount. Xem [trang 47](../../FRD_Package%20with%20multi%20currency.pdf#page=47).
+Ví dụ hàng 4. Gói 30 EUR dùng tỷ giá 0,8 nên tương ứng 37,5 USD. Thanh toán bằng VND cho ra 975.000 VND ở tỷ giá 26.000. Số dư tài khoản vẫn tính bằng EUR.
 
-**Cần xác nhận:** thời điểm chốt tỷ giá, quy tắc làm tròn và processing fee được gắn với các AC tương ứng ở Q-05 và Q-06.
+<a id="bang-chung"></a>
 
-## 3. Đề xuất phân loại theo lớp
+## Các điểm dễ đọc sai
 
-Các mục sau là **suy luận từ mô tả FRD**, không phải kết quả dò code. Một AC có thể cần nhiều lớp; Internal Service là vai trò tích hợp có thể tồn tại, không mặc định là .NET hoặc một repo cụ thể.
+- [trang 16](../../FRD_Package%20with%20multi%20currency.pdf#page=16), [trang 21](../../FRD_Package%20with%20multi%20currency.pdf#page=21) — Giữ phần yêu cầu hiển thị danh sách. Phân biệt phần giới hạn hai dòng và tương tác +More/Less bị gạch. [Q-13](#q-13)
 
-| Lớp | Phạm vi đề xuất | Cần xác minh |
+- [trang 20](../../FRD_Package%20with%20multi%20currency.pdf#page=20), [trang 22](../../FRD_Package%20with%20multi%20currency.pdf#page=22), [trang 25](../../FRD_Package%20with%20multi%20currency.pdf#page=25) — Ảnh 2-Phase cho ví dụ 12,500 thành 13,000. Mục 1-Phase quy định số nguyên là bội của 1.000. Kiểm tra từng luồng. [Q-03](#q-03)
+
+- [trang 45](../../FRD_Package%20with%20multi%20currency.pdf#page=45), [trang 46](../../FRD_Package%20with%20multi%20currency.pdf#page=46), [trang 47](../../FRD_Package%20with%20multi%20currency.pdf#page=47) — Hình trang 47 chỉ tính phần Profit Share, xấp xỉ 1.358,70 USD. Kiểm tra khoản phí hoàn trước khi kết luận tổng tiền. [Q-16](#q-16)
+
+- [trang 51](../../FRD_Package%20with%20multi%20currency.pdf#page=51) — Tooltip dùng 88,256.65 EUR. Ví dụ Initial Balance dùng $30,000 trong ảnh và 10,000 USD ở phần chữ. [Q-15](#q-15)
+
+- [trang 55](../../FRD_Package%20with%20multi%20currency.pdf#page=55), [trang 56](../../FRD_Package%20with%20multi%20currency.pdf#page=56), [trang 57](../../FRD_Package%20with%20multi%20currency.pdf#page=57) — Status và Active cũ bị gạch tại Currency List. Xem hai công tắc Display và kiểm tra độc lập trạng thái của từng gói. [Q-14](#q-14)
+
+- [trang 70](../../FRD_Package%20with%20multi%20currency.pdf#page=70), [trang 74](../../FRD_Package%20with%20multi%20currency.pdf#page=74), [trang 81](../../FRD_Package%20with%20multi%20currency.pdf#page=81), [trang 82](../../FRD_Package%20with%20multi%20currency.pdf#page=82), [trang 87](../../FRD_Package%20with%20multi%20currency.pdf#page=87) — Số mục 7.22, 7.25 và 7.28 xuất hiện lệch nhóm. User story 7.25.1 nói về cấu hình gói, còn các AC cùng mục nói về Profit Request. [Q-11](#q-11)
+
+<a id="phan-cong"></a>
+
+## Phân công
+
+Đọc từng AC theo thứ tự từ hành vi cần kiểm tra đến câu hỏi còn mở và nguyên văn BA. Mã AC do báo cáo đặt. Tên lớp thể hiện đề xuất theo trách nhiệm dưới đây. Khi triển khai, kiểm tra từng đề xuất bằng mã và hợp đồng trên nhánh thực tế. Câu Q-01 áp dụng cho toàn bộ 158 nhóm.
+
+| Lớp | Phần việc dự kiến | Bằng chứng cần có |
 | --- | --- | --- |
-| FE | Màn FO/BO/Trading Service: chọn currency, hiển thị, filter, biểu mẫu, cảnh báo và xác nhận. | Team UI, data contract, validation phía client. |
-| Backend | Cung cấp dữ liệu/cấu hình, validation, tính tiền, lưu transaction/snapshot và điều phối xử lý. | API, DB/schema, nơi tính tiền và ownership thực tế. |
-| Internal Service | Ứng viên: trading/MT5, wallet, payment, affiliate, email, certificate, DocuSeal hoặc HubSpot khi AC liên quan. | Dịch vụ nào thực sự tồn tại, ranh giới, hợp đồng và retry. |
+| FE | Chọn đồng tiền, biểu mẫu, đơn vị hiển thị, cảnh báo và bản nháp. | Thiết kế đã duyệt, trạng thái màn hình và dữ liệu nhận từ API. |
+| Backend | Kiểm tra điều kiện, tính tiền, ghi tỷ giá giao dịch và điều phối yêu cầu. | Hợp đồng API, mô hình dữ liệu và quy tắc làm tròn. |
+| Internal Service | Tài khoản giao dịch, ví, thanh toán, email, chứng chỉ hoặc hệ thống nhận dữ liệu. | Hợp đồng tích hợp và ranh giới trách nhiệm đã xác nhận. |
 
-## 4. Những điểm cần lưu ý khi đọc AC
+<a id="hoi-dap"></a>
 
-- **158 nhóm AC** là mã tham chiếu do báo cáo tạo theo 31 chủ đề, không phải 158 mã hay 158 ticket do BA cấp. Những điều kiện con, ví dụ và dòng tiếp trang được giữ trong phần BA gốc của từng nhóm. Một số nhóm chỉ là tiêu đề, phạm vi áp dụng hoặc tham chiếu và không tự tạo thêm AC độc lập.
-- Mỗi nhóm nêu mã mục FRD, trang nguồn, phân loại đề xuất và câu hỏi gắn trực tiếp. **Cần User xác nhận** không có nghĩa là code hiện tại sai hoặc chức năng đã được triển khai.
-- Nội dung BA được trích từ PDF theo dòng; dấu bullet có font đặc biệt được đổi sang ký tự đọc được và xuống dòng theo văn bản trích xuất. Bảng trang 92 đã đối chiếu trực quan; nếu bố cục khác, PDF là nguồn chuẩn.
+## 16 câu hỏi
 
-## 5. Danh mục Acceptance Criteria
+Giữ mã Q-01 đến Q-12 của báo cáo gốc. Q-13 đến Q-16 là câu hỏi bổ sung sau khi đối chiếu trực quan. Mỗi mã dưới đây là một điểm chờ. Chưa gán mã U vì chưa có ticket.
 
-### 01. [Instant_Trading capital] View multi-currency package
+<a id="q-01"></a>
 
-Trader lọc gói Instant theo currency đang hoạt động và được phép hiển thị trên Trading Capital; danh sách, cờ, điều kiện và popup dùng đơn vị đã chọn.
+### Q-01 — Xác nhận phân công lớp
+
+**Trạng thái:** Chờ trả lời.
+
+**Câu hỏi:** Đội nào phụ trách FE, Backend và từng dịch vụ nội bộ cho các AC đã đánh dấu? Ranh giới API và sự kiện nằm ở đâu?
+
+**Bằng chứng / giới hạn:** Ví dụ này giả định không có mã nguồn WeMasterTrade. Đối chiếu kiến trúc và code khi áp dụng thật.
+
+**Rủi ro và đề xuất:** Phân công sai có thể bỏ sót hoặc trùng việc. Rà từng nhóm AC và hợp đồng với các đội liên quan.
+
+**AC ví dụ:** [AC-01-01](#ac-01-01), [AC-13-02](#ac-13-02), [AC-31-03](#ac-31-03).
+
+<a id="q-02"></a>
+
+### Q-02 — Phạm vi cTrader
+
+**Trạng thái:** Chờ trả lời.
+
+**Câu hỏi:** Trong đợt này, trang cTrader của trader có cho chọn USD và khóa các tiền tệ khác kèm “Coming soon”, hay chỉ cần chuẩn bị tab quản trị?
+
+**Bằng chứng / giới hạn:** FRD trang 4 loại luồng multicurrency cTrader khỏi release. Trang 19 lại mô tả hành vi hiển thị, và trang 42 liệt kê email cTrader.
+
+**Rủi ro và đề xuất:** Hai cách hiểu làm thay đổi phạm vi giao diện và tích hợp. Xác nhận riêng phần hiển thị và phần xử lý.
+
+**AC liên quan:** [AC-05-01](#ac-05-01), [AC-11-03](#ac-11-03).
+
+<a id="q-03"></a>
+
+### Q-03 — Balance nhập hay chỉ đọc
+
+**Trạng thái:** Chờ trả lời.
+
+**Câu hỏi:** Trader có được nhập Balance khi tùy chỉnh gói không? Nếu được, khi đổi tiền có giữ nguyên giá trị số và kiểm tra lại giới hạn không?
+
+**Bằng chứng / giới hạn:** Các bảng trang 17, 22, 25–26 ghi read-only nhưng cũng mô tả user nhập và giữ giá trị khi đổi currency.
+
+**Rủi ro và đề xuất:** Thiết kế ô nhập và điều kiện kiểm tra có thể lệch nhau. Đối chiếu luồng nhập thực tế với BA, kể cả ví dụ trang 20.
+
+**AC liên quan:** [AC-04-02](#ac-04-02), [AC-06-02](#ac-06-02), [AC-07-02](#ac-07-02).
+
+<a id="q-04"></a>
+
+### Q-04 — Currency hiển thị và tiền payout
+
+**Trạng thái:** Chờ trả lời.
+
+**Câu hỏi:** Số tiền theo đồng tiền tài khoản trong tooltip chỉ là giá trị tham chiếu, còn ví thực nhận USD trong mọi trường hợp đúng không?
+
+**Bằng chứng / giới hạn:** Trang 4, 54 quy định settlement USD. Tooltip trên trang 17, 21 và 25 dễ hiểu là payout theo currency đã chọn.
+
+**Rủi ro và đề xuất:** Trader có thể hiểu sai số tiền thực nhận. Thống nhất cách ghi đơn vị hiển thị và đơn vị thanh toán trên tooltip.
+
+**AC ví dụ:** [AC-04-01](#ac-04-01), [AC-16-05](#ac-16-05), [AC-25-06](#ac-25-06).
+
+<a id="q-05"></a>
+
+### Q-05 — Tỷ giá và làm tròn
+
+**Trạng thái:** Chờ trả lời.
+
+**Câu hỏi:** Hoàn tiền và yêu cầu lợi nhuận dùng tỷ giá lúc checkout, lúc lập yêu cầu hay lúc duyệt hoặc chi trả? Làm tròn ở bước nào, theo cách nào và giữ bao nhiêu số lẻ cho mỗi đồng tiền?
+
+**Bằng chứng / giới hạn:** Trang 90, 93 yêu cầu snapshot tỷ giá tại checkout cho transaction. Trang 46, 49, 53, 83 chỉ dẫn Currency Rate và một số chỗ ghi khoảng 2 chữ số.
+
+**Rủi ro và đề xuất:** Sai thời điểm hoặc thứ tự làm tròn làm lệch tiền. Nhờ BA và Finance chốt ví dụ cho JPY, EUR và USD.
+
+**AC ví dụ:** [AC-08-01](#ac-08-01), [AC-10-05](#ac-10-05), [AC-29-04](#ac-29-04).
+
+<a id="q-06"></a>
+
+### Q-06 — Processing fee trong checkout
+
+**Trạng thái:** Chờ trả lời.
+
+**Câu hỏi:** Checkout Amount dùng để tính giảm giá, hoa hồng, ví và giao dịch có bao gồm processing fee không? Phí được cộng ở bước nào?
+
+**Bằng chứng / giới hạn:** Trang 18, 23, 26 mô tả Fee – Discount. Trang 90 và 92 mô tả Checkout amount sau discount và processing fee.
+
+**Rủi ro và đề xuất:** Cộng thiếu hoặc hai lần có thể làm lệch đối soát. Thống nhất bảng tính từng bước với một giao dịch có giảm giá và phí xử lý.
+
+**AC ví dụ:** [AC-04-03](#ac-04-03), [AC-07-06](#ac-07-06), [AC-29-04](#ac-29-04).
+
+<a id="q-07"></a>
+
+### Q-07 — Hiển thị USD và dữ liệu cũ
+
+**Trạng thái:** Chờ trả lời.
+
+**Câu hỏi:** Khi Amount là USD, giao diện trader ghi “-” còn Back Office lặp giá trị USD có chủ đích không? Giao dịch cũ không gắn gói có Balance Currency là USD hay “—”?
+
+**Bằng chứng / giới hạn:** Trang 29, 34, 38 khác cách hiển thị tại trang 90–91. Trang 91 đồng thời nêu fallback USD cho giao dịch cũ và “—” khi không có package.
+
+**Rủi ro và đề xuất:** Các màn hình có thể hiển thị khác nhau sau chuyển đổi. Xác nhận riêng từng loại giao dịch và trường hiển thị.
+
+**AC liên quan:** [AC-08-04](#ac-08-04), [AC-09-04](#ac-09-04), [AC-10-04](#ac-10-04), [AC-29-02](#ac-29-02), [AC-29-03](#ac-29-03), [AC-29-04](#ac-29-04).
+
+<a id="q-08"></a>
+
+### Q-08 — Vô hiệu hóa currency và giao dịch đang xử lý
+
+**Trạng thái:** Chờ trả lời.
+
+**Câu hỏi:** USD có bắt buộc bật cả hai công tắc hiển thị không? Từ thời điểm nào giao dịch ở trạng thái chờ được tiếp tục khi đồng tiền bị tắt hoặc xóa?
+
+**Bằng chứng / giới hạn:** Trang 57–59 mô tả pending vẫn dùng currency, chặn checkout mới và câu USD “cannot be deleted and Inactive 2 toggle”.
+
+**Rủi ro và đề xuất:** Thao tác quản trị có thể làm gián đoạn giao dịch. Kiểm tra một lượt trước và một lượt sau khi tắt đồng tiền.
+
+**AC liên quan:** [AC-17-03](#ac-17-03), [AC-17-04](#ac-17-04), [AC-17-05](#ac-17-05), [AC-17-06](#ac-17-06).
+
+<a id="q-09"></a>
+
+### Q-09 — Lưu Supported Currency
+
+**Trạng thái:** Chờ trả lời.
+
+**Câu hỏi:** Khi thêm đồng tiền vào gói, “create a record” tạo bản nháp trên FE hay ghi vào cơ sở dữ liệu ngay? Thao tác sửa chỉ ghi dữ liệu khi lưu gói đúng không?
+
+**Bằng chứng / giới hạn:** Trang 64–66, 68–69 và 71–73 mô tả Add, Edit chỉ FE và Save package cùng lúc.
+
+**Rủi ro và đề xuất:** Hủy hoặc lưu lỗi có thể để lại dữ liệu dở dang. Xác nhận thời điểm ghi và cách hủy bản nháp.
+
+**AC liên quan:** [AC-19-02](#ac-19-02), [AC-19-03](#ac-19-03), [AC-19-04](#ac-19-04), [AC-20-02](#ac-20-02), [AC-20-03](#ac-20-03), [AC-20-04](#ac-20-04), [AC-21-03](#ac-21-03), [AC-21-04](#ac-21-04), [AC-21-05](#ac-21-05).
+
+<a id="q-10"></a>
+
+### Q-10 — Group khi nâng phase
+
+**Trạng thái:** Chờ trả lời.
+
+**Câu hỏi:** Nếu đồng tiền đã bị xóa khỏi cấu hình, giai đoạn tiếp theo dùng group lúc mua, group của giai đoạn trước hay group khác?
+
+**Bằng chứng / giới hạn:** Trang 40–41, 43 ghi “stored and use this group” nhưng không xác định nơi lưu và thời điểm chốt.
+
+**Rủi ro và đề xuất:** Có thể tạo nhầm tài khoản hoặc không tạo được. Chốt thời điểm lưu group và cách xử lý khi thiếu dữ liệu.
+
+**AC liên quan:** [AC-11-01](#ac-11-01), [AC-12-02](#ac-12-02).
+
+<a id="q-11"></a>
+
+### Q-11 — Phiên bản, đánh số và tài liệu phụ thuộc
+
+**Trạng thái:** Chờ trả lời.
+
+**Câu hỏi:** Bản 1.0 hay 1.1 được duyệt? BA xác nhận giúp các mục 7.22, 7.25, 7.28 bị lệch số và phiên bản các tài liệu được dẫn chiếu.
+
+**Bằng chứng / giới hạn:** Trang 1–2, 70–74, 81–82, 87. Nhiều AC tham chiếu tài liệu, Figma và spreadsheet ngoài PDF chưa được kiểm tra.
+
+**Rủi ro và đề xuất:** Dùng nhầm phiên bản có thể bỏ sót yêu cầu. Đối chiếu bản được duyệt và phần kế thừa trước khi triển khai.
+
+**AC ví dụ:** [AC-01-03](#ac-01-03), [AC-21-01](#ac-21-01), [AC-31-03](#ac-31-03).
+
+<a id="q-12"></a>
+
+### Q-12 — Clone cấu hình USD sang currency mới
+
+**Trạng thái:** Chờ trả lời.
+
+**Câu hỏi:** Khi sao chép cấu hình USD sang đồng tiền mới, giữ giá trị số hay quy đổi các trường tiền theo tỷ giá? Admin cần kiểm tra lại trường nào?
+
+**Bằng chứng / giới hạn:** Trang 74, 78 và 81 yêu cầu clone cấu hình USD nhưng không quy định chuyển đổi các giá trị tiền.
+
+**Rủi ro và đề xuất:** Giới hạn và phí có thể sai đơn vị. Nhờ BA và Finance xác định cách khởi tạo từng trường với một ví dụ cụ thể.
+
+**AC liên quan:** [AC-22-01](#ac-22-01), [AC-23-01](#ac-23-01), [AC-24-01](#ac-24-01).
+
+<a id="q-13"></a>
+
+### Q-13 — Giới hạn dòng trên web
+
+**Trạng thái:** Chờ trả lời.
+
+**Câu hỏi:** Sau các nét gạch ở trang 16 và 21, web còn giới hạn hai dòng hoặc dùng nút “+More” và “Less” không?
+
+**Bằng chứng / giới hạn:** Phần “Display the all currency list” còn nguyên. Nét gạch bắt đầu từ “in a maximum of”.
+
+**Rủi ro và đề xuất:** Rủi ro ẩn mất lựa chọn. Đối chiếu thiết kế web mới và kiểm tra danh sách dài.
+
+**AC liên quan:** [AC-04-01](#ac-04-01), [AC-06-01](#ac-06-01).
+
+<a id="q-14"></a>
+
+### Q-14 — Trạng thái theo màn hình và theo gói
+
+**Trạng thái:** Chờ trả lời.
+
+**Câu hỏi:** Khi lọc gói, cần kết hợp ACTIVE ở cấp nào với từng công tắc hiển thị của Currency List?
+
+**Bằng chứng / giới hạn:** Trang 55–57 ghi hai công tắc thay cho Status ở Currency List. Trang 16, 21, 25 và các mục Supported Currency còn dùng ACTIVE.
+
+**Rủi ro và đề xuất:** Rủi ro lọc nhầm gói. Yêu cầu BA duyệt bảng tổ hợp hai công tắc và trạng thái của gói.
+
+**AC liên quan:** [AC-01-01](#ac-01-01), [AC-02-01](#ac-02-01), [AC-03-01](#ac-03-01), [AC-04-01](#ac-04-01), [AC-06-01](#ac-06-01), [AC-07-01](#ac-07-01), [AC-17-01](#ac-17-01), [AC-17-02](#ac-17-02), [AC-17-03](#ac-17-03), [AC-19-02](#ac-19-02), [AC-20-02](#ac-20-02), [AC-21-03](#ac-21-03).
+
+<a id="q-15"></a>
+
+### Q-15 — Định dạng Initial Balance
+
+**Trạng thái:** Chờ trả lời.
+
+**Câu hỏi:** Ở Account Info, dùng ký hiệu như “$30,000” hay mã tiền sau giá trị như “10,000 USD”?
+
+**Bằng chứng / giới hạn:** Ảnh và mô tả ở trang 51 dùng hai cách ghi. Tooltip biểu đồ dùng mã EUR.
+
+**Rủi ro và đề xuất:** Rủi ro hai màn hình hiển thị khác nhau. Duyệt một mẫu theo từng đồng tiền cho mỗi trường.
+
+**AC liên quan:** [AC-15-01](#ac-15-01).
+
+<a id="q-16"></a>
+
+### Q-16 — Thành phần tiền hoàn
+
+**Trạng thái:** Chờ trả lời.
+
+**Câu hỏi:** “Check amount USD” ở trang 46 có cùng nghĩa với “Checkout amount USD” ở trang 45 không? Nhãn cuối sơ đồ trang 47 chỉ phần Profit Share hay toàn bộ tiền hoàn?
+
+**Bằng chứng / giới hạn:** Số 1.358,70 USD chỉ dùng lợi nhuận của hai pha và tỷ giá. Công thức trên trang 46 có thêm phần phí nhân tỷ lệ hoàn.
+
+**Rủi ro và đề xuất:** Rủi ro tính thiếu hoặc cộng phí hai lần. Đối chiếu một giao dịch có phí hoàn khác 0 với BA và Finance.
+
+**AC liên quan:** [AC-13-02](#ac-13-02).
+
+<a id="tieu-chi"></a>
+
+## Tra 158 AC
+
+Các mã AC do báo cáo đặt theo 31 chủ đề để tra cứu. Một số mã giữ tiêu đề hoặc phạm vi do BA viết. Xem dòng trích gốc trước khi tách việc. Mỗi nhóm liên kết trực tiếp đến tất cả câu hỏi liên quan.
+
+- **Trader chọn gói** · [01](#topic-1) · [02](#topic-2) · [03](#topic-3) · [04](#topic-4) · [05](#topic-5) · [06](#topic-6) · [07](#topic-7)
+- **Thanh toán, lên giai đoạn và hoàn tiền** · [08](#topic-8) · [09](#topic-9) · [10](#topic-10) · [11](#topic-11) · [12](#topic-12) · [13](#topic-13) · [14](#topic-14)
+- **Tài khoản và lợi nhuận** · [15](#topic-15) · [16](#topic-16)
+- **Cấu hình Back Office** · [17](#topic-17) · [18](#topic-18) · [19](#topic-19) · [20](#topic-20) · [21](#topic-21) · [22](#topic-22) · [23](#topic-23) · [24](#topic-24)
+- **Vận hành và đối soát** · [25](#topic-25) · [26](#topic-26) · [27](#topic-27) · [28](#topic-28) · [29](#topic-29)
+- **Trading Service** · [30](#topic-30) · [31](#topic-31)
+
+<a id="topic-1"></a>
+
+### 01. Trading Capital · Instant
+
+**User story 7.1.1** · [trang 5](../../FRD_Package%20with%20multi%20currency.pdf#page=5)
+
+> As a trader, I want to view the Instant packages in my selected currency, so that I can choose a package and view its conditions and fee in the currency I understand.
 
 <a id="ac-01-01"></a>
 
-#### **AC-01-01 — AC chung**
+#### AC-01-01 — Lọc gói Instant theo đồng tiền
 
-**Nguồn:** mục FRD 7.1.4; [trang 6](../../FRD_Package%20with%20multi%20currency.pdf#page=6).
-**Diễn giải:** Trader lọc gói Instant theo currency đang hoạt động và được phép hiển thị trên Trading Capital; danh sách, cờ, điều kiện và popup dùng đơn vị đã chọn.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.1.4 · Trang [6](../../FRD_Package%20with%20multi%20currency.pdf#page=6), [5](../../FRD_Package%20with%20multi%20currency.pdf#page=5), [55](../../FRD_Package%20with%20multi%20currency.pdf#page=55), [57](../../FRD_Package%20with%20multi%20currency.pdf#page=57) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Lọc gói Instant hỗ trợ đồng tiền đã chọn. Kiểm tra trạng thái ở cấp gói và công tắc Display on Trading capital.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · Ảnh minh họa cách chọn đồng tiền. Đối chiếu điều kiện hiển thị với cấu hình tại Currency List và Supported Currency.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-14](#q-14) ACTIVE cấp nào?
 
 ~~~text
 --- Trang 6 ---
@@ -99,19 +350,13 @@ currency ACTIVE for that package):
 
 <a id="ac-01-02"></a>
 
-#### **AC-01-02 — Danh sách Trading Capital**
+#### AC-01-02 — Danh sách Trading Capital
 
-**Nguồn:** mục FRD 7.1.4; [trang 6](../../FRD_Package%20with%20multi%20currency.pdf#page=6).
-**Diễn giải:** Trader lọc gói Instant theo currency đang hoạt động và được phép hiển thị trên Trading Capital; danh sách, cờ, điều kiện và popup dùng đơn vị đã chọn. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.1.4 · Trang [6](../../FRD_Package%20with%20multi%20currency.pdf#page=6) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Đặt mã tiền sau số dư ban đầu trên từng thẻ gói.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 6 ---
@@ -122,20 +367,13 @@ Format [Initial balance] [Currency]
 
 <a id="ac-01-03"></a>
 
-#### **AC-01-03 — Cờ tiền tệ**
+#### AC-01-03 — Cờ tiền tệ
 
-**Nguồn:** mục FRD 7.1.4; [trang 6](../../FRD_Package%20with%20multi%20currency.pdf#page=6).
-**Diễn giải:** Hiển thị cờ đã cấu hình tại Currency Rate cho currency tương ứng.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.1.4 · Trang [6](../../FRD_Package%20with%20multi%20currency.pdf#page=6) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Lấy cờ của từng đồng tiền từ danh sách Currency Rate.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 6 ---
@@ -145,19 +383,13 @@ Refer to US Currency Rate list in FRD_Package with multi currency.docx
 
 <a id="ac-01-04"></a>
 
-#### **AC-01-04 — Popup xác nhận**
+#### AC-01-04 — Popup xác nhận
 
-**Nguồn:** mục FRD 7.1.4; [trang 6](../../FRD_Package%20with%20multi%20currency.pdf#page=6), [trang 7](../../FRD_Package%20with%20multi%20currency.pdf#page=7), [trang 8](../../FRD_Package%20with%20multi%20currency.pdf#page=8).
-**Diễn giải:** Popup xác nhận trình bày các điều kiện và số tiền với currency đã chọn theo từng gói.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.1.4 · Trang [6](../../FRD_Package%20with%20multi%20currency.pdf#page=6), [7](../../FRD_Package%20with%20multi%20currency.pdf#page=7), [8](../../FRD_Package%20with%20multi%20currency.pdf#page=8) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Đổi đơn vị giới hạn lỗ và phí. Kiểm tra riêng Avg Reward của gói USD và luồng nhận gói miễn phí.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 6 ---
@@ -193,25 +425,25 @@ o In case for package 0 fee: Checkout Amount displays 0 [Currency]. Keep the
 button Claim and the flow after claiming the free package as current.
 ~~~
 
-### 02. [2-Phase Challenge_Trading capital] View multi-currency package
+<a id="topic-2"></a>
 
-Cùng quy tắc hiển thị cho gói 2-Phase; popup thể hiện đơn vị đã chọn cho các giá trị của hai phase và khoản phí.
+### 02. Trading Capital · 2-Phase
+
+**User story 7.2.1** · [trang 8](../../FRD_Package%20with%20multi%20currency.pdf#page=8)
+
+> As a trader, I want to view the 2-Phase Challenge packages in my selected currency, so that I can choose a package and view its conditions and fee in the currency I understand.
 
 <a id="ac-02-01"></a>
 
-#### **AC-02-01 — AC chung**
+#### AC-02-01 — Lọc gói 2-Phase theo đồng tiền
 
-**Nguồn:** mục FRD 7.2.4; [trang 9](../../FRD_Package%20with%20multi%20currency.pdf#page=9).
-**Diễn giải:** Cùng quy tắc hiển thị cho gói 2-Phase; popup thể hiện đơn vị đã chọn cho các giá trị của hai phase và khoản phí.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.2.4 · Trang [9](../../FRD_Package%20with%20multi%20currency.pdf#page=9), [55](../../FRD_Package%20with%20multi%20currency.pdf#page=55), [57](../../FRD_Package%20with%20multi%20currency.pdf#page=57), [8](../../FRD_Package%20with%20multi%20currency.pdf#page=8) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Lọc gói 2-Phase hỗ trợ đồng tiền đã chọn. Kiểm tra trạng thái ở cấp gói và công tắc Display on Trading capital.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · Ảnh minh họa cách chọn đồng tiền. Đối chiếu điều kiện hiển thị với cấu hình tại Currency List và Supported Currency.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-14](#q-14) ACTIVE cấp nào?
 
 ~~~text
 --- Trang 9 ---
@@ -222,19 +454,13 @@ currency ACTIVE for that package):
 
 <a id="ac-02-02"></a>
 
-#### **AC-02-02 — Danh sách Trading Capital**
+#### AC-02-02 — Danh sách Trading Capital
 
-**Nguồn:** mục FRD 7.2.4; [trang 10](../../FRD_Package%20with%20multi%20currency.pdf#page=10).
-**Diễn giải:** Cùng quy tắc hiển thị cho gói 2-Phase; popup thể hiện đơn vị đã chọn cho các giá trị của hai phase và khoản phí. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.2.4 · Trang [10](../../FRD_Package%20with%20multi%20currency.pdf#page=10) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Đặt mã tiền sau số dư ban đầu trên từng thẻ gói.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 10 ---
@@ -245,20 +471,13 @@ Format [Initial balance] [Currency]
 
 <a id="ac-02-03"></a>
 
-#### **AC-02-03 — Cờ tiền tệ**
+#### AC-02-03 — Cờ tiền tệ
 
-**Nguồn:** mục FRD 7.2.4; [trang 10](../../FRD_Package%20with%20multi%20currency.pdf#page=10).
-**Diễn giải:** Hiển thị cờ đã cấu hình tại Currency Rate cho currency tương ứng.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.2.4 · Trang [10](../../FRD_Package%20with%20multi%20currency.pdf#page=10) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Lấy cờ của từng đồng tiền từ danh sách Currency Rate.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 10 ---
@@ -268,19 +487,13 @@ Refer to US Currency Rate list in FRD_Package with multi currency.docx
 
 <a id="ac-02-04"></a>
 
-#### **AC-02-04 — Popup xác nhận**
+#### AC-02-04 — Popup xác nhận
 
-**Nguồn:** mục FRD 7.2.4; [trang 10](../../FRD_Package%20with%20multi%20currency.pdf#page=10), [trang 11](../../FRD_Package%20with%20multi%20currency.pdf#page=11).
-**Diễn giải:** Popup xác nhận trình bày các điều kiện và số tiền với currency đã chọn theo từng gói.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.2.4 · Trang [10](../../FRD_Package%20with%20multi%20currency.pdf#page=10), [11](../../FRD_Package%20with%20multi%20currency.pdf#page=11) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Đổi đơn vị cho cả hai pha, kể cả mục tiêu lợi nhuận. Kiểm tra ngoại lệ Avg Reward của gói USD.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 10 ---
@@ -315,26 +528,25 @@ o In case for package 0 fee: Checkout Amount displays 0 [Currency]. Keep the
 button Claim and the flow after claiming the free package as current.
 ~~~
 
-### 03. [1-Phase Challenge_Trading capital] View multi-currency package
+<a id="topic-3"></a>
 
-Cùng quy tắc cho 1-Phase; phí lấy từ One-time Fee và popup bao gồm phase 1 cùng funded account.
+### 03. Trading Capital · 1-Phase
+
+**User story 7.3.1** · [trang 11](../../FRD_Package%20with%20multi%20currency.pdf#page=11)
+
+> As a trader, I want to view the 1-Phase Challenge packages in my selected currency, so that I can choose a package and view its conditions and fee in the currency I understand.
 
 <a id="ac-03-01"></a>
 
-#### **AC-03-01 — AC chung**
+#### AC-03-01 — Lọc gói 1-Phase theo đồng tiền
 
-**Nguồn:** mục FRD 7.3.4; [trang 13](../../FRD_Package%20with%20multi%20currency.pdf#page=13).
-**Diễn giải:** Cùng quy tắc cho 1-Phase; phí lấy từ One-time Fee và popup bao gồm phase 1 cùng funded account.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.3.4 · Trang [13](../../FRD_Package%20with%20multi%20currency.pdf#page=13), [12](../../FRD_Package%20with%20multi%20currency.pdf#page=12), [55](../../FRD_Package%20with%20multi%20currency.pdf#page=55), [57](../../FRD_Package%20with%20multi%20currency.pdf#page=57), [11](../../FRD_Package%20with%20multi%20currency.pdf#page=11) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Lọc gói 1-Phase hỗ trợ đồng tiền đã chọn. Kiểm tra trạng thái ở cấp gói và công tắc Display on Trading capital.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · Ảnh minh họa cách chọn đồng tiền. Đối chiếu điều kiện hiển thị với cấu hình tại Currency List và Supported Currency.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào? · [Q-14](#q-14) ACTIVE cấp nào?
 
 ~~~text
 --- Trang 13 ---
@@ -347,19 +559,13 @@ currency ACTIVE for that package):
 
 <a id="ac-03-02"></a>
 
-#### **AC-03-02 — Danh sách Trading Capital**
+#### AC-03-02 — Danh sách Trading Capital
 
-**Nguồn:** mục FRD 7.3.4; [trang 13](../../FRD_Package%20with%20multi%20currency.pdf#page=13).
-**Diễn giải:** Cùng quy tắc cho 1-Phase; phí lấy từ One-time Fee và popup bao gồm phase 1 cùng funded account. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.3.4 · Trang [13](../../FRD_Package%20with%20multi%20currency.pdf#page=13) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Đặt mã tiền sau số dư ban đầu trên từng thẻ gói.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 13 ---
@@ -370,20 +576,13 @@ currency ACTIVE for that package):
 
 <a id="ac-03-03"></a>
 
-#### **AC-03-03 — Cờ tiền tệ**
+#### AC-03-03 — Cờ tiền tệ
 
-**Nguồn:** mục FRD 7.3.4; [trang 13](../../FRD_Package%20with%20multi%20currency.pdf#page=13).
-**Diễn giải:** Hiển thị cờ đã cấu hình tại Currency Rate cho currency tương ứng.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.3.4 · Trang [13](../../FRD_Package%20with%20multi%20currency.pdf#page=13) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Lấy cờ của từng đồng tiền từ danh sách Currency Rate.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 13 ---
@@ -393,19 +592,13 @@ Refer to US Currency Rate list in FRD_Package with multi currency.docx
 
 <a id="ac-03-04"></a>
 
-#### **AC-03-04 — Popup xác nhận**
+#### AC-03-04 — Popup xác nhận
 
-**Nguồn:** mục FRD 7.3.4; [trang 13](../../FRD_Package%20with%20multi%20currency.pdf#page=13), [trang 14](../../FRD_Package%20with%20multi%20currency.pdf#page=14).
-**Diễn giải:** Popup xác nhận trình bày các điều kiện và số tiền với currency đã chọn theo từng gói.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.3.4 · Trang [13](../../FRD_Package%20with%20multi%20currency.pdf#page=13), [14](../../FRD_Package%20with%20multi%20currency.pdf#page=14) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Hiển thị các mức giới hạn của Phase 1 và Funded. Lấy phí từ One-time Fee theo cấu hình gói.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 13 ---
@@ -436,27 +629,25 @@ from BO → Package → Multi-Currency → Currency Rate)
 Claim and the flow after claiming the free package as current.
 ~~~
 
-### 04. [Instant_Customize package] Select multi-currency for customize package
+<a id="topic-4"></a>
 
-Trader chọn currency khi tùy chỉnh Instant; danh sách, giới hạn balance theo currency, phí, giảm giá và popup được cập nhật theo cấu hình.
+### 04. Tùy chỉnh Instant
+
+**User story 7.4.1** · [trang 15](../../FRD_Package%20with%20multi%20currency.pdf#page=15)
+
+> As a trader, I want to select my preferred currency when customizing a trading package (MT5 Instant), so that I can view and pay for the package, and later hold my simulated/funded balance, in a currency I understand.
 
 <a id="ac-04-01"></a>
 
-#### **AC-04-01 — Chọn currency**
+#### AC-04-01 — Chọn currency
 
-**Nguồn:** mục FRD 7.4.4; [trang 16](../../FRD_Package%20with%20multi%20currency.pdf#page=16), [trang 17](../../FRD_Package%20with%20multi%20currency.pdf#page=17).
-**Diễn giải:** Người dùng chọn currency được phép hiển thị; thứ tự, mặc định, cờ và cách hiển thị theo thiết bị tuân theo mô tả gốc bên dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.4.4 · Trang [16](../../FRD_Package%20with%20multi%20currency.pdf#page=16), [17](../../FRD_Package%20with%20multi%20currency.pdf#page=17), [15](../../FRD_Package%20with%20multi%20currency.pdf#page=15), [55](../../FRD_Package%20with%20multi%20currency.pdf#page=55), [56](../../FRD_Package%20with%20multi%20currency.pdf#page=56), [57](../../FRD_Package%20with%20multi%20currency.pdf#page=57) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-04](#q-04) — **Chờ trả lời:** Tooltip nói currency đã chọn áp dụng cho payouts: có phải chỉ số tiền tham chiếu được hiển thị theo currency tài khoản, còn tiền thực trả vào ví luôn là USD?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Chọn một đồng tiền. Sắp theo No. của Back Office, chọn mặc định mục đầu và dùng cờ đã cấu hình.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · Giữ “Display the all currency list”. Phần bị gạch bắt đầu ở “in a maximum of” và kết thúc ở “exceeds 2 lines.”, gồm cả “+More” và “Less”. Quy tắc hiển thị toàn bộ trên di động vẫn còn. Chưa lấy giới hạn hai dòng làm điều kiện nghiệm thu. Đối chiếu riêng chữ ACTIVE với hai công tắc hiển thị.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-04](#q-04) Payout dùng tiền gì? · [Q-11](#q-11) Bản FRD nào? · [Q-13](#q-13) Giới hạn dòng? · [Q-14](#q-14) ACTIVE cấp nào?
 
 ~~~text
 --- Trang 16 ---
@@ -501,20 +692,13 @@ FRD_Package with multi currency.docx
 
 <a id="ac-04-02"></a>
 
-#### **AC-04-02 — Số dư ban đầu**
+#### AC-04-02 — Số dư ban đầu
 
-**Nguồn:** mục FRD 7.4.4; [trang 17](../../FRD_Package%20with%20multi%20currency.pdf#page=17).
-**Diễn giải:** Khi đổi currency, hiển thị đơn vị tương ứng; giữ giá trị số đã nhập và áp dụng giới hạn của currency đó như FRD mô tả.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.4.4 · Trang [17](../../FRD_Package%20with%20multi%20currency.pdf#page=17) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-03](#q-03) — **Chờ trả lời:** Balance ở customize là trường user nhập hay read-only? Nếu nhập trước rồi đổi currency thì giữ nguyên số và revalidate theo giới hạn mới đúng không?
+Khi đổi tiền, giữ số đã nhập và kiểm tra giới hạn của đơn vị mới. Cần xác nhận quyền nhập.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-03](#q-03) Nhập hay chỉ đọc?
 
 ~~~text
 --- Trang 17 ---
@@ -540,20 +724,13 @@ updates
 
 <a id="ac-04-03"></a>
 
-#### **AC-04-03 — Phí**
+#### AC-04-03 — Phí
 
-**Nguồn:** mục FRD 7.4.4; [trang 17](../../FRD_Package%20with%20multi%20currency.pdf#page=17).
-**Diễn giải:** Hiển thị giá trị phí với currency đã chọn, sử dụng công thức hoặc cấu hình được FRD tham chiếu.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.4.4 · Trang [17](../../FRD_Package%20with%20multi%20currency.pdf#page=17) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Hiển thị Fee chỉ đọc theo đơn vị đã chọn, dùng cách tính phí được dẫn chiếu.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 17 ---
@@ -566,20 +743,13 @@ the customize package)
 
 <a id="ac-04-04"></a>
 
-#### **AC-04-04 — Phí gốc**
+#### AC-04-04 — Phí gốc
 
-**Nguồn:** mục FRD 7.4.4; [trang 17](../../FRD_Package%20with%20multi%20currency.pdf#page=17).
-**Diễn giải:** Hiển thị giá trị phí với currency đã chọn, sử dụng công thức hoặc cấu hình được FRD tham chiếu.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.4.4 · Trang [17](../../FRD_Package%20with%20multi%20currency.pdf#page=17) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Hiển thị Original Fee chỉ đọc và gắn mã tiền của gói.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 17 ---
@@ -594,20 +764,13 @@ the customize package)
 
 <a id="ac-04-05"></a>
 
-#### **AC-04-05 — Giảm giá**
+#### AC-04-05 — Giảm giá
 
-**Nguồn:** mục FRD 7.4.4; [trang 17](../../FRD_Package%20with%20multi%20currency.pdf#page=17), [trang 18](../../FRD_Package%20with%20multi%20currency.pdf#page=18).
-**Diễn giải:** Discount cố định USD được nhân tỷ giá; discount phần trăm giữ nguyên tỷ lệ.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.4.4 · Trang [17](../../FRD_Package%20with%20multi%20currency.pdf#page=17), [18](../../FRD_Package%20with%20multi%20currency.pdf#page=18) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Nhân mức giảm cố định bằng USD với tỷ giá của gói. Giữ nguyên mức giảm theo phần trăm.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 17 ---
@@ -626,20 +789,13 @@ conversion needed)
 
 <a id="ac-04-06"></a>
 
-#### **AC-04-06 — Số tiền checkout**
+#### AC-04-06 — Số tiền checkout
 
-**Nguồn:** mục FRD 7.4.4; [trang 18](../../FRD_Package%20with%20multi%20currency.pdf#page=18).
-**Diễn giải:** Hiển thị checkout amount theo currency đã chọn; FRD nêu Fee – Discount Amount.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.4.4 · Trang [18](../../FRD_Package%20with%20multi%20currency.pdf#page=18) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Trường Checkout Amount trong bảng tùy chỉnh bằng Fee trừ Discount Amount. Cần xác định thời điểm cộng phí xử lý.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 18 ---
@@ -650,19 +806,13 @@ Read-only - - Format: [Fee – Discount Amount] [Currency]
 
 <a id="ac-04-07"></a>
 
-#### **AC-04-07 — Bảng mục tiêu challenge**
+#### AC-04-07 — Bảng mục tiêu challenge
 
-**Nguồn:** mục FRD 7.4.4; [trang 18](../../FRD_Package%20with%20multi%20currency.pdf#page=18).
-**Diễn giải:** Cập nhật đơn vị các giá trị max loss/profit target theo currency đã chọn; giữ điều kiện của từng phase như FRD.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.4.4 · Trang [18](../../FRD_Package%20with%20multi%20currency.pdf#page=18) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Đổi đơn vị của các mức lỗ và mục tiêu lợi nhuận trong bảng điều kiện cho từng giai đoạn áp dụng.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 18 ---
@@ -681,19 +831,13 @@ Read-only - - Format: [Fee – Discount Amount] [Currency]
 
 <a id="ac-04-08"></a>
 
-#### **AC-04-08 — Popup xác nhận customize**
+#### AC-04-08 — Popup xác nhận customize
 
-**Nguồn:** mục FRD 7.4.4; [trang 18](../../FRD_Package%20with%20multi%20currency.pdf#page=18).
-**Diễn giải:** Popup xác nhận trình bày các điều kiện và số tiền với currency đã chọn theo từng gói.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.4.4 · Trang [18](../../FRD_Package%20with%20multi%20currency.pdf#page=18) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Hộp xác nhận phải dùng cùng đơn vị và cách tính cho bốn trường tiền như bảng tùy chỉnh.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 18 ---
@@ -701,27 +845,25 @@ Read-only - - Format: [Fee – Discount Amount] [Currency]
 Amount, Checkout Amount apply the same format and logic as the table above.
 ~~~
 
-### 05. [cTrader package] Phase 1 of multicurrency for cTrader
+<a id="topic-5"></a>
 
-Màn cTrader mô tả USD chọn được, currency khác hiển thị nhưng bị khóa với tooltip Coming soon; phần scope lại loại luồng multicurrency cTrader khỏi release.
+### 05. cTrader · Phạm vi hiển thị
+
+**User story 7.5.1** · [trang 19](../../FRD_Package%20with%20multi%20currency.pdf#page=19)
+
+> I want to view the available currency options for a cTrader package, so that I can select the currency for my package.
 
 <a id="ac-05-01"></a>
 
-#### **AC-05-01 — AC chung**
+#### AC-05-01 — Tiền tệ khả dụng trên cTrader
 
-**Nguồn:** mục FRD 7.5.4; [trang 19](../../FRD_Package%20with%20multi%20currency.pdf#page=19).
-**Diễn giải:** Màn cTrader mô tả USD chọn được, currency khác hiển thị nhưng bị khóa với tooltip Coming soon; phần scope lại loại luồng multicurrency cTrader khỏi release.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.5.4 · Trang [19](../../FRD_Package%20with%20multi%20currency.pdf#page=19), [4](../../FRD_Package%20with%20multi%20currency.pdf#page=4) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-02](#q-02) — **Chờ trả lời:** Trong release này, màn FO cTrader có cần hiển thị USD chọn được và các currency khác disabled/Coming soon như 7.5, hay chỉ BO cần chuẩn bị tab cTrader?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Theo mục 7.5, chỉ chọn được USD. Đồng tiền khác bị khóa và có tooltip “Coming soon”.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · Trang 4 loại luồng mua và thanh toán đa tiền tệ cho cTrader khỏi đợt này. Cần xác nhận phạm vi chỉ hiển thị tại trang 19.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-02](#q-02) cTrader đến đâu? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 19 ---
@@ -737,27 +879,25 @@ o Other currencies: Displayed but disabled.
 − Apply for 1-Phase challenge, 2-Phase Challenge and instant of cTrader
 ~~~
 
-### 06. [2-Phase Challenge_Customize package] Select multi-currency for customize
+<a id="topic-6"></a>
 
-Tùy chỉnh 2-Phase theo currency: hiển thị danh sách, giới hạn balance, phí và các giá trị mục tiêu cho từng phase.
+### 06. Tùy chỉnh 2-Phase
+
+**User story 7.6.1** · [trang 20](../../FRD_Package%20with%20multi%20currency.pdf#page=20)
+
+> As a trader, I want to select my preferred currency when customizing a trading package (MT5 Instant & Challenge), so that I can view and pay for the package, and later hold my simulated/funded balance, in a currency I understand.
 
 <a id="ac-06-01"></a>
 
-#### **AC-06-01 — Chọn currency**
+#### AC-06-01 — Chọn currency
 
-**Nguồn:** mục FRD 7.6.4; [trang 21](../../FRD_Package%20with%20multi%20currency.pdf#page=21), [trang 22](../../FRD_Package%20with%20multi%20currency.pdf#page=22).
-**Diễn giải:** Người dùng chọn currency được phép hiển thị; thứ tự, mặc định, cờ và cách hiển thị theo thiết bị tuân theo mô tả gốc bên dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.6.4 · Trang [21](../../FRD_Package%20with%20multi%20currency.pdf#page=21), [22](../../FRD_Package%20with%20multi%20currency.pdf#page=22), [20](../../FRD_Package%20with%20multi%20currency.pdf#page=20), [55](../../FRD_Package%20with%20multi%20currency.pdf#page=55), [56](../../FRD_Package%20with%20multi%20currency.pdf#page=56), [57](../../FRD_Package%20with%20multi%20currency.pdf#page=57) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-04](#q-04) — **Chờ trả lời:** Tooltip nói currency đã chọn áp dụng cho payouts: có phải chỉ số tiền tham chiếu được hiển thị theo currency tài khoản, còn tiền thực trả vào ví luôn là USD?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Chọn một đồng tiền. Sắp theo No. của Back Office, chọn mặc định mục đầu và dùng cờ đã cấu hình.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · Giữ “Display the all currency list”. Phần bị gạch bắt đầu ở “in a maximum of” và kết thúc ở “exceeds 2 lines.”, gồm cả “+More” và “Less”. Quy tắc hiển thị toàn bộ trên di động vẫn còn. Chưa lấy giới hạn hai dòng làm điều kiện nghiệm thu. Đối chiếu riêng chữ ACTIVE với hai công tắc hiển thị.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-04](#q-04) Payout dùng tiền gì? · [Q-11](#q-11) Bản FRD nào? · [Q-13](#q-13) Giới hạn dòng? · [Q-14](#q-14) ACTIVE cấp nào?
 
 ~~~text
 --- Trang 21 ---
@@ -801,20 +941,15 @@ FRD_Package with multi currency.docx
 
 <a id="ac-06-02"></a>
 
-#### **AC-06-02 — Số dư ban đầu**
+#### AC-06-02 — Số dư ban đầu
 
-**Nguồn:** mục FRD 7.6.4; [trang 22](../../FRD_Package%20with%20multi%20currency.pdf#page=22).
-**Diễn giải:** Khi đổi currency, hiển thị đơn vị tương ứng; giữ giá trị số đã nhập và áp dụng giới hạn của currency đó như FRD mô tả.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.6.4 · Trang [22](../../FRD_Package%20with%20multi%20currency.pdf#page=22), [20](../../FRD_Package%20with%20multi%20currency.pdf#page=20) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-03](#q-03) — **Chờ trả lời:** Balance ở customize là trường user nhập hay read-only? Nếu nhập trước rồi đổi currency thì giữ nguyên số và revalidate theo giới hạn mới đúng không?
+Khi đổi tiền, giữ số đã nhập và kiểm tra giới hạn của đơn vị mới. Cần xác nhận quyền nhập.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · Hình 2-Phase ở trang 20 ghi 12,500 USD và “Your initial balance is 13,000”. Bảng trang 22 vừa ghi read-only, vừa nói người dùng nhập giá trị. Chưa thể áp dụng phép làm tròn này cho mọi gói.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-03](#q-03) Nhập hay chỉ đọc?
 
 ~~~text
 --- Trang 22 ---
@@ -840,20 +975,13 @@ updates
 
 <a id="ac-06-03"></a>
 
-#### **AC-06-03 — Phí**
+#### AC-06-03 — Phí
 
-**Nguồn:** mục FRD 7.6.4; [trang 22](../../FRD_Package%20with%20multi%20currency.pdf#page=22).
-**Diễn giải:** Hiển thị giá trị phí với currency đã chọn, sử dụng công thức hoặc cấu hình được FRD tham chiếu.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.6.4 · Trang [22](../../FRD_Package%20with%20multi%20currency.pdf#page=22) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Hiển thị Fee chỉ đọc theo đơn vị đã chọn, dùng cách tính phí được dẫn chiếu.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 22 ---
@@ -866,20 +994,13 @@ the customize package)
 
 <a id="ac-06-04"></a>
 
-#### **AC-06-04 — Phí gốc**
+#### AC-06-04 — Phí gốc
 
-**Nguồn:** mục FRD 7.6.4; [trang 22](../../FRD_Package%20with%20multi%20currency.pdf#page=22).
-**Diễn giải:** Hiển thị giá trị phí với currency đã chọn, sử dụng công thức hoặc cấu hình được FRD tham chiếu.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.6.4 · Trang [22](../../FRD_Package%20with%20multi%20currency.pdf#page=22) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Hiển thị Original Fee chỉ đọc và gắn mã tiền của gói.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 22 ---
@@ -894,20 +1015,13 @@ the customize package)
 
 <a id="ac-06-05"></a>
 
-#### **AC-06-05 — Giảm giá**
+#### AC-06-05 — Giảm giá
 
-**Nguồn:** mục FRD 7.6.4; [trang 22](../../FRD_Package%20with%20multi%20currency.pdf#page=22), [trang 23](../../FRD_Package%20with%20multi%20currency.pdf#page=23).
-**Diễn giải:** Discount cố định USD được nhân tỷ giá; discount phần trăm giữ nguyên tỷ lệ.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.6.4 · Trang [22](../../FRD_Package%20with%20multi%20currency.pdf#page=22), [23](../../FRD_Package%20with%20multi%20currency.pdf#page=23) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Nhân mức giảm cố định bằng USD với tỷ giá của gói. Giữ nguyên mức giảm theo phần trăm.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 22 ---
@@ -927,20 +1041,13 @@ conversion needed)
 
 <a id="ac-06-06"></a>
 
-#### **AC-06-06 — Số tiền checkout**
+#### AC-06-06 — Số tiền checkout
 
-**Nguồn:** mục FRD 7.6.4; [trang 23](../../FRD_Package%20with%20multi%20currency.pdf#page=23).
-**Diễn giải:** Hiển thị checkout amount theo currency đã chọn; FRD nêu Fee – Discount Amount.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.6.4 · Trang [23](../../FRD_Package%20with%20multi%20currency.pdf#page=23) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Trường Checkout Amount trong bảng tùy chỉnh bằng Fee trừ Discount Amount. Cần xác định thời điểm cộng phí xử lý.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 23 ---
@@ -951,19 +1058,13 @@ Read-only - - Format: [Fee – Discount Amount] [Currency]
 
 <a id="ac-06-07"></a>
 
-#### **AC-06-07 — Bảng mục tiêu challenge**
+#### AC-06-07 — Bảng mục tiêu challenge
 
-**Nguồn:** mục FRD 7.6.4; [trang 23](../../FRD_Package%20with%20multi%20currency.pdf#page=23).
-**Diễn giải:** Cập nhật đơn vị các giá trị max loss/profit target theo currency đã chọn; giữ điều kiện của từng phase như FRD.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.6.4 · Trang [23](../../FRD_Package%20with%20multi%20currency.pdf#page=23) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Đổi đơn vị của các mức lỗ và mục tiêu lợi nhuận trong bảng điều kiện cho từng giai đoạn áp dụng.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 23 ---
@@ -982,19 +1083,13 @@ Read-only - - Format: [Fee – Discount Amount] [Currency]
 
 <a id="ac-06-08"></a>
 
-#### **AC-06-08 — Popup xác nhận customize**
+#### AC-06-08 — Popup xác nhận customize
 
-**Nguồn:** mục FRD 7.6.4; [trang 23](../../FRD_Package%20with%20multi%20currency.pdf#page=23).
-**Diễn giải:** Popup xác nhận trình bày các điều kiện và số tiền với currency đã chọn theo từng gói.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.6.4 · Trang [23](../../FRD_Package%20with%20multi%20currency.pdf#page=23) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Hộp xác nhận phải dùng cùng đơn vị và cách tính cho bốn trường tiền như bảng tùy chỉnh.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 23 ---
@@ -1004,19 +1099,13 @@ Amount, Checkout Amount apply the same format and logic as the table above.
 
 <a id="ac-06-09"></a>
 
-#### **AC-06-09 — Danh sách thông báo lỗi**
+#### AC-06-09 — Danh sách thông báo lỗi
 
-**Nguồn:** mục FRD 7.6.4; [trang 23](../../FRD_Package%20with%20multi%20currency.pdf#page=23).
-**Diễn giải:** Tùy chỉnh 2-Phase theo currency: hiển thị danh sách, giới hạn balance, phí và các giá trị mục tiêu cho từng phase. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.6.4 · Trang [23](../../FRD_Package%20with%20multi%20currency.pdf#page=23) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Hiển thị thông báo bắt buộc nhập theo mã MCR_ERR_001.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 23 ---
@@ -1025,27 +1114,25 @@ Error Code Error Message
 MCR_ERR_001 Please fill out this field
 ~~~
 
-### 07. [1-Phase Challenge_Customize package] Select multi-currency for customize
+<a id="topic-7"></a>
 
-Tùy chỉnh 1-Phase theo currency; ngoài giới hạn theo currency, balance chỉ nhận số nguyên là bội số của 1.000 và phí dựa trên cấu hình của currency đó.
+### 07. Tùy chỉnh 1-Phase
+
+**User story 7.7.1** · [trang 24](../../FRD_Package%20with%20multi%20currency.pdf#page=24)
+
+> As a trader, I want to select my preferred currency when customizing a 1-Phase Challenge package (MT5), so that I can view and pay for the package, and later hold my simulated/funded balance, in a currency I understand.
 
 <a id="ac-07-01"></a>
 
-#### **AC-07-01 — Chọn currency**
+#### AC-07-01 — Chọn currency
 
-**Nguồn:** mục FRD 7.7.4; [trang 25](../../FRD_Package%20with%20multi%20currency.pdf#page=25).
-**Diễn giải:** Người dùng chọn currency được phép hiển thị; thứ tự, mặc định, cờ và cách hiển thị theo thiết bị tuân theo mô tả gốc bên dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.7.4 · Trang [25](../../FRD_Package%20with%20multi%20currency.pdf#page=25), [24](../../FRD_Package%20with%20multi%20currency.pdf#page=24), [55](../../FRD_Package%20with%20multi%20currency.pdf#page=55), [57](../../FRD_Package%20with%20multi%20currency.pdf#page=57) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-04](#q-04) — **Chờ trả lời:** Tooltip nói currency đã chọn áp dụng cho payouts: có phải chỉ số tiền tham chiếu được hiển thị theo currency tài khoản, còn tiền thực trả vào ví luôn là USD?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Chọn một đồng tiền. Sắp theo No. của Back Office, chọn mặc định mục đầu và dùng cờ đã cấu hình.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · Đọc theo bảng 1-Phase. Không suy rộng phần gạch ở hai luồng khác sang mục này.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-04](#q-04) Payout dùng tiền gì? · [Q-11](#q-11) Bản FRD nào? · [Q-14](#q-14) ACTIVE cấp nào?
 
 ~~~text
 --- Trang 25 ---
@@ -1073,20 +1160,15 @@ Rate list in FRD_Package with multi currency.docx
 
 <a id="ac-07-02"></a>
 
-#### **AC-07-02 — Số dư ban đầu**
+#### AC-07-02 — Số dư ban đầu
 
-**Nguồn:** mục FRD 7.7.4; [trang 25](../../FRD_Package%20with%20multi%20currency.pdf#page=25), [trang 26](../../FRD_Package%20with%20multi%20currency.pdf#page=26).
-**Diễn giải:** Khi đổi currency, hiển thị đơn vị tương ứng; giữ giá trị số đã nhập và áp dụng giới hạn của currency đó như FRD mô tả.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.7.4 · Trang [25](../../FRD_Package%20with%20multi%20currency.pdf#page=25), [26](../../FRD_Package%20with%20multi%20currency.pdf#page=26), [24](../../FRD_Package%20with%20multi%20currency.pdf#page=24) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-03](#q-03) — **Chờ trả lời:** Balance ở customize là trường user nhập hay read-only? Nếu nhập trước rồi đổi currency thì giữ nguyên số và revalidate theo giới hạn mới đúng không?
+Kiểm tra giới hạn theo đồng tiền và bội số nguyên của 1.000. Xác nhận cách xử lý khi đổi tiền sau khi nhập.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · Xác minh riêng quy tắc từ chối giá trị sai bội số ở 1-Phase. Ví dụ làm tròn của 2-Phase không đủ để quyết định hành vi ở đây.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-03](#q-03) Nhập hay chỉ đọc?
 
 ~~~text
 --- Trang 25 ---
@@ -1118,20 +1200,13 @@ the currency unit updates
 
 <a id="ac-07-03"></a>
 
-#### **AC-07-03 — Phí**
+#### AC-07-03 — Phí
 
-**Nguồn:** mục FRD 7.7.4; [trang 26](../../FRD_Package%20with%20multi%20currency.pdf#page=26).
-**Diễn giải:** Hiển thị giá trị phí với currency đã chọn, sử dụng công thức hoặc cấu hình được FRD tham chiếu.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.7.4 · Trang [26](../../FRD_Package%20with%20multi%20currency.pdf#page=26) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Tính Fee bằng Initial Balance × X. Lấy X trong cấu hình 1-Phase của đồng tiền đã chọn.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 26 ---
@@ -1144,20 +1219,13 @@ Phase Challenge → Fee
 
 <a id="ac-07-04"></a>
 
-#### **AC-07-04 — Phí gốc**
+#### AC-07-04 — Phí gốc
 
-**Nguồn:** mục FRD 7.7.4; [trang 26](../../FRD_Package%20with%20multi%20currency.pdf#page=26).
-**Diễn giải:** Hiển thị giá trị phí với currency đã chọn, sử dụng công thức hoặc cấu hình được FRD tham chiếu.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.7.4 · Trang [26](../../FRD_Package%20with%20multi%20currency.pdf#page=26) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Tính Original Fee bằng Fee cộng Fee nhân tỷ lệ Original Fee theo cấu hình.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 26 ---
@@ -1172,20 +1240,13 @@ Phase Challenge → Customize 1-Phase Challenge → Fee
 
 <a id="ac-07-05"></a>
 
-#### **AC-07-05 — Giảm giá**
+#### AC-07-05 — Giảm giá
 
-**Nguồn:** mục FRD 7.7.4; [trang 26](../../FRD_Package%20with%20multi%20currency.pdf#page=26).
-**Diễn giải:** Discount cố định USD được nhân tỷ giá; discount phần trăm giữ nguyên tỷ lệ.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.7.4 · Trang [26](../../FRD_Package%20with%20multi%20currency.pdf#page=26) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Nhân mức giảm cố định bằng USD với tỷ giá của gói. Giữ nguyên mức giảm theo phần trăm.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 26 ---
@@ -1201,20 +1262,13 @@ percentage value directly (no conversion needed)
 
 <a id="ac-07-06"></a>
 
-#### **AC-07-06 — Số tiền checkout**
+#### AC-07-06 — Số tiền checkout
 
-**Nguồn:** mục FRD 7.7.4; [trang 26](../../FRD_Package%20with%20multi%20currency.pdf#page=26).
-**Diễn giải:** Hiển thị checkout amount theo currency đã chọn; FRD nêu Fee – Discount Amount.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.7.4 · Trang [26](../../FRD_Package%20with%20multi%20currency.pdf#page=26) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Trường Checkout Amount trong bảng tùy chỉnh bằng Fee trừ Discount Amount. Cần xác định thời điểm cộng phí xử lý.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 26 ---
@@ -1225,19 +1279,13 @@ Read-only - • Format: [Fee – Discount Amount] [Currency]
 
 <a id="ac-07-07"></a>
 
-#### **AC-07-07 — Bảng mục tiêu challenge**
+#### AC-07-07 — Bảng mục tiêu challenge
 
-**Nguồn:** mục FRD 7.7.4; [trang 26](../../FRD_Package%20with%20multi%20currency.pdf#page=26), [trang 27](../../FRD_Package%20with%20multi%20currency.pdf#page=27).
-**Diễn giải:** Cập nhật đơn vị các giá trị max loss/profit target theo currency đã chọn; giữ điều kiện của từng phase như FRD.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.7.4 · Trang [26](../../FRD_Package%20with%20multi%20currency.pdf#page=26), [27](../../FRD_Package%20with%20multi%20currency.pdf#page=27) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Đổi đơn vị của các mức lỗ và mục tiêu lợi nhuận trong bảng điều kiện cho từng giai đoạn áp dụng.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 26 ---
@@ -1257,19 +1305,13 @@ Read-only - • Format: [Fee – Discount Amount] [Currency]
 
 <a id="ac-07-08"></a>
 
-#### **AC-07-08 — Popup xác nhận customize**
+#### AC-07-08 — Popup xác nhận customize
 
-**Nguồn:** mục FRD 7.7.4; [trang 27](../../FRD_Package%20with%20multi%20currency.pdf#page=27).
-**Diễn giải:** Popup xác nhận trình bày các điều kiện và số tiền với currency đã chọn theo từng gói.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.7.4 · Trang [27](../../FRD_Package%20with%20multi%20currency.pdf#page=27) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Hộp xác nhận phải dùng cùng đơn vị và cách tính cho bốn trường tiền như bảng tùy chỉnh.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 27 ---
@@ -1279,19 +1321,13 @@ Amount, Checkout Amount apply the same format and logic as the table above.
 
 <a id="ac-07-09"></a>
 
-#### **AC-07-09 — Danh sách thông báo lỗi**
+#### AC-07-09 — Danh sách thông báo lỗi
 
-**Nguồn:** mục FRD 7.7.4; [trang 27](../../FRD_Package%20with%20multi%20currency.pdf#page=27).
-**Diễn giải:** Tùy chỉnh 1-Phase theo currency; ngoài giới hạn theo currency, balance chỉ nhận số nguyên là bội số của 1.000 và phí dựa trên cấu hình của currency đó. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.7.4 · Trang [27](../../FRD_Package%20with%20multi%20currency.pdf#page=27) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Hiển thị thông báo bắt buộc nhập theo mã MCR_ERR_001.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 27 ---
@@ -1300,27 +1336,23 @@ Error Code Error Message
 MCR_ERR_001 Please fill out this field
 ~~~
 
-### 08. [Instant] Checkout with multicurrency package
+<a id="topic-8"></a>
 
-Checkout Instant giữ currency được chọn, đổi equivalent amount theo currency phương thức thanh toán, ghi dữ liệu giao dịch và chuyển đổi USD cho các hệ thống liên quan.
+### 08. Thanh toán Instant
+
+**User story 7.8.1** · [trang 28](../../FRD_Package%20with%20multi%20currency.pdf#page=28)
+
+> As a customer, I want to check out an Instant package using a supported currency, so that I can purchase the package in my preferred currency.
 
 <a id="ac-08-01"></a>
 
-#### **AC-08-01 — AC chung**
+#### AC-08-01 — Đơn vị phí và giảm giá của Instant
 
-**Nguồn:** mục FRD 7.8.4; [trang 28](../../FRD_Package%20with%20multi%20currency.pdf#page=28).
-**Diễn giải:** Checkout Instant giữ currency được chọn, đổi equivalent amount theo currency phương thức thanh toán, ghi dữ liệu giao dịch và chuyển đổi USD cho các hệ thống liên quan.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.8.4 · Trang [28](../../FRD_Package%20with%20multi%20currency.pdf#page=28) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Gắn đơn vị đã chọn vào số dư và số tiền thanh toán. Phân biệt giảm giá cố định với giảm theo tỷ lệ.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 28 ---
@@ -1339,21 +1371,13 @@ directly (no conversion needed)
 
 <a id="ac-08-02"></a>
 
-#### **AC-08-02 — Phí xử lý**
+#### AC-08-02 — Phí xử lý
 
-**Nguồn:** mục FRD 7.8.4; [trang 29](../../FRD_Package%20with%20multi%20currency.pdf#page=29).
-**Diễn giải:** Quy đổi processing fee sang currency đã chọn theo Currency Rate cấu hình ở BO.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.8.4 · Trang [29](../../FRD_Package%20with%20multi%20currency.pdf#page=29) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Đổi phí xử lý sang đồng tiền đã chọn bằng Currency Rate trong Back Office.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 29 ---
@@ -1363,21 +1387,13 @@ Rate from BO → Package → Multi-Currency → Currency Rate)
 
 <a id="ac-08-03"></a>
 
-#### **AC-08-03 — Quy đổi sang tiền tệ phương thức thanh toán**
+#### AC-08-03 — Quy đổi sang tiền tệ phương thức thanh toán
 
-**Nguồn:** mục FRD 7.8.4; [trang 29](../../FRD_Package%20with%20multi%20currency.pdf#page=29).
-**Diễn giải:** Cùng currency thì giữ nguyên; nếu thanh toán USD thì chia tỷ giá; nếu currency phương thức khác USD, chuyển qua USD rồi nhân tỷ giá Country.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.8.4 · Trang [29](../../FRD_Package%20with%20multi%20currency.pdf#page=29) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Giữ số tiền nếu trùng đơn vị. Nếu khác, đổi về USD rồi dùng tỷ giá của phương thức khi cần.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 29 ---
@@ -1407,21 +1423,13 @@ Rate.
 
 <a id="ac-08-04"></a>
 
-#### **AC-08-04 — Lịch sử giao dịch**
+#### AC-08-04 — Lịch sử giao dịch
 
-**Nguồn:** mục FRD 7.8.4; [trang 29](../../FRD_Package%20with%20multi%20currency.pdf#page=29).
-**Diễn giải:** Ghi/hiển thị số gốc, số quy đổi USD và equivalent amount theo từng currency nêu trong AC.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.8.4 · Trang [29](../../FRD_Package%20with%20multi%20currency.pdf#page=29) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-07](#q-07) — **Chờ trả lời:** FO Transaction History hiển thị Convert to USD là dấu “-” khi Amount là USD, còn BO hiển thị lại giá trị USD: đây có phải khác biệt có chủ đích? Với giao dịch cũ không gắn package, Balance Currency là USD hay “—”?
+Lưu hoặc hiển thị tiền gốc, giá trị USD và số tiền tương đương theo quy tắc Transaction History.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-07](#q-07) Hiển thị USD ra sao?
 
 ~~~text
 --- Trang 29 ---
@@ -1435,19 +1443,13 @@ USD based on the stored conversion rate. (this is new column next to Amount fiel
 
 <a id="ac-08-05"></a>
 
-#### **AC-08-05 — Tạo trading account**
+#### AC-08-05 — Tạo trading account
 
-**Nguồn:** mục FRD 7.8.4; [trang 29](../../FRD_Package%20with%20multi%20currency.pdf#page=29), [trang 30](../../FRD_Package%20with%20multi%20currency.pdf#page=30).
-**Diễn giải:** Tạo tài khoản theo giai đoạn và giữ currency/group được chỉ ra trong AC; không suy ra kết quả runtime.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Chỉ phần thao tác nếu có trong mục AC.
-- **Backend:** Điều phối yêu cầu và truyền currency/group theo AC.
-- **Internal Service:** Ứng viên: dịch vụ trading/tạo tài khoản; chưa có code chứng minh ownership.
+§7.8.4 · Trang [29](../../FRD_Package%20with%20multi%20currency.pdf#page=29), [30](../../FRD_Package%20with%20multi%20currency.pdf#page=30) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Khi checkout thành công, lưu đồng tiền vừa chọn vào tài khoản giao dịch.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 29 ---
@@ -1460,20 +1462,13 @@ creation process runs:
 
 <a id="ac-08-06"></a>
 
-#### **AC-08-06 — Hoa hồng affiliate**
+#### AC-08-06 — Hoa hồng affiliate
 
-**Nguồn:** mục FRD 7.8.4; [trang 30](../../FRD_Package%20with%20multi%20currency.pdf#page=30).
-**Diễn giải:** Checkout Instant giữ currency được chọn, đổi equivalent amount theo currency phương thức thanh toán, ghi dữ liệu giao dịch và chuyển đổi USD cho các hệ thống liên quan. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.8.4 · Trang [30](../../FRD_Package%20with%20multi%20currency.pdf#page=30) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
+Quy đổi Checkout Amount về USD trước khi tính hoa hồng Affiliate Partner.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn?
 
 ~~~text
 --- Trang 30 ---
@@ -1497,20 +1492,13 @@ Notification.xlsx
 
 <a id="ac-08-07"></a>
 
-#### **AC-08-07 — Bring a Friend**
+#### AC-08-07 — Bring a Friend
 
-**Nguồn:** mục FRD 7.8.4; [trang 30](../../FRD_Package%20with%20multi%20currency.pdf#page=30).
-**Diễn giải:** Checkout Instant giữ currency được chọn, đổi equivalent amount theo currency phương thức thanh toán, ghi dữ liệu giao dịch và chuyển đổi USD cho các hệ thống liên quan. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.8.4 · Trang [30](../../FRD_Package%20with%20multi%20currency.pdf#page=30) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
+Dùng giá trị thanh toán của người được giới thiệu sau quy đổi USD cho Bring a Friend.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn?
 
 ~~~text
 --- Trang 30 ---
@@ -1524,21 +1512,13 @@ management)
 
 <a id="ac-08-08"></a>
 
-#### **AC-08-08 — Ví USD**
+#### AC-08-08 — Ví USD
 
-**Nguồn:** mục FRD 7.8.4; [trang 30](../../FRD_Package%20with%20multi%20currency.pdf#page=30).
-**Diễn giải:** Checkout Instant giữ currency được chọn, đổi equivalent amount theo currency phương thức thanh toán, ghi dữ liệu giao dịch và chuyển đổi USD cho các hệ thống liên quan. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.8.4 · Trang [30](../../FRD_Package%20with%20multi%20currency.pdf#page=30) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Ghi số tiền giao dịch Purchase vào ví bằng USD theo cách đổi tại checkout.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 30 ---
@@ -1548,19 +1528,13 @@ management)
 
 <a id="ac-08-09"></a>
 
-#### **AC-08-09 — E-contract DocuSeal**
+#### AC-08-09 — E-contract DocuSeal
 
-**Nguồn:** mục FRD 7.8.4; [trang 30](../../FRD_Package%20with%20multi%20currency.pdf#page=30).
-**Diễn giải:** Truyền hoặc hiển thị one-time fee và initial balance cùng currency trên e-contract.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.8.4 · Trang [30](../../FRD_Package%20with%20multi%20currency.pdf#page=30) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Truyền phí một lần và số dư ban đầu kèm mã tiền vào hợp đồng DocuSeal.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 30 ---
@@ -1571,20 +1545,13 @@ management)
 
 <a id="ac-08-10"></a>
 
-#### **AC-08-10 — HubSpot**
+#### AC-08-10 — HubSpot
 
-**Nguồn:** mục FRD 7.8.4; [trang 30](../../FRD_Package%20with%20multi%20currency.pdf#page=30), [trang 31](../../FRD_Package%20with%20multi%20currency.pdf#page=31).
-**Diễn giải:** Checkout Instant giữ currency được chọn, đổi equivalent amount theo currency phương thức thanh toán, ghi dữ liệu giao dịch và chuyển đổi USD cho các hệ thống liên quan. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.8.4 · Trang [30](../../FRD_Package%20with%20multi%20currency.pdf#page=30), [31](../../FRD_Package%20with%20multi%20currency.pdf#page=31) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
+Gửi Amount đã đổi sang USD cho HubSpot. One-time Fee và Initial Balance giữ đơn vị theo FRD.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn?
 
 ~~~text
 --- Trang 30 ---
@@ -1601,19 +1568,13 @@ management)
 
 <a id="ac-08-11"></a>
 
-#### **AC-08-11 — Email**
+#### AC-08-11 — Email
 
-**Nguồn:** mục FRD 7.8.4; [trang 32](../../FRD_Package%20with%20multi%20currency.pdf#page=32).
-**Diễn giải:** Cập nhật nội dung hoặc định dạng tiền trong các email được FRD liệt kê.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.8.4 · Trang [32](../../FRD_Package%20with%20multi%20currency.pdf#page=32) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Gửi email có số dư ban đầu và các khoản thanh toán kèm mã tiền. Đối chiếu từng mẫu được dẫn chiếu.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 32 ---
@@ -1639,27 +1600,23 @@ WMT_Email & Notification.xlsx
 Notification.xlsx
 ~~~
 
-### 09. [2-Phase Challenge] Checkout with multicurrency package
+<a id="topic-9"></a>
 
-Checkout 2-Phase kế thừa quy tắc Instant, đồng thời tài khoản phase 1 phải lưu currency được chọn và cập nhật các thông báo liên quan.
+### 09. Thanh toán 2-Phase
+
+**User story 7.9.1** · [trang 32](../../FRD_Package%20with%20multi%20currency.pdf#page=32)
+
+> As a customer, I want to check out a Challenge package using my preferred supported currency, so that I can purchase the package in the currency that is most convenient for me.
 
 <a id="ac-09-01"></a>
 
-#### **AC-09-01 — AC chung**
+#### AC-09-01 — Đơn vị phí và giảm giá của 2-Phase
 
-**Nguồn:** mục FRD 7.9.3; [trang 32](../../FRD_Package%20with%20multi%20currency.pdf#page=32), [trang 33](../../FRD_Package%20with%20multi%20currency.pdf#page=33).
-**Diễn giải:** Checkout 2-Phase kế thừa quy tắc Instant, đồng thời tài khoản phase 1 phải lưu currency được chọn và cập nhật các thông báo liên quan.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.9.3 · Trang [32](../../FRD_Package%20with%20multi%20currency.pdf#page=32), [33](../../FRD_Package%20with%20multi%20currency.pdf#page=33) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Gắn đơn vị đã chọn vào số dư và số tiền thanh toán. Phân biệt giảm giá cố định với giảm theo tỷ lệ.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 32 ---
@@ -1681,21 +1638,13 @@ directly (no conversion needed)
 
 <a id="ac-09-02"></a>
 
-#### **AC-09-02 — Phí xử lý**
+#### AC-09-02 — Phí xử lý
 
-**Nguồn:** mục FRD 7.9.3; [trang 34](../../FRD_Package%20with%20multi%20currency.pdf#page=34).
-**Diễn giải:** Quy đổi processing fee sang currency đã chọn theo Currency Rate cấu hình ở BO.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.9.3 · Trang [34](../../FRD_Package%20with%20multi%20currency.pdf#page=34) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Đổi phí xử lý sang đồng tiền đã chọn bằng Currency Rate trong Back Office.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 34 ---
@@ -1705,21 +1654,13 @@ Rate from BO → Package → Multi-Currency → Currency Rate)
 
 <a id="ac-09-03"></a>
 
-#### **AC-09-03 — Quy đổi sang tiền tệ phương thức thanh toán**
+#### AC-09-03 — Quy đổi sang tiền tệ phương thức thanh toán
 
-**Nguồn:** mục FRD 7.9.3; [trang 34](../../FRD_Package%20with%20multi%20currency.pdf#page=34).
-**Diễn giải:** Cùng currency thì giữ nguyên; nếu thanh toán USD thì chia tỷ giá; nếu currency phương thức khác USD, chuyển qua USD rồi nhân tỷ giá Country.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.9.3 · Trang [34](../../FRD_Package%20with%20multi%20currency.pdf#page=34) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Giữ số tiền nếu trùng đơn vị. Nếu khác, đổi về USD rồi dùng tỷ giá của phương thức khi cần.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 34 ---
@@ -1749,21 +1690,13 @@ Rate.
 
 <a id="ac-09-04"></a>
 
-#### **AC-09-04 — Lịch sử giao dịch**
+#### AC-09-04 — Lịch sử giao dịch
 
-**Nguồn:** mục FRD 7.9.3; [trang 34](../../FRD_Package%20with%20multi%20currency.pdf#page=34).
-**Diễn giải:** Ghi/hiển thị số gốc, số quy đổi USD và equivalent amount theo từng currency nêu trong AC.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.9.3 · Trang [34](../../FRD_Package%20with%20multi%20currency.pdf#page=34) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-07](#q-07) — **Chờ trả lời:** FO Transaction History hiển thị Convert to USD là dấu “-” khi Amount là USD, còn BO hiển thị lại giá trị USD: đây có phải khác biệt có chủ đích? Với giao dịch cũ không gắn package, Balance Currency là USD hay “—”?
+Lưu hoặc hiển thị tiền gốc, giá trị USD và số tiền tương đương theo quy tắc Transaction History.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-07](#q-07) Hiển thị USD ra sao?
 
 ~~~text
 --- Trang 34 ---
@@ -1777,20 +1710,13 @@ USD based on the stored conversion rate. (this is new column next to Amount fiel
 
 <a id="ac-09-05"></a>
 
-#### **AC-09-05 — Hoa hồng affiliate**
+#### AC-09-05 — Hoa hồng affiliate
 
-**Nguồn:** mục FRD 7.9.3; [trang 34](../../FRD_Package%20with%20multi%20currency.pdf#page=34), [trang 35](../../FRD_Package%20with%20multi%20currency.pdf#page=35).
-**Diễn giải:** Checkout 2-Phase kế thừa quy tắc Instant, đồng thời tài khoản phase 1 phải lưu currency được chọn và cập nhật các thông báo liên quan. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.9.3 · Trang [34](../../FRD_Package%20with%20multi%20currency.pdf#page=34), [35](../../FRD_Package%20with%20multi%20currency.pdf#page=35) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
+Quy đổi Checkout Amount về USD trước khi tính hoa hồng Affiliate Partner.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn?
 
 ~~~text
 --- Trang 34 ---
@@ -1815,20 +1741,13 @@ Notification.xlsx
 
 <a id="ac-09-06"></a>
 
-#### **AC-09-06 — Bring a Friend**
+#### AC-09-06 — Bring a Friend
 
-**Nguồn:** mục FRD 7.9.3; [trang 35](../../FRD_Package%20with%20multi%20currency.pdf#page=35).
-**Diễn giải:** Checkout 2-Phase kế thừa quy tắc Instant, đồng thời tài khoản phase 1 phải lưu currency được chọn và cập nhật các thông báo liên quan. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.9.3 · Trang [35](../../FRD_Package%20with%20multi%20currency.pdf#page=35) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
+Dùng giá trị thanh toán của người được giới thiệu sau quy đổi USD cho Bring a Friend.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn?
 
 ~~~text
 --- Trang 35 ---
@@ -1842,21 +1761,13 @@ management)
 
 <a id="ac-09-07"></a>
 
-#### **AC-09-07 — Ví USD**
+#### AC-09-07 — Ví USD
 
-**Nguồn:** mục FRD 7.9.3; [trang 35](../../FRD_Package%20with%20multi%20currency.pdf#page=35).
-**Diễn giải:** Checkout 2-Phase kế thừa quy tắc Instant, đồng thời tài khoản phase 1 phải lưu currency được chọn và cập nhật các thông báo liên quan. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.9.3 · Trang [35](../../FRD_Package%20with%20multi%20currency.pdf#page=35) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Ghi số tiền giao dịch Purchase vào ví bằng USD theo cách đổi tại checkout.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 35 ---
@@ -1866,19 +1777,13 @@ management)
 
 <a id="ac-09-08"></a>
 
-#### **AC-09-08 — Tạo trading account**
+#### AC-09-08 — Tạo trading account
 
-**Nguồn:** mục FRD 7.9.3; [trang 35](../../FRD_Package%20with%20multi%20currency.pdf#page=35).
-**Diễn giải:** Tạo tài khoản theo giai đoạn và giữ currency/group được chỉ ra trong AC; không suy ra kết quả runtime.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Chỉ phần thao tác nếu có trong mục AC.
-- **Backend:** Điều phối yêu cầu và truyền currency/group theo AC.
-- **Internal Service:** Ứng viên: dịch vụ trading/tạo tài khoản; chưa có code chứng minh ownership.
+§7.9.3 · Trang [35](../../FRD_Package%20with%20multi%20currency.pdf#page=35) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Lưu đồng tiền khi tạo tài khoản Phase 1 sau checkout thành công.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 35 ---
@@ -1892,19 +1797,13 @@ currency
 
 <a id="ac-09-09"></a>
 
-#### **AC-09-09 — Email**
+#### AC-09-09 — Email
 
-**Nguồn:** mục FRD 7.9.3; [trang 36](../../FRD_Package%20with%20multi%20currency.pdf#page=36).
-**Diễn giải:** Cập nhật nội dung hoặc định dạng tiền trong các email được FRD liệt kê.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.9.3 · Trang [36](../../FRD_Package%20with%20multi%20currency.pdf#page=36) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Gửi email có số dư ban đầu và các khoản thanh toán kèm mã tiền. Đối chiếu từng mẫu được dẫn chiếu.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 36 ---
@@ -1929,20 +1828,13 @@ Notification.xlsx
 
 <a id="ac-09-10"></a>
 
-#### **AC-09-10 — HubSpot**
+#### AC-09-10 — HubSpot
 
-**Nguồn:** mục FRD 7.9.3; [trang 36](../../FRD_Package%20with%20multi%20currency.pdf#page=36).
-**Diễn giải:** Checkout 2-Phase kế thừa quy tắc Instant, đồng thời tài khoản phase 1 phải lưu currency được chọn và cập nhật các thông báo liên quan. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.9.3 · Trang [36](../../FRD_Package%20with%20multi%20currency.pdf#page=36) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
+Gửi Amount đã đổi sang USD cho HubSpot. One-time Fee và Initial Balance giữ đơn vị theo FRD.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn?
 
 ~~~text
 --- Trang 36 ---
@@ -1956,27 +1848,23 @@ management)
 ◦ Initial balance: [Initial balance] [Currency
 ~~~
 
-### 10. [1-Phase Challenge] Checkout with multicurrency package
+<a id="topic-10"></a>
 
-Checkout 1-Phase kế thừa quy tắc 2-Phase; tài khoản phase 1 lưu currency và group cấu hình theo currency của package.
+### 10. Thanh toán 1-Phase
+
+**User story 7.10.1** · [trang 37](../../FRD_Package%20with%20multi%20currency.pdf#page=37)
+
+> As a customer, I want to check out a 1-Phase Challenge package using my preferred supported currency, so that I can purchase the package in the currency that is most convenient for me.
 
 <a id="ac-10-01"></a>
 
-#### **AC-10-01 — AC chung**
+#### AC-10-01 — Đơn vị phí và giảm giá của 1-Phase
 
-**Nguồn:** mục FRD 7.10.3; [trang 37](../../FRD_Package%20with%20multi%20currency.pdf#page=37).
-**Diễn giải:** Checkout 1-Phase kế thừa quy tắc 2-Phase; tài khoản phase 1 lưu currency và group cấu hình theo currency của package.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.10.3 · Trang [37](../../FRD_Package%20with%20multi%20currency.pdf#page=37) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Gắn đơn vị đã chọn vào số dư và số tiền thanh toán. Phân biệt giảm giá cố định với giảm theo tỷ lệ.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 37 ---
@@ -1996,21 +1884,13 @@ directly (no conversion needed)
 
 <a id="ac-10-02"></a>
 
-#### **AC-10-02 — Phí xử lý**
+#### AC-10-02 — Phí xử lý
 
-**Nguồn:** mục FRD 7.10.3; [trang 37](../../FRD_Package%20with%20multi%20currency.pdf#page=37).
-**Diễn giải:** Quy đổi processing fee sang currency đã chọn theo Currency Rate cấu hình ở BO.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.10.3 · Trang [37](../../FRD_Package%20with%20multi%20currency.pdf#page=37) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Đổi phí xử lý sang đồng tiền đã chọn bằng Currency Rate trong Back Office.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 37 ---
@@ -2020,21 +1900,13 @@ Rate from BO → Package → Multi-Currency → Currency Rate)
 
 <a id="ac-10-03"></a>
 
-#### **AC-10-03 — Quy đổi sang tiền tệ phương thức thanh toán**
+#### AC-10-03 — Quy đổi sang tiền tệ phương thức thanh toán
 
-**Nguồn:** mục FRD 7.10.3; [trang 37](../../FRD_Package%20with%20multi%20currency.pdf#page=37), [trang 38](../../FRD_Package%20with%20multi%20currency.pdf#page=38).
-**Diễn giải:** Cùng currency thì giữ nguyên; nếu thanh toán USD thì chia tỷ giá; nếu currency phương thức khác USD, chuyển qua USD rồi nhân tỷ giá Country.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.10.3 · Trang [37](../../FRD_Package%20with%20multi%20currency.pdf#page=37), [38](../../FRD_Package%20with%20multi%20currency.pdf#page=38) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
+Giữ số tiền nếu trùng đơn vị. Nếu khác, đổi về USD rồi dùng tỷ giá của phương thức khi cần.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-06](#q-06) Phí xử lý?
 
 ~~~text
 --- Trang 37 ---
@@ -2063,21 +1935,13 @@ amount = Convert to USD amount * Rate.
 
 <a id="ac-10-04"></a>
 
-#### **AC-10-04 — Lịch sử giao dịch**
+#### AC-10-04 — Lịch sử giao dịch
 
-**Nguồn:** mục FRD 7.10.3; [trang 38](../../FRD_Package%20with%20multi%20currency.pdf#page=38).
-**Diễn giải:** Ghi/hiển thị số gốc, số quy đổi USD và equivalent amount theo từng currency nêu trong AC.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.10.3 · Trang [38](../../FRD_Package%20with%20multi%20currency.pdf#page=38) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-07](#q-07) — **Chờ trả lời:** FO Transaction History hiển thị Convert to USD là dấu “-” khi Amount là USD, còn BO hiển thị lại giá trị USD: đây có phải khác biệt có chủ đích? Với giao dịch cũ không gắn package, Balance Currency là USD hay “—”?
+Lưu hoặc hiển thị tiền gốc, giá trị USD và số tiền tương đương theo quy tắc Transaction History.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-07](#q-07) Hiển thị USD ra sao?
 
 ~~~text
 --- Trang 38 ---
@@ -2092,20 +1956,13 @@ USD based on the stored conversion rate. (this is new column next to Amount fiel
 
 <a id="ac-10-05"></a>
 
-#### **AC-10-05 — Hoa hồng affiliate**
+#### AC-10-05 — Hoa hồng affiliate
 
-**Nguồn:** mục FRD 7.10.3; [trang 38](../../FRD_Package%20with%20multi%20currency.pdf#page=38).
-**Diễn giải:** Checkout 1-Phase kế thừa quy tắc 2-Phase; tài khoản phase 1 lưu currency và group cấu hình theo currency của package. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.10.3 · Trang [38](../../FRD_Package%20with%20multi%20currency.pdf#page=38) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
+Quy đổi Checkout Amount về USD trước khi tính hoa hồng Affiliate Partner.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn?
 
 ~~~text
 --- Trang 38 ---
@@ -2121,20 +1978,13 @@ after converting to USD of checkout amount. Email applies: AF4, AF8
 
 <a id="ac-10-06"></a>
 
-#### **AC-10-06 — Bring a Friend**
+#### AC-10-06 — Bring a Friend
 
-**Nguồn:** mục FRD 7.10.3; [trang 38](../../FRD_Package%20with%20multi%20currency.pdf#page=38), [trang 39](../../FRD_Package%20with%20multi%20currency.pdf#page=39).
-**Diễn giải:** Checkout 1-Phase kế thừa quy tắc 2-Phase; tài khoản phase 1 lưu currency và group cấu hình theo currency của package. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.10.3 · Trang [38](../../FRD_Package%20with%20multi%20currency.pdf#page=38), [39](../../FRD_Package%20with%20multi%20currency.pdf#page=39) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
+Dùng giá trị thanh toán của người được giới thiệu sau quy đổi USD cho Bring a Friend.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn?
 
 ~~~text
 --- Trang 38 ---
@@ -2149,21 +1999,13 @@ management)
 
 <a id="ac-10-07"></a>
 
-#### **AC-10-07 — Ví USD**
+#### AC-10-07 — Ví USD
 
-**Nguồn:** mục FRD 7.10.3; [trang 39](../../FRD_Package%20with%20multi%20currency.pdf#page=39).
-**Diễn giải:** Checkout 1-Phase kế thừa quy tắc 2-Phase; tài khoản phase 1 lưu currency và group cấu hình theo currency của package. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.10.3 · Trang [39](../../FRD_Package%20with%20multi%20currency.pdf#page=39) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Ghi số tiền giao dịch Purchase vào ví bằng USD theo cách đổi tại checkout.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 39 ---
@@ -2173,20 +2015,13 @@ management)
 
 <a id="ac-10-08"></a>
 
-#### **AC-10-08 — Tạo trading account**
+#### AC-10-08 — Tạo trading account
 
-**Nguồn:** mục FRD 7.10.3; [trang 39](../../FRD_Package%20with%20multi%20currency.pdf#page=39).
-**Diễn giải:** Tạo tài khoản theo giai đoạn và giữ currency/group được chỉ ra trong AC; không suy ra kết quả runtime.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Chỉ phần thao tác nếu có trong mục AC.
-- **Backend:** Điều phối yêu cầu và truyền currency/group theo AC.
-- **Internal Service:** Ứng viên: dịch vụ trading/tạo tài khoản; chưa có code chứng minh ownership.
+§7.10.3 · Trang [39](../../FRD_Package%20with%20multi%20currency.pdf#page=39) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Tạo tài khoản Phase 1 với đồng tiền đã chọn và group tương ứng của gói hoặc cấu hình tùy chỉnh.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 39 ---
@@ -2203,20 +2038,13 @@ currency)
 
 <a id="ac-10-09"></a>
 
-#### **AC-10-09 — HubSpot**
+#### AC-10-09 — HubSpot
 
-**Nguồn:** mục FRD 7.10.3; [trang 39](../../FRD_Package%20with%20multi%20currency.pdf#page=39).
-**Diễn giải:** Checkout 1-Phase kế thừa quy tắc 2-Phase; tài khoản phase 1 lưu currency và group cấu hình theo currency của package. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.10.3 · Trang [39](../../FRD_Package%20with%20multi%20currency.pdf#page=39) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
+Gửi Amount đã đổi sang USD cho HubSpot. One-time Fee và Initial Balance giữ đơn vị theo FRD.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn?
 
 ~~~text
 --- Trang 39 ---
@@ -2232,19 +2060,13 @@ management)
 
 <a id="ac-10-10"></a>
 
-#### **AC-10-10 — Email**
+#### AC-10-10 — Email
 
-**Nguồn:** mục FRD 7.10.3; [trang 39](../../FRD_Package%20with%20multi%20currency.pdf#page=39), [trang 40](../../FRD_Package%20with%20multi%20currency.pdf#page=40).
-**Diễn giải:** Cập nhật nội dung hoặc định dạng tiền trong các email được FRD liệt kê.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.10.3 · Trang [39](../../FRD_Package%20with%20multi%20currency.pdf#page=39), [40](../../FRD_Package%20with%20multi%20currency.pdf#page=40) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Gửi email có số dư ban đầu và các khoản thanh toán kèm mã tiền. Đối chiếu từng mẫu được dẫn chiếu.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 39 ---
@@ -2268,27 +2090,23 @@ WMT_Email & Notification.xlsx
 Notification.xlsx
 ~~~
 
-### 11. [2-Phase Challenge] Upgrade to phase in 2-Phase Challenge package
+<a id="topic-11"></a>
 
-Khi nâng 2-Phase, phase 2 và funded giữ currency của phase 1; cập nhật thông tin trên certificate và email.
+### 11. Chuyển giai đoạn 2-Phase
+
+**User story 7.11.1** · [trang 40](../../FRD_Package%20with%20multi%20currency.pdf#page=40)
+
+> As a customer, I want to upgrade to the next phase of my 2-Phase Challenge package, so that I can continue progressing through the 2-Phase Challenge after meeting the requirements of the current phase.
 
 <a id="ac-11-01"></a>
 
-#### **AC-11-01 — Tạo tài khoản giai đoạn tiếp theo**
+#### AC-11-01 — Tạo tài khoản giai đoạn tiếp theo
 
-**Nguồn:** mục FRD 7.11.4; [trang 40](../../FRD_Package%20with%20multi%20currency.pdf#page=40), [trang 41](../../FRD_Package%20with%20multi%20currency.pdf#page=41).
-**Diễn giải:** Tạo tài khoản theo giai đoạn và giữ currency/group được chỉ ra trong AC; không suy ra kết quả runtime.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Chỉ phần thao tác nếu có trong mục AC.
-- **Backend:** Điều phối yêu cầu và truyền currency/group theo AC.
-- **Internal Service:** Ứng viên: dịch vụ trading/tạo tài khoản; chưa có code chứng minh ownership.
+§7.11.4 · Trang [40](../../FRD_Package%20with%20multi%20currency.pdf#page=40), [41](../../FRD_Package%20with%20multi%20currency.pdf#page=41) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-10](#q-10) — **Chờ trả lời:** Khi currency đã bị xóa khỏi cấu hình, group nào phải được lưu và dùng lại cho phase tiếp theo: group tại thời điểm mua, tại phase trước, hay group khác?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Phase 2 và Funded kế thừa đồng tiền từ Phase 1. Cần xác định group dự phòng nếu cấu hình bị xóa.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-10](#q-10) Group nào? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 40 ---
@@ -2308,20 +2126,13 @@ for funded phase.
 
 <a id="ac-11-02"></a>
 
-#### **AC-11-02 — Chứng chỉ**
+#### AC-11-02 — Chứng chỉ
 
-**Nguồn:** mục FRD 7.11.4; [trang 41](../../FRD_Package%20with%20multi%20currency.pdf#page=41).
-**Diễn giải:** Điều chỉnh dữ liệu tiền/currency trên certificate theo từng giai đoạn.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.11.4 · Trang [41](../../FRD_Package%20with%20multi%20currency.pdf#page=41) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Gắn đơn vị tiền vào số dư ban đầu trên chứng chỉ ở các mốc được liệt kê.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 41 ---
@@ -2339,20 +2150,13 @@ confirms to Funded Account  FRD_WMT_Certificates_1.0.docx
 
 <a id="ac-11-03"></a>
 
-#### **AC-11-03 — Email**
+#### AC-11-03 — Email
 
-**Nguồn:** mục FRD 7.11.4; [trang 41](../../FRD_Package%20with%20multi%20currency.pdf#page=41), [trang 42](../../FRD_Package%20with%20multi%20currency.pdf#page=42), [trang 43](../../FRD_Package%20with%20multi%20currency.pdf#page=43).
-**Diễn giải:** Cập nhật nội dung hoặc định dạng tiền trong các email được FRD liệt kê.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.11.4 · Trang [41](../../FRD_Package%20with%20multi%20currency.pdf#page=41), [42](../../FRD_Package%20with%20multi%20currency.pdf#page=42), [43](../../FRD_Package%20with%20multi%20currency.pdf#page=43) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-02](#q-02) — **Chờ trả lời:** Trong release này, màn FO cTrader có cần hiển thị USD chọn được và các currency khác disabled/Coming soon như 7.5, hay chỉ BO cần chuẩn bị tab cTrader?
+Giữ đơn vị tiền của số dư trong từng mẫu email nâng giai đoạn.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-02](#q-02) cTrader đến đâu?
 
 ~~~text
 --- Trang 41 ---
@@ -2408,26 +2212,23 @@ Trader/ctrader)
 Trader/ctrader)
 ~~~
 
-### 12. [1-Phase Challenge] Upgrade to Funded Account in 1-Phase Challenge
+<a id="topic-12"></a>
 
-Khi nâng 1-Phase lên funded, request và tài khoản funded giữ currency của phase 1; certificate, e-contract và email thể hiện đơn vị tương ứng.
+### 12. Lên Funded từ 1-Phase
+
+**User story 7.12.1** · [trang 43](../../FRD_Package%20with%20multi%20currency.pdf#page=43)
+
+> As a customer, I want to upgrade to the Funded Account of my 1-Phase Challenge package, so that I can continue progressing through the 1-Phase Challenge after meeting the requirements of Phase 1.
 
 <a id="ac-12-01"></a>
 
-#### **AC-12-01 — Yêu cầu lên funded**
+#### AC-12-01 — Yêu cầu lên funded
 
-**Nguồn:** mục FRD 7.12.4; [trang 43](../../FRD_Package%20with%20multi%20currency.pdf#page=43).
-**Diễn giải:** Khi nâng 1-Phase lên funded, request và tài khoản funded giữ currency của phase 1; certificate, e-contract và email thể hiện đơn vị tương ứng. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Chỉ phần thao tác nếu có trong mục AC.
-- **Backend:** Điều phối yêu cầu và truyền currency/group theo AC.
-- **Internal Service:** Ứng viên: dịch vụ trading/tạo tài khoản; chưa có code chứng minh ownership.
+§7.12.4 · Trang [43](../../FRD_Package%20with%20multi%20currency.pdf#page=43) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Ghi đồng tiền của tài khoản Phase 1 trong yêu cầu lên Funded.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 43 ---
@@ -2438,21 +2239,13 @@ account round FRD_FO_One-Phase Package.docx
 
 <a id="ac-12-02"></a>
 
-#### **AC-12-02 — Tạo tài khoản giai đoạn tiếp theo**
+#### AC-12-02 — Tạo tài khoản giai đoạn tiếp theo
 
-**Nguồn:** mục FRD 7.12.4; [trang 43](../../FRD_Package%20with%20multi%20currency.pdf#page=43).
-**Diễn giải:** Tạo tài khoản theo giai đoạn và giữ currency/group được chỉ ra trong AC; không suy ra kết quả runtime.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Chỉ phần thao tác nếu có trong mục AC.
-- **Backend:** Điều phối yêu cầu và truyền currency/group theo AC.
-- **Internal Service:** Ứng viên: dịch vụ trading/tạo tài khoản; chưa có code chứng minh ownership.
+§7.12.4 · Trang [43](../../FRD_Package%20with%20multi%20currency.pdf#page=43) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-10](#q-10) — **Chờ trả lời:** Khi currency đã bị xóa khỏi cấu hình, group nào phải được lưu và dùng lại cho phase tiếp theo: group tại thời điểm mua, tại phase trước, hay group khác?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Tạo tài khoản Funded với đồng tiền của Phase 1. Làm rõ group cần dùng khi mất cấu hình.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-10](#q-10) Group nào? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 43 ---
@@ -2466,20 +2259,13 @@ funded phase.
 
 <a id="ac-12-03"></a>
 
-#### **AC-12-03 — Chứng chỉ**
+#### AC-12-03 — Chứng chỉ
 
-**Nguồn:** mục FRD 7.12.4; [trang 43](../../FRD_Package%20with%20multi%20currency.pdf#page=43), [trang 44](../../FRD_Package%20with%20multi%20currency.pdf#page=44).
-**Diễn giải:** Điều chỉnh dữ liệu tiền/currency trên certificate theo từng giai đoạn.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.12.4 · Trang [43](../../FRD_Package%20with%20multi%20currency.pdf#page=43), [44](../../FRD_Package%20with%20multi%20currency.pdf#page=44) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Đưa đơn vị số dư vào chứng chỉ Phase 1 và Funded.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 43 ---
@@ -2495,19 +2281,13 @@ successfully FRD_WMT_Certificates_1.0.docx
 
 <a id="ac-12-04"></a>
 
-#### **AC-12-04 — E-contract DocuSeal**
+#### AC-12-04 — E-contract DocuSeal
 
-**Nguồn:** mục FRD 7.12.4; [trang 44](../../FRD_Package%20with%20multi%20currency.pdf#page=44).
-**Diễn giải:** Truyền hoặc hiển thị one-time fee và initial balance cùng currency trên e-contract.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.12.4 · Trang [44](../../FRD_Package%20with%20multi%20currency.pdf#page=44) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Ghi One-time Fee và Initial Balance kèm mã tiền trong hợp đồng Funded.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 44 ---
@@ -2519,19 +2299,13 @@ FRD_DocuSeal-1.0.
 
 <a id="ac-12-05"></a>
 
-#### **AC-12-05 — Email**
+#### AC-12-05 — Email
 
-**Nguồn:** mục FRD 7.12.4; [trang 44](../../FRD_Package%20with%20multi%20currency.pdf#page=44).
-**Diễn giải:** Cập nhật nội dung hoặc định dạng tiền trong các email được FRD liệt kê.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.12.4 · Trang [44](../../FRD_Package%20with%20multi%20currency.pdf#page=44) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Đối chiếu đơn vị của số dư ban đầu trong từng mẫu email 1-Phase được nêu.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 44 ---
@@ -2549,26 +2323,23 @@ Phase Challenge package that are sent for the 1-Phase Challenge trading
 accounts (TSE000005 – TSE0000015, TSE0000019, TSE0000021)
 ~~~
 
-### 13. [2-Phase Challenge] Request a Refund
+<a id="topic-13"></a>
 
-Refund 2-Phase quy đổi challenge fee và profit share sang USD; công thức funded kết hợp lợi nhuận của phase 1 và phase 2.
+### 13. Hoàn tiền 2-Phase
+
+**User story 7.13.1** · [trang 45](../../FRD_Package%20with%20multi%20currency.pdf#page=45)
+
+> As a customer, I want to request a refund for my 2-Phase Challenge package, so that I can recover my payment when I meet the refund eligibility requirements.
 
 <a id="ac-13-01"></a>
 
-#### **AC-13-01 — Request a refund for phase 2**
+#### AC-13-01 — Request a refund for phase 2
 
-**Nguồn:** mục FRD 7.13.4.1; [trang 45](../../FRD_Package%20with%20multi%20currency.pdf#page=45).
-**Diễn giải:** Refund 2-Phase quy đổi challenge fee và profit share sang USD; công thức funded kết hợp lợi nhuận của phase 1 và phase 2. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.13.4.1 · Trang [45](../../FRD_Package%20with%20multi%20currency.pdf#page=45) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Phí hoàn cho Phase 2 bằng Checkout amount USD nhân tỷ lệ hoàn của tài khoản.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 45 ---
@@ -2586,23 +2357,15 @@ o Unit: USD
 
 <a id="ac-13-02"></a>
 
-#### **AC-13-02 — Request a refund for funded account**
+#### AC-13-02 — Request a refund for funded account
 
-**Nguồn:** mục FRD 7.13.4.2; [trang 45](../../FRD_Package%20with%20multi%20currency.pdf#page=45), [trang 46](../../FRD_Package%20with%20multi%20currency.pdf#page=46), [trang 47](../../FRD_Package%20with%20multi%20currency.pdf#page=47).
-**Diễn giải:** Refund 2-Phase quy đổi challenge fee và profit share sang USD; công thức funded kết hợp lợi nhuận của phase 1 và phase 2. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.13.4.2 · Trang [45](../../FRD_Package%20with%20multi%20currency.pdf#page=45), [46](../../FRD_Package%20with%20multi%20currency.pdf#page=46), [47](../../FRD_Package%20with%20multi%20currency.pdf#page=47) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Tổng hoàn có hai thành phần. Phần lợi nhuận của hai pha được cộng trước khi đổi sang USD.
 
-> **Sơ đồ nguồn:** Chuyển tả từ sơ đồ trang 47: Profit Share (USD) = (Rate₁ × Profit₁ + Rate₂ × Profit₂) ÷ Currency Rate. Ví dụ trong hình: 80% × 1.000 EUR + 90% × 500 EUR = 1.250 EUR; tỷ giá 0,92; 1.250 ÷ 0,92 = 1.358,70 USD. Hình chỉ mô tả phần Profit Share, không phải toàn bộ Refund Amount.
+> **PDF** · Trang 47 chỉ có hình. Hai pha đóng góp 80% × 1.000 EUR và 90% × 500 EUR. Tổng 1.250 EUR ÷ 0,92 ≈ 1.358,70 USD là Profit Share. Chú thích “Final amount refunded” có thể khiến người đọc bỏ sót phí hoàn tại trang 46. Đối chiếu “Check amount USD” với “Checkout amount USD” ở trang 45.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-11](#q-11) Bản FRD nào? · [Q-16](#q-16) Hoàn khoản nào?
 
 ~~~text
 --- Trang 45 ---
@@ -2628,27 +2391,23 @@ o If currency of trading account is USD, Currency rate = 1
 o Unit: USD
 ~~~
 
-### 14. [1-Phase Challenge] Request a Refund
+<a id="topic-14"></a>
 
-Refund 1-Phase tính challenge fee và profit share theo USD; điều kiện mục tiêu vẫn theo currency tài khoản.
+### 14. Hoàn tiền 1-Phase
+
+**User story 7.14.1** · [trang 48](../../FRD_Package%20with%20multi%20currency.pdf#page=48)
+
+> As a customer, I want to request a refund for my 1-Phase Challenge package, so that I can recover my payment when I meet the refund eligibility requirements.
 
 <a id="ac-14-01"></a>
 
-#### **AC-14-01 — Request a refund for phase 1**
+#### AC-14-01 — Request a refund for phase 1
 
-**Nguồn:** mục FRD 7.14.5; [trang 48](../../FRD_Package%20with%20multi%20currency.pdf#page=48).
-**Diễn giải:** Refund 1-Phase tính challenge fee và profit share theo USD; điều kiện mục tiêu vẫn theo currency tài khoản. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.14.5 · Trang [48](../../FRD_Package%20with%20multi%20currency.pdf#page=48) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Tiền hoàn ở Phase 1 chỉ gồm Challenge Fee tính theo USD.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 48 ---
@@ -2668,21 +2427,13 @@ USD in User story [1-Phase Challenge] Checkout with multicurrency package
 
 <a id="ac-14-02"></a>
 
-#### **AC-14-02 — View Challenge Refund Information**
+#### AC-14-02 — View Challenge Refund Information
 
-**Nguồn:** mục FRD 7.14.6; [trang 48](../../FRD_Package%20with%20multi%20currency.pdf#page=48), [trang 49](../../FRD_Package%20with%20multi%20currency.pdf#page=49).
-**Diễn giải:** Refund 1-Phase tính challenge fee và profit share theo USD; điều kiện mục tiêu vẫn theo currency tài khoản. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.14.6 · Trang [48](../../FRD_Package%20with%20multi%20currency.pdf#page=48), [49](../../FRD_Package%20with%20multi%20currency.pdf#page=49) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Đọc ngưỡng và kết quả theo đồng tiền tài khoản. Phần phí và lợi nhuận hoàn dùng USD.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 48 ---
@@ -2707,21 +2458,13 @@ amount is calculated in the currency of the trading account.
 
 <a id="ac-14-03"></a>
 
-#### **AC-14-03 — Request a refund for funded account**
+#### AC-14-03 — Request a refund for funded account
 
-**Nguồn:** mục FRD 7.14.7; [trang 49](../../FRD_Package%20with%20multi%20currency.pdf#page=49).
-**Diễn giải:** Refund 1-Phase tính challenge fee và profit share theo USD; điều kiện mục tiêu vẫn theo currency tài khoản. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.14.7 · Trang [49](../../FRD_Package%20with%20multi%20currency.pdf#page=49) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Khi lên Funded, cộng Challenge Fee với Profit Share của một pha, cùng đơn vị USD.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 49 ---
@@ -2741,25 +2484,25 @@ Share
 ◦ Unit: USD
 ~~~
 
-### 15. WeTrader – Account detail for multi-currency
+<a id="topic-15"></a>
 
-WeTrader list và account detail thể hiện currency của tài khoản trong balance, chart, objective, trading history và statistics.
+### 15. WeTrader · Chi tiết tài khoản
+
+**User story 7.15.1** · [trang 50](../../FRD_Package%20with%20multi%20currency.pdf#page=50)
+
+> As an Admin, I want to view the WeTrader account details for each supported currency, so that I can manage and review account information accurately across multiple currencies.
 
 <a id="ac-15-01"></a>
 
-#### **AC-15-01 — AC chung**
+#### AC-15-01 — Số dư, biểu đồ và lịch sử WeTrader
 
-**Nguồn:** mục FRD 7.15.4; [trang 50](../../FRD_Package%20with%20multi%20currency.pdf#page=50), [trang 51](../../FRD_Package%20with%20multi%20currency.pdf#page=51).
-**Diễn giải:** WeTrader list và account detail thể hiện currency của tài khoản trong balance, chart, objective, trading history và statistics.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.15.4 · Trang [50](../../FRD_Package%20with%20multi%20currency.pdf#page=50), [51](../../FRD_Package%20with%20multi%20currency.pdf#page=51) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Cập nhật số dư, biểu đồ, mục tiêu, lịch sử và thống kê theo đồng tiền của tài khoản WeTrader.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · Trang 51 minh họa tooltip “Balance: 88,256.65 EUR”. Ảnh Initial Balance dùng “$30,000” trong khi mô tả yêu cầu [Initial Balance] [Currency], ví dụ 10,000 USD. Chưa chốt cách hiển thị ký hiệu hay mã.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-15](#q-15) Định dạng số dư?
 
 ~~~text
 --- Trang 50 ---
@@ -2792,26 +2535,23 @@ currency of this trading account.
 (Phase 1 and Funded Account).
 ~~~
 
-### 16. Profit Request with multi-currency
+<a id="topic-16"></a>
 
-Profit request hiển thị số tiền theo currency tài khoản, tính quy đổi USD và giải thích rằng tiền vào ví được thanh toán bằng USD.
+### 16. Yêu cầu lợi nhuận của trader
+
+**User story 7.16.1** · [trang 52](../../FRD_Package%20with%20multi%20currency.pdf#page=52)
+
+> As a customer, I want to submit a Profit Request in the currency of my trading account, so that I can receive my profit based on the supported currency of my account.
 
 <a id="ac-16-01"></a>
 
-#### **AC-16-01 — AC chung**
+#### AC-16-01 — Phạm vi tài khoản yêu cầu lợi nhuận
 
-**Nguồn:** mục FRD 7.16.4; [trang 52](../../FRD_Package%20with%20multi%20currency.pdf#page=52).
-**Diễn giải:** Đây là phạm vi áp dụng cho các AC cùng chủ đề, không phải một tiêu chí độc lập: Apply for the trading accounts of 1-Phase Challenge the same as 2-Phase Challenge.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.16.4 · Trang [52](../../FRD_Package%20with%20multi%20currency.pdf#page=52) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-04](#q-04) — **Chờ trả lời:** Tooltip nói currency đã chọn áp dụng cho payouts: có phải chỉ số tiền tham chiếu được hiển thị theo currency tài khoản, còn tiền thực trả vào ví luôn là USD?
+Phạm vi áp dụng gồm tài khoản 1-Phase theo cùng cách xử lý với 2-Phase.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-04](#q-04) Payout dùng tiền gì?
 
 ~~~text
 --- Trang 52 ---
@@ -2820,20 +2560,13 @@ Apply for the trading accounts of 1-Phase Challenge the same as 2-Phase Challeng
 
 <a id="ac-16-02"></a>
 
-#### **AC-16-02 — Profit request > Profit Request list**
+#### AC-16-02 — Profit request > Profit Request list
 
-**Nguồn:** mục FRD 7.16.4.1; [trang 53](../../FRD_Package%20with%20multi%20currency.pdf#page=53).
-**Diễn giải:** Profit request hiển thị số tiền theo currency tài khoản, tính quy đổi USD và giải thích rằng tiền vào ví được thanh toán bằng USD. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.16.4.1 · Trang [53](../../FRD_Package%20with%20multi%20currency.pdf#page=53) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-04](#q-04) — **Chờ trả lời:** Tooltip nói currency đã chọn áp dụng cho payouts: có phải chỉ số tiền tham chiếu được hiển thị theo currency tài khoản, còn tiền thực trả vào ví luôn là USD?
+Bỏ USD cố định ở tiêu đề. Gắn đơn vị tiền vào số tiền và lợi nhuận ròng của từng dòng.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-04](#q-04) Payout dùng tiền gì?
 
 ~~~text
 --- Trang 53 ---
@@ -2850,20 +2583,13 @@ o Data change from [Net Profit to Receive] to [Net Profit to Receive]
 
 <a id="ac-16-03"></a>
 
-#### **AC-16-03 — Profit request > Quest**
+#### AC-16-03 — Profit request > Quest
 
-**Nguồn:** mục FRD 7.16.4.2; [trang 53](../../FRD_Package%20with%20multi%20currency.pdf#page=53).
-**Diễn giải:** Profit request hiển thị số tiền theo currency tài khoản, tính quy đổi USD và giải thích rằng tiền vào ví được thanh toán bằng USD. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.16.4.2 · Trang [53](../../FRD_Package%20with%20multi%20currency.pdf#page=53) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-04](#q-04) — **Chờ trả lời:** Tooltip nói currency đã chọn áp dụng cho payouts: có phải chỉ số tiền tham chiếu được hiển thị theo currency tài khoản, còn tiền thực trả vào ví luôn là USD?
+Đổi nhãn Net Profit to Receive và hiển thị đơn vị trong danh sách Quest.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-04](#q-04) Payout dùng tiền gì?
 
 ~~~text
 --- Trang 53 ---
@@ -2877,22 +2603,13 @@ o Data change from [Net Profit to Receive] to [Net Profit to Receive]
 
 <a id="ac-16-04"></a>
 
-#### **AC-16-04 — Submit profit request**
+#### AC-16-04 — Submit profit request
 
-**Nguồn:** mục FRD 7.16.4.3; [trang 53](../../FRD_Package%20with%20multi%20currency.pdf#page=53), [trang 54](../../FRD_Package%20with%20multi%20currency.pdf#page=54).
-**Diễn giải:** Profit request hiển thị số tiền theo currency tài khoản, tính quy đổi USD và giải thích rằng tiền vào ví được thanh toán bằng USD. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.16.4.3 · Trang [53](../../FRD_Package%20with%20multi%20currency.pdf#page=53), [54](../../FRD_Package%20with%20multi%20currency.pdf#page=54) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-04](#q-04) — **Chờ trả lời:** Tooltip nói currency đã chọn áp dụng cho payouts: có phải chỉ số tiền tham chiếu được hiển thị theo currency tài khoản, còn tiền thực trả vào ví luôn là USD?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Kiểm tra ngưỡng trước khi hiển thị lợi nhuận. Tính phần được nhận và đối chiếu số quy đổi USD.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-04](#q-04) Payout dùng tiền gì? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 53 ---
@@ -2924,22 +2641,13 @@ display this field when currency of trading account # USD)
 
 <a id="ac-16-05"></a>
 
-#### **AC-16-05 — Confirm the Net Profit receive**
+#### AC-16-05 — Confirm the Net Profit receive
 
-**Nguồn:** mục FRD 7.16.4.4; [trang 54](../../FRD_Package%20with%20multi%20currency.pdf#page=54).
-**Diễn giải:** Popup xác nhận hiển thị net profit; nếu tài khoản không phải USD, hiển thị thêm số quy đổi USD.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.16.4.4 · Trang [54](../../FRD_Package%20with%20multi%20currency.pdf#page=54) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-04](#q-04) — **Chờ trả lời:** Tooltip nói currency đã chọn áp dụng cho payouts: có phải chỉ số tiền tham chiếu được hiển thị theo currency tài khoản, còn tiền thực trả vào ví luôn là USD?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Xác nhận Net Profit cùng số quy đổi USD nếu tài khoản dùng đồng tiền khác.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-04](#q-04) Payout dùng tiền gì? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 54 ---
@@ -2956,26 +2664,25 @@ Profit to Receive] USD. Do you agree with this Net profit?”
 Profit to Receive] USD. Do you agree with this Net profit?”
 ~~~
 
-### 17. Currency List
+<a id="topic-17"></a>
 
-Back Office quản lý currency, thứ tự, trạng thái, phạm vi hiển thị, điều kiện thêm/xóa và xử lý currency đang được sử dụng.
+### 17. Danh sách tiền tệ
+
+**User story 7.17.1** · [trang 54](../../FRD_Package%20with%20multi%20currency.pdf#page=54)
+
+> As an administrator, I want to view currency so that I can adjust currency that trading account can use
 
 <a id="ac-17-01"></a>
 
-#### **AC-17-01 — Display Currency List**
+#### AC-17-01 — Display Currency List
 
-**Nguồn:** mục FRD 7.17.5.1; [trang 55](../../FRD_Package%20with%20multi%20currency.pdf#page=55).
-**Diễn giải:** Admin xem currency, trạng thái, các toggle hiển thị và thay đổi thứ tự; thứ tự cần được lưu.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.17.5.1 · Trang [55](../../FRD_Package%20with%20multi%20currency.pdf#page=55), [56](../../FRD_Package%20with%20multi%20currency.pdf#page=56), [57](../../FRD_Package%20with%20multi%20currency.pdf#page=57), [54](../../FRD_Package%20with%20multi%20currency.pdf#page=54) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Hiển thị mã, tên, thứ tự và hai tùy chọn hiển thị trên MT5 và cTrader. Lưu thứ tự khi kéo thả.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · Trang 55 gạch dòng “Status: Displays a toggle to enable or disable the currency.” Hai dòng kế tiếp là Display on Trading capital và Display on Customized package.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào? · [Q-14](#q-14) ACTIVE cấp nào?
 
 ~~~text
 --- Trang 55 ---
@@ -3001,19 +2708,15 @@ No. Order.
 
 <a id="ac-17-02"></a>
 
-#### **AC-17-02 — Add new currency**
+#### AC-17-02 — Add new currency
 
-**Nguồn:** mục FRD 7.17.5.2; [trang 55](../../FRD_Package%20with%20multi%20currency.pdf#page=55), [trang 56](../../FRD_Package%20with%20multi%20currency.pdf#page=56).
-**Diễn giải:** Back Office quản lý currency, thứ tự, trạng thái, phạm vi hiển thị, điều kiện thêm/xóa và xử lý currency đang được sử dụng. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.17.5.2 · Trang [55](../../FRD_Package%20with%20multi%20currency.pdf#page=55), [56](../../FRD_Package%20with%20multi%20currency.pdf#page=56), [57](../../FRD_Package%20with%20multi%20currency.pdf#page=57) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Thêm đồng tiền chưa có trong danh sách. Kiểm tra tỷ giá với đồng tiền khác USD và giá trị của từng công tắc.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · “Active check box: Default Check” cuối trang 55 và câu điều kiện “If the currency is active status, it will be displayed in the currency list of the customized package on the client page” đầu trang 56 bị gạch. Hai công tắc hiển thị được mô tả mặc định ON. Kiểm tra riêng Active ở cấp gói.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-14](#q-14) ACTIVE cấp nào?
 
 ~~~text
 --- Trang 55 ---
@@ -3058,20 +2761,15 @@ o Cancel button: Click on this button to cancel the addition
 
 <a id="ac-17-03"></a>
 
-#### **AC-17-03 — Enable/Disable Currency**
+#### AC-17-03 — Enable/Disable Currency
 
-**Nguồn:** mục FRD 7.17.5.3; [trang 57](../../FRD_Package%20with%20multi%20currency.pdf#page=57).
-**Diễn giải:** Back Office quản lý currency, thứ tự, trạng thái, phạm vi hiển thị, điều kiện thêm/xóa và xử lý currency đang được sử dụng. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.17.5.3 · Trang [57](../../FRD_Package%20with%20multi%20currency.pdf#page=57), [55](../../FRD_Package%20with%20multi%20currency.pdf#page=55), [56](../../FRD_Package%20with%20multi%20currency.pdf#page=56) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-08](#q-08) — **Chờ trả lời:** USD có phải luôn bật cả hai toggle hiển thị không? Giao dịch được xem là pending từ thời điểm nào để vẫn xử lý khi currency bị disable hoặc xóa?
+Đối chiếu luồng xác nhận và hủy thay đổi theo từng màn hình được chọn.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · Phần “New update” nêu hai công tắc hiển thị. Phần “Old content” mô tả một Status toggle. Tránh triển khai đồng thời cả hai phiên bản.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-08](#q-08) Giao dịch dở dang? · [Q-14](#q-14) ACTIVE cấp nào?
 
 ~~~text
 --- Trang 57 ---
@@ -3107,20 +2805,13 @@ o If Admin clicks Cancel:
 
 <a id="ac-17-04"></a>
 
-#### **AC-17-04 — Currency in Use**
+#### AC-17-04 — Currency in Use
 
-**Nguồn:** mục FRD 7.17.5.4; [trang 57](../../FRD_Package%20with%20multi%20currency.pdf#page=57), [trang 58](../../FRD_Package%20with%20multi%20currency.pdf#page=58).
-**Diễn giải:** Phân biệt giao dịch đang pending với người dùng chưa checkout khi currency bị disable hoặc xóa.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.17.5.4 · Trang [57](../../FRD_Package%20with%20multi%20currency.pdf#page=57), [58](../../FRD_Package%20with%20multi%20currency.pdf#page=58) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-08](#q-08) — **Chờ trả lời:** USD có phải luôn bật cả hai toggle hiển thị không? Giao dịch được xem là pending từ thời điểm nào để vẫn xử lý khi currency bị disable hoặc xóa?
+Phân biệt giao dịch đang chờ với lượt checkout mới sau khi tắt hoặc xóa một đồng tiền.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-08](#q-08) Giao dịch dở dang?
 
 ~~~text
 --- Trang 57 ---
@@ -3134,20 +2825,13 @@ currently unavailable, please reload page to update your selection”
 
 <a id="ac-17-05"></a>
 
-#### **AC-17-05 — Default / Required Currency**
+#### AC-17-05 — Default / Required Currency
 
-**Nguồn:** mục FRD 7.17.5.4.1; [trang 59](../../FRD_Package%20with%20multi%20currency.pdf#page=59).
-**Diễn giải:** Bảo vệ currency mặc định/bắt buộc và xử lý đặc biệt với USD; ý nghĩa các toggle cần xác nhận.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.17.5.4.1 · Trang [59](../../FRD_Package%20with%20multi%20currency.pdf#page=59) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-08](#q-08) — **Chờ trả lời:** USD có phải luôn bật cả hai toggle hiển thị không? Giao dịch được xem là pending từ thời điểm nào để vẫn xử lý khi currency bị disable hoặc xóa?
+Chặn thao tác với đồng tiền bắt buộc. Câu mô tả về hai công tắc USD cần BA làm rõ.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-08](#q-08) Giao dịch dở dang?
 
 ~~~text
 --- Trang 59 ---
@@ -3160,20 +2844,13 @@ Customized package.
 
 <a id="ac-17-06"></a>
 
-#### **AC-17-06 — Delete currency**
+#### AC-17-06 — Delete currency
 
-**Nguồn:** mục FRD 7.17.5.5; [trang 59](../../FRD_Package%20with%20multi%20currency.pdf#page=59).
-**Diễn giải:** Hỏi xác nhận xóa và chặn nếu currency đang nằm trong Supported Currency của package.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.17.5.5 · Trang [59](../../FRD_Package%20with%20multi%20currency.pdf#page=59) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-08](#q-08) — **Chờ trả lời:** USD có phải luôn bật cả hai toggle hiển thị không? Giao dịch được xem là pending từ thời điểm nào để vẫn xử lý khi currency bị disable hoặc xóa?
+Xác nhận trước khi xóa. Kiểm tra đồng tiền có còn trong Supported Currency của gói hay không.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-08](#q-08) Giao dịch dở dang?
 
 ~~~text
 --- Trang 59 ---
@@ -3199,26 +2876,23 @@ deactivating the currency instead of deleting it.”
 ▪ Display the toast message: "The currency has been deleted successfully”
 ~~~
 
-### 18. Currency Rate list
+<a id="topic-18"></a>
 
-Back Office quản lý tỷ giá thủ công: USD sang currency bằng phép nhân, tỷ giá hợp lệ lớn hơn 0 đến 100.000, tối đa 4 chữ số thập phân; USD có tỷ giá cố định 1.
+### 18. Quản lý tỷ giá
+
+**User story 7.18.1** · [trang 59](../../FRD_Package%20with%20multi%20currency.pdf#page=59)
+
+> As an Admin, I want to view and manage the currency rate list, so that I can maintain accurate exchange rates for supported currencies.
 
 <a id="ac-18-01"></a>
 
-#### **AC-18-01 — Display Currency Rate list**
+#### AC-18-01 — Display Currency Rate list
 
-**Nguồn:** mục FRD 7.18.4.1; [trang 60](../../FRD_Package%20with%20multi%20currency.pdf#page=60).
-**Diễn giải:** Back Office quản lý tỷ giá thủ công: USD sang currency bằng phép nhân, tỷ giá hợp lệ lớn hơn 0 đến 100.000, tối đa 4 chữ số thập phân; USD có tỷ giá cố định 1. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.18.4.1 · Trang [60](../../FRD_Package%20with%20multi%20currency.pdf#page=60), [59](../../FRD_Package%20with%20multi%20currency.pdf#page=59) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
+Hiển thị danh sách tỷ giá. Quy đổi từ USD bằng cách nhân tỷ giá của đồng tiền đích.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn?
 
 ~~~text
 --- Trang 60 ---
@@ -3241,20 +2915,13 @@ o Conversion formula:
 
 <a id="ac-18-02"></a>
 
-#### **AC-18-02 — Search and filter**
+#### AC-18-02 — Search and filter
 
-**Nguồn:** mục FRD 7.18.4.2; [trang 60](../../FRD_Package%20with%20multi%20currency.pdf#page=60), [trang 61](../../FRD_Package%20with%20multi%20currency.pdf#page=61).
-**Diễn giải:** Áp dụng các cột tìm kiếm/bộ lọc được nêu; quy tắc chung được tham chiếu trong nguồn.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.18.4.2 · Trang [60](../../FRD_Package%20with%20multi%20currency.pdf#page=60), [61](../../FRD_Package%20with%20multi%20currency.pdf#page=61) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
+Tìm theo mã, tên hoặc tỷ giá và lọc theo ngày cập nhật.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn?
 
 ~~~text
 --- Trang 60 ---
@@ -3271,20 +2938,13 @@ Apply the standard Search & Filter rules as defined here: Search & Filter
 
 <a id="ac-18-03"></a>
 
-#### **AC-18-03 — Add New Currency Rate**
+#### AC-18-03 — Add New Currency Rate
 
-**Nguồn:** mục FRD 7.18.4.3; [trang 61](../../FRD_Package%20with%20multi%20currency.pdf#page=61), [trang 62](../../FRD_Package%20with%20multi%20currency.pdf#page=62).
-**Diễn giải:** Admin nhập currency/rate và cờ SVG; áp dụng required, giới hạn kích thước, chữ số thập phân và khoảng giá trị theo FRD.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.18.4.3 · Trang [61](../../FRD_Package%20with%20multi%20currency.pdf#page=61), [62](../../FRD_Package%20with%20multi%20currency.pdf#page=62) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
+Ẩn USD khi thêm mới. Kiểm tra cờ SVG tối đa 5 MB và tỷ giá lớn hơn 0, tối đa 100.000 với tối đa bốn số lẻ.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn?
 
 ~~~text
 --- Trang 61 ---
@@ -3340,20 +3000,13 @@ o Cancel button: Click on this button to cancel the addition
 
 <a id="ac-18-04"></a>
 
-#### **AC-18-04 — View/Edit Currency Rate Detail**
+#### AC-18-04 — View/Edit Currency Rate Detail
 
-**Nguồn:** mục FRD 7.18.4.4; [trang 62](../../FRD_Package%20with%20multi%20currency.pdf#page=62), [trang 63](../../FRD_Package%20with%20multi%20currency.pdf#page=63).
-**Diễn giải:** Back Office quản lý tỷ giá thủ công: USD sang currency bằng phép nhân, tỷ giá hợp lệ lớn hơn 0 đến 100.000, tối đa 4 chữ số thập phân; USD có tỷ giá cố định 1. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.18.4.4 · Trang [62](../../FRD_Package%20with%20multi%20currency.pdf#page=62), [63](../../FRD_Package%20with%20multi%20currency.pdf#page=63) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
+Lưu người và thời điểm cập nhật. Riêng USD chỉ cho sửa cờ và giữ tỷ giá bằng 1.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn?
 
 ~~~text
 --- Trang 62 ---
@@ -3375,25 +3028,23 @@ o Updated By is updated to the account that performed the update.
 − For record of currency USD, only edit field Flag, hard code Currency Rate = 1
 ~~~
 
-### 19. [Instant_Package] List currency for instant package
+<a id="topic-19"></a>
 
-Admin cấu hình Supported Currency và group cho package Instant, lưu cùng package; package cũ được gán USD và group hiện hữu.
+### 19. Tiền tệ của gói Instant
+
+**User story 7.19.1** · [trang 63](../../FRD_Package%20with%20multi%20currency.pdf#page=63)
+
+> As an Admin, I want to view and manage the list of supported currencies for Instant Packages, so that I can configure which currencies are available for Instant Package transactions.
 
 <a id="ac-19-01"></a>
 
-#### **AC-19-01 — View supported currency**
+#### AC-19-01 — View supported currency
 
-**Nguồn:** mục FRD 7.19.4.1; [trang 63](../../FRD_Package%20with%20multi%20currency.pdf#page=63), [trang 64](../../FRD_Package%20with%20multi%20currency.pdf#page=64).
-**Diễn giải:** Hiển thị danh sách currency, group, status và thao tác detail của package.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.19.4.1 · Trang [63](../../FRD_Package%20with%20multi%20currency.pdf#page=63), [64](../../FRD_Package%20with%20multi%20currency.pdf#page=64) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Hiển thị Supported Currency khi thêm hoặc sửa gói. Đặt mục mới thêm lên trước.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 63 ---
@@ -3415,21 +3066,15 @@ Currency section with the following information:
 
 <a id="ac-19-02"></a>
 
-#### **AC-19-02 — Add new currency for package**
+#### AC-19-02 — Add new currency for package
 
-**Nguồn:** mục FRD 7.19.4.2; [trang 64](../../FRD_Package%20with%20multi%20currency.pdf#page=64), [trang 65](../../FRD_Package%20with%20multi%20currency.pdf#page=65).
-**Diễn giải:** Chọn currency và group phù hợp; kiểm tra required, trùng currency và thiếu tỷ giá trước khi thêm.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.19.4.2 · Trang [64](../../FRD_Package%20with%20multi%20currency.pdf#page=64), [65](../../FRD_Package%20with%20multi%20currency.pdf#page=65), [55](../../FRD_Package%20with%20multi%20currency.pdf#page=55) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-09](#q-09) — **Chờ trả lời:** Khi Add Currency cho package, “create a record” là tạo bản nháp trong FE hay ghi DB ngay? Việc Edit FE-only chỉ được persist khi Save package đúng không?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Chọn đồng tiền, group tương ứng và trạng thái tại cấp gói. Làm rõ thời điểm tạo bản ghi.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · Active ở cấp Supported Currency có phạm vi riêng. Phần bị gạch tại Currency List trên trang 55 không đủ căn cứ để bỏ trường này.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-09](#q-09) Lưu khi nào? · [Q-11](#q-11) Bản FRD nào? · [Q-14](#q-14) ACTIVE cấp nào?
 
 ~~~text
 --- Trang 64 ---
@@ -3470,20 +3115,13 @@ o Cancel button: Click on this button to cancel the addition
 
 <a id="ac-19-03"></a>
 
-#### **AC-19-03 — Edit currency for package**
+#### AC-19-03 — Edit currency for package
 
-**Nguồn:** mục FRD 7.19.4.3; [trang 65](../../FRD_Package%20with%20multi%20currency.pdf#page=65).
-**Diễn giải:** Cho sửa cấu hình currency của package; AC ghi trạng thái chỉnh trên FE trước khi lưu package.
-**Lớp đề xuất:** FE — **Cần User xác nhận**.
-- **FE:** Chỉnh dữ liệu bản nháp trên FE theo mô tả; xem Q-09 về thời điểm lưu.
-- **Backend:** Không suy ra ghi DB ngay từ AC Edit FE-only.
-- **Internal Service:** Chưa thấy yêu cầu trực tiếp.
+§7.19.4.3 · Trang [65](../../FRD_Package%20with%20multi%20currency.pdf#page=65) · **FE**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-09](#q-09) — **Chờ trả lời:** Khi Add Currency cho package, “create a record” là tạo bản nháp trong FE hay ghi DB ngay? Việc Edit FE-only chỉ được persist khi Save package đúng không?
+Giữ phần sửa ở FE theo mô tả. Kiểm tra dữ liệu được ghi khi lưu gói.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-09](#q-09) Lưu khi nào?
 
 ~~~text
 --- Trang 65 ---
@@ -3506,20 +3144,13 @@ o Cancel button: Click on this button to cancel the addition
 
 <a id="ac-19-04"></a>
 
-#### **AC-19-04 — Save the package**
+#### AC-19-04 — Save the package
 
-**Nguồn:** mục FRD 7.19.4.4; [trang 65](../../FRD_Package%20with%20multi%20currency.pdf#page=65), [trang 66](../../FRD_Package%20with%20multi%20currency.pdf#page=66).
-**Diễn giải:** Lưu package cùng Supported Currency khi có tối thiểu một currency ACTIVE; nếu không, hiển thị lỗi quy định.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.19.4.4 · Trang [65](../../FRD_Package%20with%20multi%20currency.pdf#page=65), [66](../../FRD_Package%20with%20multi%20currency.pdf#page=66) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-09](#q-09) — **Chờ trả lời:** Khi Add Currency cho package, “create a record” là tạo bản nháp trong FE hay ghi DB ngay? Việc Edit FE-only chỉ được persist khi Save package đúng không?
+Yêu cầu ít nhất một đồng tiền ACTIVE trước khi ghi cấu hình cùng gói.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-09](#q-09) Lưu khi nào?
 
 ~~~text
 --- Trang 65 ---
@@ -3534,19 +3165,13 @@ Currency configuration.
 
 <a id="ac-19-05"></a>
 
-#### **AC-19-05 — Default**
+#### AC-19-05 — Default
 
-**Nguồn:** mục FRD 7.19.4.5; [trang 66](../../FRD_Package%20with%20multi%20currency.pdf#page=66).
-**Diễn giải:** Package mới có danh sách trống; package cũ được gán USD, group hiện tại và trạng thái Active như FRD.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.19.4.5 · Trang [66](../../FRD_Package%20with%20multi%20currency.pdf#page=66) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Gói mới có bảng trống. Gói có sẵn nhận USD, group hiện tại và trạng thái Active theo điều kiện chuyển đổi.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 66 ---
@@ -3565,19 +3190,13 @@ edit them without the "At least 1 currency setup for a package" error
 
 <a id="ac-19-06"></a>
 
-#### **AC-19-06 — Related impact**
+#### AC-19-06 — Related impact
 
-**Nguồn:** mục FRD 7.19.5; [trang 67](../../FRD_Package%20with%20multi%20currency.pdf#page=67).
-**Diễn giải:** Admin cấu hình Supported Currency và group cho package Instant, lưu cùng package; package cũ được gán USD và group hiện hữu. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE — **Cần User xác nhận**.
-- **FE:** Ẩn hoặc đổi nhãn/đơn vị tại màn package như FRD mô tả.
-- **Backend:** Nguồn dữ liệu và thay đổi API chưa được xác minh.
-- **Internal Service:** Chưa thấy yêu cầu trực tiếp.
+§7.19.5 · Trang [67](../../FRD_Package%20with%20multi%20currency.pdf#page=67) · **FE**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Ẩn trường Group chung trong màn hình thêm và sửa gói.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 67 ---
@@ -3585,25 +3204,23 @@ edit them without the "At least 1 currency setup for a package" error
 - Hide field Group in Package detail (both Add Package and Edit Package views)
 ~~~
 
-### 20. [2-Phase Challenge_Package] List currency for 2-Phase challenge package
+<a id="topic-20"></a>
 
-Áp dụng cấu hình Supported Currency và xử lý package cũ tương tự cho 2-Phase Challenge.
+### 20. Tiền tệ của gói 2-Phase
+
+**User story 7.20.1** · [trang 67](../../FRD_Package%20with%20multi%20currency.pdf#page=67)
+
+> As an Admin, I want to view and manage the list of supported currencies for 2-Phase Challenge Packages, so that I can configure which currencies are available for 2-Phase Challenge Package transactions.
 
 <a id="ac-20-01"></a>
 
-#### **AC-20-01 — View supported currency**
+#### AC-20-01 — View supported currency
 
-**Nguồn:** mục FRD 7.20.4.1; [trang 67](../../FRD_Package%20with%20multi%20currency.pdf#page=67).
-**Diễn giải:** Hiển thị danh sách currency, group, status và thao tác detail của package.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.20.4.1 · Trang [67](../../FRD_Package%20with%20multi%20currency.pdf#page=67) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Hiển thị Supported Currency khi thêm hoặc sửa gói. Đặt mục mới thêm lên trước.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 67 ---
@@ -3624,21 +3241,15 @@ Currency section with the following information:
 
 <a id="ac-20-02"></a>
 
-#### **AC-20-02 — Add new currency for package**
+#### AC-20-02 — Add new currency for package
 
-**Nguồn:** mục FRD 7.20.4.2; [trang 68](../../FRD_Package%20with%20multi%20currency.pdf#page=68), [trang 69](../../FRD_Package%20with%20multi%20currency.pdf#page=69).
-**Diễn giải:** Chọn currency và group phù hợp; kiểm tra required, trùng currency và thiếu tỷ giá trước khi thêm.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.20.4.2 · Trang [68](../../FRD_Package%20with%20multi%20currency.pdf#page=68), [69](../../FRD_Package%20with%20multi%20currency.pdf#page=69), [55](../../FRD_Package%20with%20multi%20currency.pdf#page=55) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-09](#q-09) — **Chờ trả lời:** Khi Add Currency cho package, “create a record” là tạo bản nháp trong FE hay ghi DB ngay? Việc Edit FE-only chỉ được persist khi Save package đúng không?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Chọn đồng tiền, group tương ứng và trạng thái tại cấp gói. Làm rõ thời điểm tạo bản ghi.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · Active ở cấp Supported Currency có phạm vi riêng. Phần bị gạch tại Currency List trên trang 55 không đủ căn cứ để bỏ trường này.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-09](#q-09) Lưu khi nào? · [Q-11](#q-11) Bản FRD nào? · [Q-14](#q-14) ACTIVE cấp nào?
 
 ~~~text
 --- Trang 68 ---
@@ -3679,20 +3290,13 @@ o Cancel button: Click on this button to cancel the addition
 
 <a id="ac-20-03"></a>
 
-#### **AC-20-03 — Edit currency for package**
+#### AC-20-03 — Edit currency for package
 
-**Nguồn:** mục FRD 7.20.4.3; [trang 69](../../FRD_Package%20with%20multi%20currency.pdf#page=69).
-**Diễn giải:** Cho sửa cấu hình currency của package; AC ghi trạng thái chỉnh trên FE trước khi lưu package.
-**Lớp đề xuất:** FE — **Cần User xác nhận**.
-- **FE:** Chỉnh dữ liệu bản nháp trên FE theo mô tả; xem Q-09 về thời điểm lưu.
-- **Backend:** Không suy ra ghi DB ngay từ AC Edit FE-only.
-- **Internal Service:** Chưa thấy yêu cầu trực tiếp.
+§7.20.4.3 · Trang [69](../../FRD_Package%20with%20multi%20currency.pdf#page=69) · **FE**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-09](#q-09) — **Chờ trả lời:** Khi Add Currency cho package, “create a record” là tạo bản nháp trong FE hay ghi DB ngay? Việc Edit FE-only chỉ được persist khi Save package đúng không?
+Giữ phần sửa ở FE theo mô tả. Kiểm tra dữ liệu được ghi khi lưu gói.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-09](#q-09) Lưu khi nào?
 
 ~~~text
 --- Trang 69 ---
@@ -3712,20 +3316,13 @@ o Cancel button: Click on this button to cancel the addition
 
 <a id="ac-20-04"></a>
 
-#### **AC-20-04 — Save the package**
+#### AC-20-04 — Save the package
 
-**Nguồn:** mục FRD 7.20.4.4; [trang 69](../../FRD_Package%20with%20multi%20currency.pdf#page=69).
-**Diễn giải:** Lưu package cùng Supported Currency khi có tối thiểu một currency ACTIVE; nếu không, hiển thị lỗi quy định.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.20.4.4 · Trang [69](../../FRD_Package%20with%20multi%20currency.pdf#page=69) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-09](#q-09) — **Chờ trả lời:** Khi Add Currency cho package, “create a record” là tạo bản nháp trong FE hay ghi DB ngay? Việc Edit FE-only chỉ được persist khi Save package đúng không?
+Yêu cầu ít nhất một đồng tiền ACTIVE trước khi ghi cấu hình cùng gói.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-09](#q-09) Lưu khi nào?
 
 ~~~text
 --- Trang 69 ---
@@ -3739,19 +3336,13 @@ Currency configuration.
 
 <a id="ac-20-05"></a>
 
-#### **AC-20-05 — Default**
+#### AC-20-05 — Default
 
-**Nguồn:** mục FRD 7.20.4.5; [trang 70](../../FRD_Package%20with%20multi%20currency.pdf#page=70).
-**Diễn giải:** Package mới có danh sách trống; package cũ được gán USD, group hiện tại và trạng thái Active như FRD.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.20.4.5 · Trang [70](../../FRD_Package%20with%20multi%20currency.pdf#page=70) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Gói mới có bảng trống. Gói có sẵn nhận USD, group hiện tại và trạng thái Active theo điều kiện chuyển đổi.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 70 ---
@@ -3770,19 +3361,13 @@ can edit them without the "At least 1 currency setup for a package" error
 
 <a id="ac-20-06"></a>
 
-#### **AC-20-06 — Related impact**
+#### AC-20-06 — Related impact
 
-**Nguồn:** mục FRD 7.20.5; [trang 70](../../FRD_Package%20with%20multi%20currency.pdf#page=70).
-**Diễn giải:** Áp dụng cấu hình Supported Currency và xử lý package cũ tương tự cho 2-Phase Challenge. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE — **Cần User xác nhận**.
-- **FE:** Ẩn hoặc đổi nhãn/đơn vị tại màn package như FRD mô tả.
-- **Backend:** Nguồn dữ liệu và thay đổi API chưa được xác minh.
-- **Internal Service:** Chưa thấy yêu cầu trực tiếp.
+§7.20.5 · Trang [70](../../FRD_Package%20with%20multi%20currency.pdf#page=70) · **FE**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Ẩn trường Group chung trong màn hình thêm và sửa gói.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 70 ---
@@ -3790,26 +3375,23 @@ can edit them without the "At least 1 currency setup for a package" error
 - Hide field Group in Package detail (both Add Package and Edit Package views)
 ~~~
 
-### 21. [1-Phase Challenge_Package] List currency for 1-Phase Challenge package
+<a id="topic-21"></a>
 
-Áp dụng Supported Currency và xử lý package cũ cho 1-Phase Challenge; FRD dùng nhầm các nhãn 7.22 ở các tiểu mục trang 71–73.
+### 21. Tiền tệ của gói 1-Phase
+
+**User story 7.21.1** · [trang 70](../../FRD_Package%20with%20multi%20currency.pdf#page=70)
+
+> As an Admin, I want to view and manage the list of supported currencies for 1-Phase Challenge Packages, so that I can configure which currencies are available for 1-Phase Challenge Package transactions.
 
 <a id="ac-21-01"></a>
 
-#### **AC-21-01 — AC chung**
+#### AC-21-01 — Tham chiếu cấu hình 1-Phase
 
-**Nguồn:** mục FRD 7.21.4; [trang 70](../../FRD_Package%20with%20multi%20currency.pdf#page=70).
-**Diễn giải:** Đây là tham chiếu tới tài liệu bên ngoài chưa được kiểm tra; không tự bổ sung AC từ tài liệu đó.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.21.4 · Trang [70](../../FRD_Package%20with%20multi%20currency.pdf#page=70) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Mục này dẫn tới tài liệu 1-Phase khác. Cần bản được duyệt trước khi bổ sung tiêu chí từ tài liệu đó.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 70 ---
@@ -3819,20 +3401,13 @@ FRD_BO_One-Phase Package.docx
 
 <a id="ac-21-02"></a>
 
-#### **AC-21-02 — View supported currency**
+#### AC-21-02 — View supported currency
 
-**Nguồn:** mục FRD 7.22.4.1; [trang 71](../../FRD_Package%20with%20multi%20currency.pdf#page=71).
-**Diễn giải:** Hiển thị danh sách currency, group, status và thao tác detail của package.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.22.4.1 · Trang [71](../../FRD_Package%20with%20multi%20currency.pdf#page=71) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Hiển thị Supported Currency khi thêm hoặc sửa gói. Đặt mục mới thêm lên trước.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 71 ---
@@ -3853,21 +3428,15 @@ Currency section with the following information:
 
 <a id="ac-21-03"></a>
 
-#### **AC-21-03 — Add new currency for package**
+#### AC-21-03 — Add new currency for package
 
-**Nguồn:** mục FRD 7.22.4.2; [trang 71](../../FRD_Package%20with%20multi%20currency.pdf#page=71), [trang 72](../../FRD_Package%20with%20multi%20currency.pdf#page=72).
-**Diễn giải:** Chọn currency và group phù hợp; kiểm tra required, trùng currency và thiếu tỷ giá trước khi thêm.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.22.4.2 · Trang [71](../../FRD_Package%20with%20multi%20currency.pdf#page=71), [72](../../FRD_Package%20with%20multi%20currency.pdf#page=72), [55](../../FRD_Package%20with%20multi%20currency.pdf#page=55) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-09](#q-09) — **Chờ trả lời:** Khi Add Currency cho package, “create a record” là tạo bản nháp trong FE hay ghi DB ngay? Việc Edit FE-only chỉ được persist khi Save package đúng không?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Chọn đồng tiền, group tương ứng và trạng thái tại cấp gói. Làm rõ thời điểm tạo bản ghi.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · Active ở cấp Supported Currency có phạm vi riêng. Phần bị gạch tại Currency List trên trang 55 không đủ căn cứ để bỏ trường này.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-09](#q-09) Lưu khi nào? · [Q-11](#q-11) Bản FRD nào? · [Q-14](#q-14) ACTIVE cấp nào?
 
 ~~~text
 --- Trang 71 ---
@@ -3906,21 +3475,13 @@ display the error message: "Please add the currency rate first."
 
 <a id="ac-21-04"></a>
 
-#### **AC-21-04 — Edit currency for package**
+#### AC-21-04 — Edit currency for package
 
-**Nguồn:** mục FRD 7.22.4.3; [trang 72](../../FRD_Package%20with%20multi%20currency.pdf#page=72).
-**Diễn giải:** Cho sửa cấu hình currency của package; AC ghi trạng thái chỉnh trên FE trước khi lưu package.
-**Lớp đề xuất:** FE — **Cần User xác nhận**.
-- **FE:** Chỉnh dữ liệu bản nháp trên FE theo mô tả; xem Q-09 về thời điểm lưu.
-- **Backend:** Không suy ra ghi DB ngay từ AC Edit FE-only.
-- **Internal Service:** Chưa thấy yêu cầu trực tiếp.
+§7.22.4.3 · Trang [72](../../FRD_Package%20with%20multi%20currency.pdf#page=72) · **FE**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-09](#q-09) — **Chờ trả lời:** Khi Add Currency cho package, “create a record” là tạo bản nháp trong FE hay ghi DB ngay? Việc Edit FE-only chỉ được persist khi Save package đúng không?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Giữ phần sửa ở FE theo mô tả. Kiểm tra dữ liệu được ghi khi lưu gói.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-09](#q-09) Lưu khi nào? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 72 ---
@@ -3940,21 +3501,13 @@ to the database.
 
 <a id="ac-21-05"></a>
 
-#### **AC-21-05 — Save the package**
+#### AC-21-05 — Save the package
 
-**Nguồn:** mục FRD 7.22.4.4; [trang 72](../../FRD_Package%20with%20multi%20currency.pdf#page=72), [trang 73](../../FRD_Package%20with%20multi%20currency.pdf#page=73).
-**Diễn giải:** Lưu package cùng Supported Currency khi có tối thiểu một currency ACTIVE; nếu không, hiển thị lỗi quy định.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.22.4.4 · Trang [72](../../FRD_Package%20with%20multi%20currency.pdf#page=72), [73](../../FRD_Package%20with%20multi%20currency.pdf#page=73) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-09](#q-09) — **Chờ trả lời:** Khi Add Currency cho package, “create a record” là tạo bản nháp trong FE hay ghi DB ngay? Việc Edit FE-only chỉ được persist khi Save package đúng không?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Yêu cầu ít nhất một đồng tiền ACTIVE trước khi ghi cấu hình cùng gói.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-09](#q-09) Lưu khi nào? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 72 ---
@@ -3969,20 +3522,13 @@ Currency configuration.
 
 <a id="ac-21-06"></a>
 
-#### **AC-21-06 — Default**
+#### AC-21-06 — Default
 
-**Nguồn:** mục FRD 7.22.4.5; [trang 73](../../FRD_Package%20with%20multi%20currency.pdf#page=73).
-**Diễn giải:** Package mới có danh sách trống; package cũ được gán USD, group hiện tại và trạng thái Active như FRD.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.22.4.5 · Trang [73](../../FRD_Package%20with%20multi%20currency.pdf#page=73) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Gói mới có bảng trống. Gói có sẵn nhận USD, group hiện tại và trạng thái Active theo điều kiện chuyển đổi.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 73 ---
@@ -4000,20 +3546,13 @@ them without the "At least 1 currency setup for a package" error
 
 <a id="ac-21-07"></a>
 
-#### **AC-21-07 — Related impact**
+#### AC-21-07 — Related impact
 
-**Nguồn:** mục FRD 7.22.5; [trang 73](../../FRD_Package%20with%20multi%20currency.pdf#page=73).
-**Diễn giải:** Áp dụng Supported Currency và xử lý package cũ cho 1-Phase Challenge; FRD dùng nhầm các nhãn 7.22 ở các tiểu mục trang 71–73. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE — **Cần User xác nhận**.
-- **FE:** Ẩn hoặc đổi nhãn/đơn vị tại màn package như FRD mô tả.
-- **Backend:** Nguồn dữ liệu và thay đổi API chưa được xác minh.
-- **Internal Service:** Chưa thấy yêu cầu trực tiếp.
+§7.22.5 · Trang [73](../../FRD_Package%20with%20multi%20currency.pdf#page=73) · **FE**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Ẩn trường Group chung trong màn hình thêm và sửa gói.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 73 ---
@@ -4024,26 +3563,23 @@ site with the currency selected by the user (refer to US [1-Phase Challenge_Trad
 View multi-currency package)
 ~~~
 
-### 22. [Instant_Customized packages] Setup customized package for each currency
+<a id="topic-22"></a>
 
-Cấu hình customize Instant theo từng currency; currency mới clone cấu hình USD và thay đổi chưa lưu cần popup xác nhận khi chuyển.
+### 22. Cấu hình tùy chỉnh Instant
+
+**User story 7.22.1** · [trang 74](../../FRD_Package%20with%20multi%20currency.pdf#page=74)
+
+> As an Admin, I want to set up customized packages for each supported currency, so that I can configure different package conditions based on the selected currency.
 
 <a id="ac-22-01"></a>
 
-#### **AC-22-01 — AC chung**
+#### AC-22-01 — Chọn và lưu cấu hình Instant
 
-**Nguồn:** mục FRD 7.22.5; [trang 74](../../FRD_Package%20with%20multi%20currency.pdf#page=74), [trang 75](../../FRD_Package%20with%20multi%20currency.pdf#page=75).
-**Diễn giải:** Cấu hình customize Instant theo từng currency; currency mới clone cấu hình USD và thay đổi chưa lưu cần popup xác nhận khi chuyển.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.22.5 · Trang [74](../../FRD_Package%20with%20multi%20currency.pdf#page=74), [75](../../FRD_Package%20with%20multi%20currency.pdf#page=75) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-12](#q-12) — **Chờ trả lời:** Khi clone cấu hình USD sang currency mới, giữ nguyên các giá trị số hay quy đổi các trường tiền theo tỷ giá; những trường nào cần admin kiểm tra lại?
+Mặc định USD. Khởi tạo cấu hình Instant theo USD cho đồng tiền mới. Rà soát xác nhận khi đổi lựa chọn và hậu quả khi xóa.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-12](#q-12) Sao chép hay quy đổi?
 
 ~~~text
 --- Trang 74 ---
@@ -4082,20 +3618,13 @@ displaying the confirmation popup.
 
 <a id="ac-22-02"></a>
 
-#### **AC-22-02 — Tab 1 – Initial balance**
+#### AC-22-02 — Tab 1 – Initial balance
 
-**Nguồn:** mục FRD 7.22.5.1; [trang 76](../../FRD_Package%20with%20multi%20currency.pdf#page=76).
-**Diễn giải:** Cấu hình hoặc hiển thị initial balance theo currency đang chọn; các validation tham chiếu tài liệu hiện hành.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.22.5.1 · Trang [76](../../FRD_Package%20with%20multi%20currency.pdf#page=76) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Áp dụng cấu hình số dư của đồng tiền đang chọn và đối chiếu các điều kiện kiểm tra đã có.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 76 ---
@@ -4109,20 +3638,13 @@ WeMasterTrade--New-?node-id=26251-16360&t=mmakhlW40VDrpi8x-4
 
 <a id="ac-22-03"></a>
 
-#### **AC-22-03 — Tab 2 – Group**
+#### AC-22-03 — Tab 2 – Group
 
-**Nguồn:** mục FRD 7.22.5.2; [trang 76](../../FRD_Package%20with%20multi%20currency.pdf#page=76).
-**Diễn giải:** Xử lý group gắn với currency đã chọn theo các điều kiện và phụ thuộc trong FRD.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.22.5.2 · Trang [76](../../FRD_Package%20with%20multi%20currency.pdf#page=76) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Lọc group theo đồng tiền được chọn. Đối chiếu với cấu hình Group trước khi lưu.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 76 ---
@@ -4137,19 +3659,13 @@ FRD_Package with multi currency.
 
 <a id="ac-22-04"></a>
 
-#### **AC-22-04 — Tab 3 – Add-Ons**
+#### AC-22-04 — Tab 3 – Add-Ons
 
-**Nguồn:** mục FRD 7.22.5.3; [trang 76](../../FRD_Package%20with%20multi%20currency.pdf#page=76).
-**Diễn giải:** Đây là tiêu đề nhóm do BA đặt; không tự phát sinh một AC độc lập. Xem các điều kiện con ở các nhóm tiếp theo.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.22.5.3 · Trang [76](../../FRD_Package%20with%20multi%20currency.pdf#page=76) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Đây là tiêu đề nhóm Add-Ons. Hành vi nằm trong các mục con.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 76 ---
@@ -4158,20 +3674,13 @@ FRD_Package with multi currency.
 
 <a id="ac-22-05"></a>
 
-#### **AC-22-05 — Expert Advisor**
+#### AC-22-05 — Expert Advisor
 
-**Nguồn:** mục FRD 7.22.5.3.1; [trang 76](../../FRD_Package%20with%20multi%20currency.pdf#page=76).
-**Diễn giải:** Cấu hình customize Instant theo từng currency; currency mới clone cấu hình USD và thay đổi chưa lưu cần popup xác nhận khi chuyển. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.22.5.3.1 · Trang [76](../../FRD_Package%20with%20multi%20currency.pdf#page=76) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Dùng cấu hình Expert Advisor của đồng tiền đang chọn. Đối chiếu điều kiện kiểm tra với user story được dẫn chiếu.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 76 ---
@@ -4185,20 +3694,13 @@ BO---New?node-id=26251-13127&t=q33ezT5o3zSk35oo-4
 
 <a id="ac-22-06"></a>
 
-#### **AC-22-06 — Max daily loss option**
+#### AC-22-06 — Max daily loss option
 
-**Nguồn:** mục FRD 7.22.5.3.2; [trang 76](../../FRD_Package%20with%20multi%20currency.pdf#page=76).
-**Diễn giải:** Cấu hình customize Instant theo từng currency; currency mới clone cấu hình USD và thay đổi chưa lưu cần popup xác nhận khi chuyển. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.22.5.3.2 · Trang [76](../../FRD_Package%20with%20multi%20currency.pdf#page=76) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Dùng cấu hình Max Daily Loss của đồng tiền đang chọn. Đối chiếu điều kiện kiểm tra với user story được dẫn chiếu.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 76 ---
@@ -4212,20 +3714,13 @@ BO---New?node-id=26251-11945&t=q33ezT5o3zSk35oo-4
 
 <a id="ac-22-07"></a>
 
-#### **AC-22-07 — Max total loss option**
+#### AC-22-07 — Max total loss option
 
-**Nguồn:** mục FRD 7.22.5.3.3; [trang 76](../../FRD_Package%20with%20multi%20currency.pdf#page=76), [trang 77](../../FRD_Package%20with%20multi%20currency.pdf#page=77).
-**Diễn giải:** Cấu hình customize Instant theo từng currency; currency mới clone cấu hình USD và thay đổi chưa lưu cần popup xác nhận khi chuyển. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.22.5.3.3 · Trang [76](../../FRD_Package%20with%20multi%20currency.pdf#page=76), [77](../../FRD_Package%20with%20multi%20currency.pdf#page=77) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Dùng cấu hình Max Total Loss của đồng tiền đang chọn. Đối chiếu điều kiện kiểm tra với user story được dẫn chiếu.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 76 ---
@@ -4240,20 +3735,13 @@ BO---New?node-id=26251-11308&t=q33ezT5o3zSk35oo-4
 
 <a id="ac-22-08"></a>
 
-#### **AC-22-08 — Tab 4 – Risk Consistency**
+#### AC-22-08 — Tab 4 – Risk Consistency
 
-**Nguồn:** mục FRD 7.22.5.4; [trang 77](../../FRD_Package%20with%20multi%20currency.pdf#page=77).
-**Diễn giải:** Cấu hình customize Instant theo từng currency; currency mới clone cấu hình USD và thay đổi chưa lưu cần popup xác nhận khi chuyển. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.22.5.4 · Trang [77](../../FRD_Package%20with%20multi%20currency.pdf#page=77) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Dùng cấu hình Risk Consistency của đồng tiền đang chọn. Đối chiếu điều kiện kiểm tra với user story được dẫn chiếu.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 77 ---
@@ -4267,20 +3755,13 @@ BO---New?node-id=26240-14688&t=q33ezT5o3zSk35oo-4
 
 <a id="ac-22-09"></a>
 
-#### **AC-22-09 — Tab 5 – Profit Consistency**
+#### AC-22-09 — Tab 5 – Profit Consistency
 
-**Nguồn:** mục FRD 7.22.5.5; [trang 77](../../FRD_Package%20with%20multi%20currency.pdf#page=77).
-**Diễn giải:** Cấu hình customize Instant theo từng currency; currency mới clone cấu hình USD và thay đổi chưa lưu cần popup xác nhận khi chuyển. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.22.5.5 · Trang [77](../../FRD_Package%20with%20multi%20currency.pdf#page=77) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Dùng cấu hình Profit Consistency của đồng tiền đang chọn. Đối chiếu điều kiện kiểm tra với user story được dẫn chiếu.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 77 ---
@@ -4294,20 +3775,13 @@ BO---New?node-id=26248-14979&t=q33ezT5o3zSk35oo-4
 
 <a id="ac-22-10"></a>
 
-#### **AC-22-10 — Tab 6 – Profit Target**
+#### AC-22-10 — Tab 6 – Profit Target
 
-**Nguồn:** mục FRD 7.22.5.6; [trang 77](../../FRD_Package%20with%20multi%20currency.pdf#page=77).
-**Diễn giải:** Cấu hình customize Instant theo từng currency; currency mới clone cấu hình USD và thay đổi chưa lưu cần popup xác nhận khi chuyển. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.22.5.6 · Trang [77](../../FRD_Package%20with%20multi%20currency.pdf#page=77) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Dùng cấu hình Profit Target của đồng tiền đang chọn. Đối chiếu điều kiện kiểm tra với user story được dẫn chiếu.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 77 ---
@@ -4321,20 +3795,13 @@ BO---New?node-id=26248-16247&t=q33ezT5o3zSk35oo-4
 
 <a id="ac-22-11"></a>
 
-#### **AC-22-11 — Tab 7 – Leverage**
+#### AC-22-11 — Tab 7 – Leverage
 
-**Nguồn:** mục FRD 7.22.5.7; [trang 77](../../FRD_Package%20with%20multi%20currency.pdf#page=77).
-**Diễn giải:** Cấu hình customize Instant theo từng currency; currency mới clone cấu hình USD và thay đổi chưa lưu cần popup xác nhận khi chuyển. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.22.5.7 · Trang [77](../../FRD_Package%20with%20multi%20currency.pdf#page=77) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Dùng cấu hình Leverage của đồng tiền đang chọn. Đối chiếu điều kiện kiểm tra với user story được dẫn chiếu.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 77 ---
@@ -4346,26 +3813,23 @@ BO---New?node-id=26248-15655&t=q33ezT5o3zSk35oo-4
 (US).
 ~~~
 
-### 23. [2-Phase Challenge_Customized packages] Setup 2-Phase challenge
+<a id="topic-23"></a>
 
-Cấu hình customize 2-Phase theo currency, bao gồm lựa chọn currency, lưu, thay đổi chưa lưu, initial balance và group.
+### 23. Cấu hình tùy chỉnh 2-Phase
+
+**User story 7.23.1** · [trang 78](../../FRD_Package%20with%20multi%20currency.pdf#page=78)
+
+> As an Admin, I want to set up customized 2-Phase Challenge packages for each supported currency, so that I can configure different package conditions based on the selected currency.
 
 <a id="ac-23-01"></a>
 
-#### **AC-23-01 — AC chung**
+#### AC-23-01 — Chọn và lưu cấu hình 2-Phase
 
-**Nguồn:** mục FRD 7.23.4; [trang 78](../../FRD_Package%20with%20multi%20currency.pdf#page=78), [trang 79](../../FRD_Package%20with%20multi%20currency.pdf#page=79).
-**Diễn giải:** Cấu hình customize 2-Phase theo currency, bao gồm lựa chọn currency, lưu, thay đổi chưa lưu, initial balance và group.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.23.4 · Trang [78](../../FRD_Package%20with%20multi%20currency.pdf#page=78), [79](../../FRD_Package%20with%20multi%20currency.pdf#page=79) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-12](#q-12) — **Chờ trả lời:** Khi clone cấu hình USD sang currency mới, giữ nguyên các giá trị số hay quy đổi các trường tiền theo tỷ giá; những trường nào cần admin kiểm tra lại?
+Mặc định USD. Khởi tạo cấu hình 2-Phase theo USD cho đồng tiền mới. Rà soát xác nhận khi đổi lựa chọn và hậu quả khi xóa.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-12](#q-12) Sao chép hay quy đổi?
 
 ~~~text
 --- Trang 78 ---
@@ -4404,20 +3868,13 @@ displaying the confirmation popup.
 
 <a id="ac-23-02"></a>
 
-#### **AC-23-02 — Tab 1 – Initial balance**
+#### AC-23-02 — Tab 1 – Initial balance
 
-**Nguồn:** mục FRD 7.23.4.1; [trang 80](../../FRD_Package%20with%20multi%20currency.pdf#page=80).
-**Diễn giải:** Cấu hình hoặc hiển thị initial balance theo currency đang chọn; các validation tham chiếu tài liệu hiện hành.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.23.4.1 · Trang [80](../../FRD_Package%20with%20multi%20currency.pdf#page=80) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Áp dụng cấu hình số dư của đồng tiền đang chọn và đối chiếu các điều kiện kiểm tra đã có.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 80 ---
@@ -4432,20 +3889,13 @@ WeMasterTrade--New-?node-id=27333-38450&t=mmakhlW40VDrpi8x-4
 
 <a id="ac-23-03"></a>
 
-#### **AC-23-03 — Tab 2 – Group**
+#### AC-23-03 — Tab 2 – Group
 
-**Nguồn:** mục FRD 7.23.4.2; [trang 80](../../FRD_Package%20with%20multi%20currency.pdf#page=80).
-**Diễn giải:** Xử lý group gắn với currency đã chọn theo các điều kiện và phụ thuộc trong FRD.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.23.4.2 · Trang [80](../../FRD_Package%20with%20multi%20currency.pdf#page=80) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Lọc group theo đồng tiền được chọn. Đối chiếu với cấu hình Group trước khi lưu.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 80 ---
@@ -4460,27 +3910,23 @@ WeMasterTrade--New-?node-id=27333-38467&t=mmakhlW40VDrpi8x-4
 FRD_Package with multi currency.
 ~~~
 
-### 24. [1-Phase Challenge_Customized packages] Setup 1-Phase Challenge
+<a id="topic-24"></a>
 
-Cấu hình customize 1-Phase theo currency; các tab Initial Balance và Group dùng nhãn tiểu mục 7.25 dù nằm dưới 7.24.
+### 24. Cấu hình tùy chỉnh 1-Phase
+
+**User story 7.24.1** · [trang 80](../../FRD_Package%20with%20multi%20currency.pdf#page=80)
+
+> As an Admin, I want to set up customized 1-Phase Challenge packages for each supported currency, so that I can configure different package conditions based on the selected currency.
 
 <a id="ac-24-01"></a>
 
-#### **AC-24-01 — AC chung**
+#### AC-24-01 — Chọn và lưu cấu hình 1-Phase
 
-**Nguồn:** mục FRD 7.24.4; [trang 80](../../FRD_Package%20with%20multi%20currency.pdf#page=80), [trang 81](../../FRD_Package%20with%20multi%20currency.pdf#page=81).
-**Diễn giải:** Cấu hình customize 1-Phase theo currency; các tab Initial Balance và Group dùng nhãn tiểu mục 7.25 dù nằm dưới 7.24.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.24.4 · Trang [80](../../FRD_Package%20with%20multi%20currency.pdf#page=80), [81](../../FRD_Package%20with%20multi%20currency.pdf#page=81) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
-- [Q-12](#q-12) — **Chờ trả lời:** Khi clone cấu hình USD sang currency mới, giữ nguyên các giá trị số hay quy đổi các trường tiền theo tỷ giá; những trường nào cần admin kiểm tra lại?
+Mặc định USD. Khởi tạo cấu hình 1-Phase theo USD cho đồng tiền mới. Rà soát xác nhận khi đổi lựa chọn và hậu quả khi xóa.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào? · [Q-12](#q-12) Sao chép hay quy đổi?
 
 ~~~text
 --- Trang 80 ---
@@ -4517,20 +3963,13 @@ displaying the confirmation popup.
 
 <a id="ac-24-02"></a>
 
-#### **AC-24-02 — Tab 1 – Initial balance**
+#### AC-24-02 — Tab 1 – Initial balance
 
-**Nguồn:** mục FRD 7.25.4.1; [trang 81](../../FRD_Package%20with%20multi%20currency.pdf#page=81), [trang 82](../../FRD_Package%20with%20multi%20currency.pdf#page=82).
-**Diễn giải:** Cấu hình hoặc hiển thị initial balance theo currency đang chọn; các validation tham chiếu tài liệu hiện hành.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.25.4.1 · Trang [81](../../FRD_Package%20with%20multi%20currency.pdf#page=81), [82](../../FRD_Package%20with%20multi%20currency.pdf#page=82) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Dùng mã tiền đã chọn cho số dư tối thiểu và tối đa. Kiểm tra giới hạn theo tài liệu 1-Phase.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 81 ---
@@ -4548,20 +3987,13 @@ Package.docx).
 
 <a id="ac-24-03"></a>
 
-#### **AC-24-03 — Tab 4 – Group**
+#### AC-24-03 — Tab 4 – Group
 
-**Nguồn:** mục FRD 7.25.4.2; [trang 82](../../FRD_Package%20with%20multi%20currency.pdf#page=82).
-**Diễn giải:** Xử lý group gắn với currency đã chọn theo các điều kiện và phụ thuộc trong FRD.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.25.4.2 · Trang [82](../../FRD_Package%20with%20multi%20currency.pdf#page=82) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Lọc group theo đồng tiền được chọn. Đối chiếu với cấu hình Group trước khi lưu.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 82 ---
@@ -4575,26 +4007,25 @@ WeMasterTrade--New-?node-id=8312-58542&t=mmakhlW40VDrpi8x-4
 FRD_Package with multi currency.
 ~~~
 
-### 25. Profit Request with multi-currency
+<a id="topic-25"></a>
 
-Back Office xử lý profit request theo currency tài khoản, quy đổi USD, xác nhận net profit, cập nhật wallet/email và certificate.
+### 25. Duyệt yêu cầu lợi nhuận
+
+**User story 7.25.1** · [trang 82](../../FRD_Package%20with%20multi%20currency.pdf#page=82)
+
+> As an Admin, I want to set up customized Challenge packages for each supported currency, so that I can configure different package conditions based on the selected currency.
 
 <a id="ac-25-01"></a>
 
-#### **AC-25-01 — AC chung**
+#### AC-25-01 — Phạm vi duyệt lợi nhuận
 
-**Nguồn:** mục FRD 7.25.4; [trang 82](../../FRD_Package%20with%20multi%20currency.pdf#page=82).
-**Diễn giải:** Đây là phạm vi áp dụng cho các AC cùng chủ đề, không phải một tiêu chí độc lập: Apply for the trading accounts of 1-Phase Challenge the same as 2-Phase Challenge.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.25.4 · Trang [82](../../FRD_Package%20with%20multi%20currency.pdf#page=82), [83](../../FRD_Package%20with%20multi%20currency.pdf#page=83) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-04](#q-04) — **Chờ trả lời:** Tooltip nói currency đã chọn áp dụng cho payouts: có phải chỉ số tiền tham chiếu được hiển thị theo currency tài khoản, còn tiền thực trả vào ví luôn là USD?
+Mở rộng xử lý lợi nhuận của 2-Phase sang tài khoản 1-Phase.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · Tên mục 7.25 và các AC bên dưới nói về Profit Request. Câu chuyện người dùng ở 7.25.1 lại mô tả cấu hình gói. Đề nghị BA xác nhận phạm vi.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-04](#q-04) Payout dùng tiền gì? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 82 ---
@@ -4603,21 +4034,13 @@ Apply for the trading accounts of 1-Phase Challenge the same as 2-Phase Challeng
 
 <a id="ac-25-02"></a>
 
-#### **AC-25-02 — Profit request > Profit Request list**
+#### AC-25-02 — Profit request > Profit Request list
 
-**Nguồn:** mục FRD 7.25.4.1; [trang 83](../../FRD_Package%20with%20multi%20currency.pdf#page=83).
-**Diễn giải:** Back Office xử lý profit request theo currency tài khoản, quy đổi USD, xác nhận net profit, cập nhật wallet/email và certificate. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.25.4.1 · Trang [83](../../FRD_Package%20with%20multi%20currency.pdf#page=83) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-04](#q-04) — **Chờ trả lời:** Tooltip nói currency đã chọn áp dụng cho payouts: có phải chỉ số tiền tham chiếu được hiển thị theo currency tài khoản, còn tiền thực trả vào ví luôn là USD?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
+Ghi mã tiền của tài khoản vào danh sách. Giá trị quy đổi USD là trường chỉ đọc.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-04](#q-04) Payout dùng tiền gì? · [Q-05](#q-05) Tỷ giá, làm tròn?
 
 ~~~text
 --- Trang 83 ---
@@ -4635,21 +4058,13 @@ o Unit: USD
 
 <a id="ac-25-03"></a>
 
-#### **AC-25-03 — Profit request > Profit request details**
+#### AC-25-03 — Profit request > Profit request details
 
-**Nguồn:** mục FRD 7.25.4.2; [trang 83](../../FRD_Package%20with%20multi%20currency.pdf#page=83).
-**Diễn giải:** Back Office xử lý profit request theo currency tài khoản, quy đổi USD, xác nhận net profit, cập nhật wallet/email và certificate. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.25.4.2 · Trang [83](../../FRD_Package%20with%20multi%20currency.pdf#page=83) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-04](#q-04) — **Chờ trả lời:** Tooltip nói currency đã chọn áp dụng cho payouts: có phải chỉ số tiền tham chiếu được hiển thị theo currency tài khoản, còn tiền thực trả vào ví luôn là USD?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
+Tính số quy đổi và phần chia theo tỷ lệ. Khi thiếu tỷ lệ, hiển thị dấu gạch ở các trường liên quan.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-04](#q-04) Payout dùng tiền gì? · [Q-05](#q-05) Tỷ giá, làm tròn?
 
 ~~~text
 --- Trang 83 ---
@@ -4676,21 +4091,13 @@ o Unit: USD
 
 <a id="ac-25-04"></a>
 
-#### **AC-25-04 — Profit request > Send Net Profit to receive**
+#### AC-25-04 — Profit request > Send Net Profit to receive
 
-**Nguồn:** mục FRD 7.25.4.3; [trang 84](../../FRD_Package%20with%20multi%20currency.pdf#page=84).
-**Diễn giải:** Back Office xử lý profit request theo currency tài khoản, quy đổi USD, xác nhận net profit, cập nhật wallet/email và certificate. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.25.4.3 · Trang [84](../../FRD_Package%20with%20multi%20currency.pdf#page=84) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-04](#q-04) — **Chờ trả lời:** Tooltip nói currency đã chọn áp dụng cho payouts: có phải chỉ số tiền tham chiếu được hiển thị theo currency tài khoản, còn tiền thực trả vào ví luôn là USD?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
+Cập nhật email và thông báo xác nhận theo số tiền đề xuất và đồng tiền của tài khoản.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-04](#q-04) Payout dùng tiền gì? · [Q-05](#q-05) Tỷ giá, làm tròn?
 
 ~~~text
 --- Trang 84 ---
@@ -4713,22 +4120,13 @@ amount
 
 <a id="ac-25-05"></a>
 
-#### **AC-25-05 — Profit request > Approve profit request**
+#### AC-25-05 — Profit request > Approve profit request
 
-**Nguồn:** mục FRD 7.25.4.4; [trang 84](../../FRD_Package%20with%20multi%20currency.pdf#page=84), [trang 85](../../FRD_Package%20with%20multi%20currency.pdf#page=85).
-**Diễn giải:** Back Office xử lý profit request theo currency tài khoản, quy đổi USD, xác nhận net profit, cập nhật wallet/email và certificate. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.25.4.4 · Trang [84](../../FRD_Package%20with%20multi%20currency.pdf#page=84), [85](../../FRD_Package%20with%20multi%20currency.pdf#page=85) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-04](#q-04) — **Chờ trả lời:** Tooltip nói currency đã chọn áp dụng cho payouts: có phải chỉ số tiền tham chiếu được hiển thị theo currency tài khoản, còn tiền thực trả vào ví luôn là USD?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Hiển thị USD cho giao dịch ví được duyệt. Kiểm tra mẫu email tương ứng với loại tài khoản.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-04](#q-04) Payout dùng tiền gì? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 84 ---
@@ -4756,20 +4154,13 @@ WMT_Email & Notification.xlsx
 
 <a id="ac-25-06"></a>
 
-#### **AC-25-06 — Profit request > Approve profit request > Certificate**
+#### AC-25-06 — Profit request > Approve profit request > Certificate
 
-**Nguồn:** mục FRD 7.25.4.5; [trang 85](../../FRD_Package%20with%20multi%20currency.pdf#page=85).
-**Diễn giải:** Điều chỉnh dữ liệu tiền/currency trên certificate theo từng giai đoạn.
-**Lớp đề xuất:** Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Không thấy yêu cầu giao diện trực tiếp ở mục này; chỉ là đề xuất.
-- **Backend:** Chuẩn bị và bàn giao dữ liệu/đơn vị theo AC.
-- **Internal Service:** Ứng viên: dịch vụ email, ví, affiliate, certificate hoặc tích hợp đích tương ứng; ranh giới chưa được xác minh.
+§7.25.4.5 · Trang [85](../../FRD_Package%20with%20multi%20currency.pdf#page=85) · **Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-04](#q-04) — **Chờ trả lời:** Tooltip nói currency đã chọn áp dụng cho payouts: có phải chỉ số tiền tham chiếu được hiển thị theo currency tài khoản, còn tiền thực trả vào ví luôn là USD?
+Đưa Available Profit to Request kèm mã tiền lên chứng chỉ chia lợi nhuận.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-04](#q-04) Payout dùng tiền gì?
 
 ~~~text
 --- Trang 85 ---
@@ -4780,25 +4171,23 @@ o In the profit split certificate: Amount to Request = [Available Profit to Requ
 withdrawal request has been completed
 ~~~
 
-### 26. [2-Phase Challenge] 2-Phase Challenge list
+<a id="topic-26"></a>
 
-Danh sách và chi tiết 2-Phase Challenge hiển thị currency; chi tiết giữ initial balance theo currency và total payment quy đổi USD.
+### 26. Theo dõi 2-Phase
+
+**User story 7.26.1** · [trang 86](../../FRD_Package%20with%20multi%20currency.pdf#page=86)
+
+> As an Admin, I want to view and manage the list of 2-Phase Challenge packages, so that I can easily monitor and maintain 2-Phase Challenge package configurations.
 
 <a id="ac-26-01"></a>
 
-#### **AC-26-01 — AC chung**
+#### AC-26-01 — Cột tiền tệ của danh sách 2-Phase
 
-**Nguồn:** mục FRD 7.26.4; [trang 86](../../FRD_Package%20with%20multi%20currency.pdf#page=86).
-**Diễn giải:** Danh sách và chi tiết 2-Phase Challenge hiển thị currency; chi tiết giữ initial balance theo currency và total payment quy đổi USD.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.26.4 · Trang [86](../../FRD_Package%20with%20multi%20currency.pdf#page=86) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Thêm cột tiền tệ và bộ lọc cho danh sách 2-Phase.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 86 ---
@@ -4811,20 +4200,13 @@ New-?node-id=27333-38086&t=mmakhlW40VDrpi8x-4
 
 <a id="ac-26-02"></a>
 
-#### **AC-26-02 — View 2-Phase challenge detail**
+#### AC-26-02 — View 2-Phase challenge detail
 
-**Nguồn:** mục FRD 7.26.4.1; [trang 86](../../FRD_Package%20with%20multi%20currency.pdf#page=86).
-**Diễn giải:** Danh sách và chi tiết 2-Phase Challenge hiển thị currency; chi tiết giữ initial balance theo currency và total payment quy đổi USD. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.26.4.1 · Trang [86](../../FRD_Package%20with%20multi%20currency.pdf#page=86) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Gắn đơn vị của gói vào Initial Balance. Hiển thị Total Payment theo số tiền checkout đã đổi sang USD.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 86 ---
@@ -4836,26 +4218,23 @@ New-?node-id=27333-38099&t=mmakhlW40VDrpi8x-4
 Checkout with multicurrency package)
 ~~~
 
-### 27. [1-Phase Challenge] 1-Phase Challenge list
+<a id="topic-27"></a>
 
-Danh sách và chi tiết 1-Phase Challenge hiển thị và lọc currency; FRD đánh số chi tiết là 7.28.4.1 dù nằm dưới 7.27.
+### 27. Theo dõi 1-Phase
+
+**User story 7.27.1** · [trang 86](../../FRD_Package%20with%20multi%20currency.pdf#page=86)
+
+> As an Admin, I want to view and manage the list of 1-Phase Challenges with their currency, so that I can easily monitor them across multiple currencies.
 
 <a id="ac-27-01"></a>
 
-#### **AC-27-01 — AC chung**
+#### AC-27-01 — Cột tiền tệ của danh sách 1-Phase
 
-**Nguồn:** mục FRD 7.27.4; [trang 87](../../FRD_Package%20with%20multi%20currency.pdf#page=87).
-**Diễn giải:** Danh sách và chi tiết 1-Phase Challenge hiển thị và lọc currency; FRD đánh số chi tiết là 7.28.4.1 dù nằm dưới 7.27.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.27.4 · Trang [87](../../FRD_Package%20with%20multi%20currency.pdf#page=87), [86](../../FRD_Package%20with%20multi%20currency.pdf#page=86) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Thêm cột tiền tệ và bộ lọc cho danh sách 1-Phase.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 87 ---
@@ -4867,20 +4246,13 @@ List – Search and Filter FRD_BO_One-Phase Package.docx
 
 <a id="ac-27-02"></a>
 
-#### **AC-27-02 — View 1-Phase Challenge detail**
+#### AC-27-02 — View 1-Phase Challenge detail
 
-**Nguồn:** mục FRD 7.28.4.1; [trang 87](../../FRD_Package%20with%20multi%20currency.pdf#page=87).
-**Diễn giải:** Danh sách và chi tiết 1-Phase Challenge hiển thị và lọc currency; FRD đánh số chi tiết là 7.28.4.1 dù nằm dưới 7.27. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.28.4.1 · Trang [87](../../FRD_Package%20with%20multi%20currency.pdf#page=87) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Gắn đơn vị của gói vào Initial Balance. Hiển thị Total Payment theo số tiền checkout đã đổi sang USD.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 87 ---
@@ -4894,25 +4266,23 @@ Phase Package.docx
 Challenge] Checkout with multicurrency package)
 ~~~
 
-### 28. [Group] Group name configuration
+<a id="topic-28"></a>
 
-Group name có currency, filter theo currency và ràng buộc xóa khi group đã được package sử dụng.
+### 28. Nhóm giao dịch
+
+**User story 7.28.1** · [trang 88](../../FRD_Package%20with%20multi%20currency.pdf#page=88)
+
+> As an Admin, I want to view and manage the group name configurations, so that I can easily maintain and organize groups within the system.
 
 <a id="ac-28-01"></a>
 
-#### **AC-28-01 — AC chung**
+#### AC-28-01 — Tham chiếu cấu hình group
 
-**Nguồn:** mục FRD 7.28.4; [trang 88](../../FRD_Package%20with%20multi%20currency.pdf#page=88).
-**Diễn giải:** Đây là tham chiếu tới tài liệu bên ngoài chưa được kiểm tra; không tự bổ sung AC từ tài liệu đó.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.28.4 · Trang [88](../../FRD_Package%20with%20multi%20currency.pdf#page=88) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Mục này chỉ dẫn tới một FRD khác. Chưa có điều kiện chi tiết từ tài liệu đó.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 88 ---
@@ -4921,19 +4291,13 @@ The currency AC: FRD_BO_Phase 2-1.0.docx
 
 <a id="ac-28-02"></a>
 
-#### **AC-28-02 — View group list**
+#### AC-28-02 — View group list
 
-**Nguồn:** mục FRD 7.28.4.1; [trang 88](../../FRD_Package%20with%20multi%20currency.pdf#page=88).
-**Diễn giải:** Xử lý group gắn với currency đã chọn theo các điều kiện và phụ thuộc trong FRD.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.28.4.1 · Trang [88](../../FRD_Package%20with%20multi%20currency.pdf#page=88) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Thêm cột, bộ lọc và thông tin đồng tiền của group đã chọn.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 88 ---
@@ -4948,19 +4312,15 @@ configured for the selected group.
 
 <a id="ac-28-03"></a>
 
-#### **AC-28-03 — Add new group**
+#### AC-28-03 — Add new group
 
-**Nguồn:** mục FRD 7.28.4.2; [trang 88](../../FRD_Package%20with%20multi%20currency.pdf#page=88), [trang 89](../../FRD_Package%20with%20multi%20currency.pdf#page=89).
-**Diễn giải:** Xử lý group gắn với currency đã chọn theo các điều kiện và phụ thuộc trong FRD.
-**Lớp đề xuất:** FE · Backend — **Cần User xác nhận**.
-- **FE:** Ứng viên cho nhập liệu, hiển thị, filter hoặc thông báo trong AC.
-- **Backend:** Ứng viên cho dữ liệu, validation, tính toán hoặc lưu cấu hình khi AC cần; mức thay đổi thực tế chưa xác minh.
-- **Internal Service:** Chưa đủ bằng chứng xác định một internal service riêng cho mục này.
+§7.28.4.2 · Trang [88](../../FRD_Package%20with%20multi%20currency.pdf#page=88), [89](../../FRD_Package%20with%20multi%20currency.pdf#page=89) · **FE · Backend**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Chọn đồng tiền khi thêm group. Kiểm tra ràng buộc với gói và cấu hình tùy chỉnh trước khi xóa.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · Trang 89 đặt trường Currency trước Group Name trong cửa sổ thêm group. Cả hai có dấu bắt buộc.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 88 ---
@@ -4979,25 +4339,23 @@ Apply for the group names used in the 1-Phase Challenge package (Supported Curre
 package and Customize 1-Phase Challenge → Groups).
 ~~~
 
-### 29. [Transaction] Transaction for multicurrency
+<a id="topic-29"></a>
 
-Transaction list/detail lưu và hiển thị checkout currency, tỷ giá tại thời điểm giao dịch, USD, payment method currency và balance currency; FRD có ví dụ 5 trường hợp.
+### 29. Đối soát giao dịch
+
+**User story 7.29.1** · [trang 89](../../FRD_Package%20with%20multi%20currency.pdf#page=89)
+
+> As an Admin, I want to view the transactions of multi-currency packages with their original currency and the amount converted to USD, so that I can track and reconcile payments correctly.
 
 <a id="ac-29-01"></a>
 
-#### **AC-29-01 — AC chung**
+#### AC-29-01 — Loại gói cần đối soát
 
-**Nguồn:** mục FRD 7.29.4; [trang 90](../../FRD_Package%20with%20multi%20currency.pdf#page=90).
-**Diễn giải:** Đây là phạm vi áp dụng cho các AC cùng chủ đề, không phải một tiêu chí độc lập: Apply for the transactions of Instant, 2-Phase Challenge and 1-Phase Challenge packages.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.29.4 · Trang [90](../../FRD_Package%20with%20multi%20currency.pdf#page=90), [89](../../FRD_Package%20with%20multi%20currency.pdf#page=89) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Áp dụng cho giao dịch của cả Instant, 2-Phase và 1-Phase.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 90 ---
@@ -5006,22 +4364,13 @@ Apply for the transactions of Instant, 2-Phase Challenge and 1-Phase Challenge p
 
 <a id="ac-29-02"></a>
 
-#### **AC-29-02 — Danh sách giao dịch**
+#### AC-29-02 — Danh sách giao dịch
 
-**Nguồn:** mục FRD 7.29.4; [trang 90](../../FRD_Package%20with%20multi%20currency.pdf#page=90), [trang 91](../../FRD_Package%20with%20multi%20currency.pdf#page=91).
-**Diễn giải:** Hiển thị amount theo currency đã chọn, số quy đổi USD, equivalent amount, method currency và balance currency theo AC.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.29.4 · Trang [90](../../FRD_Package%20with%20multi%20currency.pdf#page=90), [91](../../FRD_Package%20with%20multi%20currency.pdf#page=91) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
-- [Q-07](#q-07) — **Chờ trả lời:** FO Transaction History hiển thị Convert to USD là dấu “-” khi Amount là USD, còn BO hiển thị lại giá trị USD: đây có phải khác biệt có chủ đích? Với giao dịch cũ không gắn package, Balance Currency là USD hay “—”?
+Đối chiếu số tiền đã trả, USD quy đổi, tiền theo phương thức và đồng tiền của số dư. Xác định tỷ giá tại checkout.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-06](#q-06) Phí xử lý? · [Q-07](#q-07) Hiển thị USD ra sao?
 
 ~~~text
 --- Trang 90 ---
@@ -5077,21 +4426,15 @@ currency of the trading account created from this transaction).
 
 <a id="ac-29-03"></a>
 
-#### **AC-29-03 — Giao dịch cũ**
+#### AC-29-03 — Giao dịch cũ
 
-**Nguồn:** mục FRD 7.29.4; [trang 91](../../FRD_Package%20with%20multi%20currency.pdf#page=91), [trang 92](../../FRD_Package%20with%20multi%20currency.pdf#page=92).
-**Diễn giải:** Với giao dịch trước release, giữ số tiền hiện có và áp dụng quy tắc mặc định USD theo phạm vi FRD.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.29.4 · Trang [91](../../FRD_Package%20with%20multi%20currency.pdf#page=91), [92](../../FRD_Package%20with%20multi%20currency.pdf#page=92) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-07](#q-07) — **Chờ trả lời:** FO Transaction History hiển thị Convert to USD là dấu “-” khi Amount là USD, còn BO hiển thị lại giá trị USD: đây có phải khác biệt có chủ đích? Với giao dịch cũ không gắn package, Balance Currency là USD hay “—”?
+Đọc riêng quy tắc dữ liệu trước phát hành và bảng ví dụ đa tiền tệ. Cần xác nhận trường hợp không gắn gói.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · Bảng trang 92 có 8 cột và 5 trường hợp. Ở dòng 4, 30 EUR ÷ 0,8 = 37,5 USD. Nhân với 26.000 được 975.000 VND. Balance Currency vẫn là EUR.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-07](#q-07) Hiển thị USD ra sao?
 
 ~~~text
 --- Trang 91 ---
@@ -5166,22 +4509,15 @@ USD
 
 <a id="ac-29-04"></a>
 
-#### **AC-29-04 — Chi tiết giao dịch**
+#### AC-29-04 — Chi tiết giao dịch
 
-**Nguồn:** mục FRD 7.29.4; [trang 92](../../FRD_Package%20with%20multi%20currency.pdf#page=92), [trang 93](../../FRD_Package%20with%20multi%20currency.pdf#page=93), [trang 94](../../FRD_Package%20with%20multi%20currency.pdf#page=94).
-**Diễn giải:** Hiển thị amount theo currency đã chọn, số quy đổi USD, equivalent amount, method currency và balance currency theo AC.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Hiển thị currency, số tiền và trạng thái theo AC nếu có màn hình.
-- **Backend:** Áp dụng hoặc điều phối quy tắc tính toán, lưu và cung cấp dữ liệu.
-- **Internal Service:** Ứng viên: dịch vụ payment, trading, wallet hoặc profit; cần xác nhận nơi thực thi và contract.
+§7.29.4 · Trang [92](../../FRD_Package%20with%20multi%20currency.pdf#page=92), [93](../../FRD_Package%20with%20multi%20currency.pdf#page=93), [94](../../FRD_Package%20with%20multi%20currency.pdf#page=94), [90](../../FRD_Package%20with%20multi%20currency.pdf#page=90) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-05](#q-05) — **Chờ trả lời:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-- [Q-06](#q-06) — **Chờ trả lời:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
-- [Q-07](#q-07) — **Chờ trả lời:** FO Transaction History hiển thị Convert to USD là dấu “-” khi Amount là USD, còn BO hiển thị lại giá trị USD: đây có phải khác biệt có chủ đích? Với giao dịch cũ không gắn package, Balance Currency là USD hay “—”?
+Kiểm tra các trường tiền, tỷ giá và số dư của tài khoản được tạo từ giao dịch trong màn hình chi tiết.
 
-**Nội dung BA trích từ PDF:**
+> **PDF** · Trang 92 bắt đầu mô tả Transaction Detail ngay sau bảng. Các trường giao dịch phải dùng đúng loại tiền và nguồn tỷ giá của từng trường.
+
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-05](#q-05) Tỷ giá, làm tròn? · [Q-06](#q-06) Phí xử lý? · [Q-07](#q-07) Hiển thị USD ra sao?
 
 ~~~text
 --- Trang 92 ---
@@ -5235,25 +4571,23 @@ o Balance Currency: display currency of initial balance
 currency of the trading account created from this transaction).
 ~~~
 
-### 30. Account Management
+<a id="topic-30"></a>
 
-Trading Service Account Management thêm currency, xử lý tài khoản cũ USD và hiển thị currency trong account detail.
+### 30. Quản lý tài khoản
+
+**User story 7.30.1** · [trang 94](../../FRD_Package%20with%20multi%20currency.pdf#page=94)
+
+> As an Admin, I want to view and manage customer accounts, so that I can monitor and maintain account information effectively.
 
 <a id="ac-30-01"></a>
 
-#### **AC-30-01 — AC chung**
+#### AC-30-01 — Tài khoản thuộc phạm vi quản lý
 
-**Nguồn:** mục FRD 7.30.4; [trang 94](../../FRD_Package%20with%20multi%20currency.pdf#page=94).
-**Diễn giải:** Đây là phạm vi áp dụng cho các AC cùng chủ đề, không phải một tiêu chí độc lập: Apply for the trading accounts of 1-Phase Challenge (Phase 1 and Funded Account).
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Màn quản trị hiển thị các trường, cột hoặc filter theo AC.
-- **Backend:** Ứng viên cung cấp dữ liệu và filter cho màn hình; chưa xác định ranh giới API.
-- **Internal Service:** Ứng viên là Trading Service cung cấp dữ liệu tài khoản/risk; FRD không xác định mã nguồn hay owner.
+§7.30.4 · Trang [94](../../FRD_Package%20with%20multi%20currency.pdf#page=94) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Bao gồm Phase 1 và Funded Account của gói 1-Phase.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 94 ---
@@ -5262,19 +4596,13 @@ Apply for the trading accounts of 1-Phase Challenge (Phase 1 and Funded Account)
 
 <a id="ac-30-02"></a>
 
-#### **AC-30-02 — Account management list**
+#### AC-30-02 — Account management list
 
-**Nguồn:** mục FRD 7.30.4.1; [trang 95](../../FRD_Package%20with%20multi%20currency.pdf#page=95).
-**Diễn giải:** Trading Service Account Management thêm currency, xử lý tài khoản cũ USD và hiển thị currency trong account detail. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Màn quản trị hiển thị các trường, cột hoặc filter theo AC.
-- **Backend:** Ứng viên cung cấp dữ liệu và filter cho màn hình; chưa xác định ranh giới API.
-- **Internal Service:** Ứng viên là Trading Service cung cấp dữ liệu tài khoản/risk; FRD không xác định mã nguồn hay owner.
+§7.30.4.1 · Trang [95](../../FRD_Package%20with%20multi%20currency.pdf#page=95) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Đặt Currency giữa Initial Balance và Account Status. Đánh dấu tài khoản trước phát hành bằng USD.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 95 ---
@@ -5288,19 +4616,13 @@ id=11174-8651&t=cbpoZliTm15sxUGK-4
 
 <a id="ac-30-03"></a>
 
-#### **AC-30-03 — View Account detail**
+#### AC-30-03 — View Account detail
 
-**Nguồn:** mục FRD 7.30.4.2; [trang 95](../../FRD_Package%20with%20multi%20currency.pdf#page=95).
-**Diễn giải:** Trading Service Account Management thêm currency, xử lý tài khoản cũ USD và hiển thị currency trong account detail. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Màn quản trị hiển thị các trường, cột hoặc filter theo AC.
-- **Backend:** Ứng viên cung cấp dữ liệu và filter cho màn hình; chưa xác định ranh giới API.
-- **Internal Service:** Ứng viên là Trading Service cung cấp dữ liệu tài khoản/risk; FRD không xác định mã nguồn hay owner.
+§7.30.4.2 · Trang [95](../../FRD_Package%20with%20multi%20currency.pdf#page=95) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Hiển thị số dư với mã tiền. Đặt mã ba ký tự ở cuối trường Max Daily Loss và Max Total Loss.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 95 ---
@@ -5316,25 +4638,23 @@ o The currency must be displayed as a 3-character currency code (e.g., USD, EUR)
 o The currency code is fixed at the right end of the field.
 ~~~
 
-### 31. Risk management – Account Overview
+<a id="topic-31"></a>
 
-Trading Service Risk Account Overview bỏ nhãn cố định USD, thêm bộ lọc và cột currency dựa trên dữ liệu tài khoản.
+### 31. Tổng quan rủi ro
+
+**User story 7.31.1** · [trang 95](../../FRD_Package%20with%20multi%20currency.pdf#page=95)
+
+> As an Admin, I want to view an overview of trading accounts and their risk information, so that I can monitor account performance and identify potential risk issues.
 
 <a id="ac-31-01"></a>
 
-#### **AC-31-01 — AC chung**
+#### AC-31-01 — Tài khoản thuộc phạm vi rủi ro
 
-**Nguồn:** mục FRD 7.31.4; [trang 95](../../FRD_Package%20with%20multi%20currency.pdf#page=95).
-**Diễn giải:** Đây là phạm vi áp dụng cho các AC cùng chủ đề, không phải một tiêu chí độc lập: Apply for the trading accounts of 1-Phase Challenge (Phase 1 and Funded Account).
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Màn quản trị hiển thị các trường, cột hoặc filter theo AC.
-- **Backend:** Ứng viên cung cấp dữ liệu và filter cho màn hình; chưa xác định ranh giới API.
-- **Internal Service:** Ứng viên là Trading Service cung cấp dữ liệu tài khoản/risk; FRD không xác định mã nguồn hay owner.
+§7.31.4 · Trang [95](../../FRD_Package%20with%20multi%20currency.pdf#page=95) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Bao gồm Phase 1 và Funded Account của gói 1-Phase.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách?
 
 ~~~text
 --- Trang 95 ---
@@ -5343,20 +4663,13 @@ Apply for the trading accounts of 1-Phase Challenge (Phase 1 and Funded Account)
 
 <a id="ac-31-02"></a>
 
-#### **AC-31-02 — Filter section**
+#### AC-31-02 — Filter section
 
-**Nguồn:** mục FRD 7.31.4.1; [trang 96](../../FRD_Package%20with%20multi%20currency.pdf#page=96).
-**Diễn giải:** Áp dụng các cột tìm kiếm/bộ lọc được nêu; quy tắc chung được tham chiếu trong nguồn.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Màn quản trị hiển thị các trường, cột hoặc filter theo AC.
-- **Backend:** Ứng viên cung cấp dữ liệu và filter cho màn hình; chưa xác định ranh giới API.
-- **Internal Service:** Ứng viên là Trading Service cung cấp dữ liệu tài khoản/risk; FRD không xác định mã nguồn hay owner.
+§7.31.4.1 · Trang [96](../../FRD_Package%20with%20multi%20currency.pdf#page=96) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Bỏ USD cố định khỏi nhãn. Bộ lọc Currency mặc định chọn tất cả và lấy giá trị từ kết quả.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 96 ---
@@ -5377,20 +4690,13 @@ o Position: Above the Initial Balance field.
 
 <a id="ac-31-03"></a>
 
-#### **AC-31-03 — Result list**
+#### AC-31-03 — Result list
 
-**Nguồn:** mục FRD 7.31.4.2; [trang 96](../../FRD_Package%20with%20multi%20currency.pdf#page=96).
-**Diễn giải:** Trading Service Risk Account Overview bỏ nhãn cố định USD, thêm bộ lọc và cột currency dựa trên dữ liệu tài khoản. Xem điều kiện cụ thể và trích dẫn BA ngay dưới.
-**Lớp đề xuất:** FE · Backend · Internal Service — **Cần User xác nhận**.
-- **FE:** Màn quản trị hiển thị các trường, cột hoặc filter theo AC.
-- **Backend:** Ứng viên cung cấp dữ liệu và filter cho màn hình; chưa xác định ranh giới API.
-- **Internal Service:** Ứng viên là Trading Service cung cấp dữ liệu tài khoản/risk; FRD không xác định mã nguồn hay owner.
+§7.31.4.2 · Trang [96](../../FRD_Package%20with%20multi%20currency.pdf#page=96) · **FE · Backend · Internal Service**
 
-**Câu hỏi gắn với AC:**
-- [Q-01](#q-01) — **Chờ trả lời:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
-- [Q-11](#q-11) — **Chờ trả lời:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
+Đặt cột Currency giữa Initial Balance và Total PnL. Các nhãn chỉ tiêu bỏ USD cố định.
 
-**Nội dung BA trích từ PDF:**
+**Cần User xác nhận** · [Q-01](#q-01) Ai phụ trách? · [Q-11](#q-11) Bản FRD nào?
 
 ~~~text
 --- Trang 96 ---
@@ -5407,183 +4713,18 @@ o Display currency of trading account
 o Position: between field Initial Balance and Total PnL
 ~~~
 
-## 6. Các câu hỏi chờ User xác nhận
+<a id="phuong-phap"></a>
 
-Bạn có thể trả lời theo mã câu hỏi và, nếu cần, chỉ rõ mã AC. Các mục chưa được trả lời tiếp tục ở trạng thái chờ.
+## Cách đối chiếu
 
-<a id="q-01"></a>
+Bản cập nhật dựa trên hai báo cáo của cùng FRD. Đã chạy lại MarkItDown 0.1.10 trên PDF tại cae65fe để tra cứu và kiểm tra 31 user story. Công cụ prd_evidence.py dùng pypdf và pdfplumber để đối chiếu 97 trang, phát hiện rủi ro bố cục và xác minh trích dẫn. Giữ mã AC, phân công đề xuất và 205 đoạn BA đã đối chiếu từ bản gốc.
 
-### Q-01 — Xác nhận phân công lớp
+Có 135 trong 158 nhóm khớp trực tiếp với MarkItDown khi bỏ khoảng trắng và chuẩn hóa ba ký hiệu đầu dòng. Với 23 nhóm còn lại, ưu tiên thứ tự của PDF. Bản này giữ dấu câu, toán tử và nội dung bị gạch trong khối trích. Phần nhận xét bên cạnh xác định chỗ cần hỏi lại.
 
-**Trạng thái:** Chờ trả lời.
+Hai trang không có lớp chữ. Trang 47 có sơ đồ và trang 97 để trắng. Đã đối chiếu các ảnh quan trọng, bảng chuyển đổi, phần sửa đổi và dòng tiếp trang. Dữ liệu từ tài liệu liên kết ngoài chưa được xác minh.
 
-**Câu hỏi:** Với từng nhóm AC được đánh dấu, FE, Backend và Internal Service nào là owner thực tế? Những ranh giới API/sự kiện giữa các nhóm là gì?
+Tổng cộng 336 liên kết từ AC tới 16 câu hỏi. Các mục hỏi đáp chỉ đưa một số liên kết ngược khi danh sách dài. Liên kết tại từng AC xác định phạm vi cần xử lý.
 
-**Bằng chứng / giới hạn:** Ví dụ này giả định không có mã nguồn WeMasterTrade; đối chiếu kiến trúc và code khi áp dụng thật.
+Trình kiểm tra đối chiếu trích dẫn với trang nguồn. Chưa có ticket.md hoặc DoD để kiểm tra câu hỏi với danh sách công việc. Khi nhận ticket chính thức, đối chiếu 16 câu hỏi với BA và cập nhật từng AC liên quan.
 
-**Rủi ro và đề xuất:** Sai owner có thể làm thiếu việc hoặc triển khai trùng; đề xuất: review từng nhóm AC cùng đại diện các team.
-
-**AC liên quan:** Tất cả 158 nhóm AC; ví dụ [AC-01-01](#ac-01-01), [AC-01-02](#ac-01-02), [AC-01-03](#ac-01-03), [AC-01-04](#ac-01-04).
-
-<a id="q-02"></a>
-
-### Q-02 — Phạm vi cTrader
-
-**Trạng thái:** Chờ trả lời.
-
-**Câu hỏi:** Trong release này, màn FO cTrader có cần hiển thị USD chọn được và các currency khác disabled/Coming soon như 7.5, hay chỉ BO cần chuẩn bị tab cTrader?
-
-**Bằng chứng / giới hạn:** FRD trang 4 loại luồng multicurrency cTrader khỏi release; trang 19 lại mô tả hành vi hiển thị, và trang 42 liệt kê email cTrader.
-
-**Rủi ro và đề xuất:** Hai cách hiểu dẫn đến phạm vi FE và tích hợp khác nhau; đề xuất: BA xác nhận riêng phần hiển thị và phần xử lý.
-
-**AC liên quan:** [AC-05-01](#ac-05-01), [AC-11-03](#ac-11-03).
-
-<a id="q-03"></a>
-
-### Q-03 — Balance nhập hay chỉ đọc
-
-**Trạng thái:** Chờ trả lời.
-
-**Câu hỏi:** Balance ở customize là trường user nhập hay read-only? Nếu nhập trước rồi đổi currency thì giữ nguyên số và revalidate theo giới hạn mới đúng không?
-
-**Bằng chứng / giới hạn:** Các bảng trang 17, 22, 25–26 ghi read-only nhưng cũng mô tả user nhập và giữ giá trị khi đổi currency.
-
-**Rủi ro và đề xuất:** Thiết kế trường và xác thực có thể sai; đề xuất: xác nhận với BA và đối chiếu thiết kế/flow hiện hành.
-
-**AC liên quan:** [AC-04-02](#ac-04-02), [AC-06-02](#ac-06-02), [AC-07-02](#ac-07-02).
-
-<a id="q-04"></a>
-
-### Q-04 — Currency hiển thị và tiền payout
-
-**Trạng thái:** Chờ trả lời.
-
-**Câu hỏi:** Tooltip nói currency đã chọn áp dụng cho payouts: có phải chỉ số tiền tham chiếu được hiển thị theo currency tài khoản, còn tiền thực trả vào ví luôn là USD?
-
-**Bằng chứng / giới hạn:** Trang 4, 54 quy định settlement USD; tooltip trên trang 17, 21 và 25 dễ hiểu là payout theo currency đã chọn.
-
-**Rủi ro và đề xuất:** Người dùng có thể hiểu sai số tiền nhận; đề xuất: thống nhất wording và tách currency hiển thị khỏi currency settlement.
-
-**AC liên quan:** [AC-04-01](#ac-04-01), [AC-06-01](#ac-06-01), [AC-07-01](#ac-07-01), [AC-16-01](#ac-16-01), [AC-16-02](#ac-16-02), [AC-16-03](#ac-16-03), [AC-16-04](#ac-16-04), [AC-16-05](#ac-16-05), [AC-25-01](#ac-25-01), [AC-25-02](#ac-25-02), [AC-25-03](#ac-25-03), [AC-25-04](#ac-25-04), [AC-25-05](#ac-25-05), [AC-25-06](#ac-25-06).
-
-<a id="q-05"></a>
-
-### Q-05 — Tỷ giá và làm tròn
-
-**Trạng thái:** Chờ trả lời.
-
-**Câu hỏi:** Refund và profit request dùng tỷ giá được chốt ở checkout, lúc tạo request hay lúc duyệt/chi trả? Quy tắc làm tròn, số chữ số theo từng currency và thời điểm làm tròn là gì?
-
-**Bằng chứng / giới hạn:** Trang 90, 93 yêu cầu snapshot tỷ giá tại checkout cho transaction; trang 46, 49, 53, 83 chỉ dẫn Currency Rate và một số chỗ ghi khoảng 2 chữ số.
-
-**Rủi ro và đề xuất:** Dùng tỷ giá hoặc làm tròn không nhất quán làm lệch tiền; đề xuất: BA/Finance quy định thời điểm chốt và ví dụ đối chiếu cho JPY, EUR, USD.
-
-**AC liên quan:** [AC-08-01](#ac-08-01), [AC-08-02](#ac-08-02), [AC-08-03](#ac-08-03), [AC-08-04](#ac-08-04), [AC-08-06](#ac-08-06), [AC-08-07](#ac-08-07), [AC-08-08](#ac-08-08), [AC-08-10](#ac-08-10), [AC-09-01](#ac-09-01), [AC-09-02](#ac-09-02), [AC-09-03](#ac-09-03), [AC-09-04](#ac-09-04), [AC-09-05](#ac-09-05), [AC-09-06](#ac-09-06), [AC-09-07](#ac-09-07), [AC-09-10](#ac-09-10), [AC-10-01](#ac-10-01), [AC-10-02](#ac-10-02), [AC-10-03](#ac-10-03), [AC-10-04](#ac-10-04), [AC-10-05](#ac-10-05), [AC-10-06](#ac-10-06), [AC-10-07](#ac-10-07), [AC-10-09](#ac-10-09), [AC-13-02](#ac-13-02), [AC-14-01](#ac-14-01), [AC-14-02](#ac-14-02), [AC-14-03](#ac-14-03), [AC-16-04](#ac-16-04), [AC-16-05](#ac-16-05), [AC-18-01](#ac-18-01), [AC-18-02](#ac-18-02), [AC-18-03](#ac-18-03), [AC-18-04](#ac-18-04), [AC-25-02](#ac-25-02), [AC-25-03](#ac-25-03), [AC-25-04](#ac-25-04), [AC-25-05](#ac-25-05), [AC-29-02](#ac-29-02), [AC-29-03](#ac-29-03), [AC-29-04](#ac-29-04).
-
-<a id="q-06"></a>
-
-### Q-06 — Processing fee trong checkout
-
-**Trạng thái:** Chờ trả lời.
-
-**Câu hỏi:** Checkout Amount dùng làm cơ sở discount, commission, wallet và transaction có bao gồm processing fee hay chưa; processing fee được cộng tại bước nào?
-
-**Bằng chứng / giới hạn:** Trang 18, 23, 26 mô tả Fee – Discount; trang 90 và 92 mô tả Checkout amount sau discount và processing fee.
-
-**Rủi ro và đề xuất:** Có thể cộng thiếu hoặc hai lần phí; đề xuất: cung cấp công thức và ví dụ có processing fee khác 0.
-
-**AC liên quan:** [AC-04-03](#ac-04-03), [AC-04-04](#ac-04-04), [AC-04-05](#ac-04-05), [AC-04-06](#ac-04-06), [AC-06-03](#ac-06-03), [AC-06-04](#ac-06-04), [AC-06-05](#ac-06-05), [AC-06-06](#ac-06-06), [AC-07-03](#ac-07-03), [AC-07-04](#ac-07-04), [AC-07-05](#ac-07-05), [AC-07-06](#ac-07-06), [AC-08-01](#ac-08-01), [AC-08-02](#ac-08-02), [AC-08-03](#ac-08-03), [AC-09-01](#ac-09-01), [AC-09-02](#ac-09-02), [AC-09-03](#ac-09-03), [AC-10-01](#ac-10-01), [AC-10-02](#ac-10-02), [AC-10-03](#ac-10-03), [AC-29-02](#ac-29-02), [AC-29-04](#ac-29-04).
-
-<a id="q-07"></a>
-
-### Q-07 — Hiển thị USD và dữ liệu cũ
-
-**Trạng thái:** Chờ trả lời.
-
-**Câu hỏi:** FO Transaction History hiển thị Convert to USD là dấu “-” khi Amount là USD, còn BO hiển thị lại giá trị USD: đây có phải khác biệt có chủ đích? Với giao dịch cũ không gắn package, Balance Currency là USD hay “—”?
-
-**Bằng chứng / giới hạn:** Trang 29, 34, 38 khác cách hiển thị tại trang 90–91; trang 91 đồng thời nêu fallback USD cho giao dịch cũ và “—” khi không có package.
-
-**Rủi ro và đề xuất:** Các màn và migration có thể không nhất quán; đề xuất: xác nhận theo từng màn và từng loại giao dịch.
-
-**AC liên quan:** [AC-08-04](#ac-08-04), [AC-09-04](#ac-09-04), [AC-10-04](#ac-10-04), [AC-29-02](#ac-29-02), [AC-29-03](#ac-29-03), [AC-29-04](#ac-29-04).
-
-<a id="q-08"></a>
-
-### Q-08 — Vô hiệu hóa currency và giao dịch đang xử lý
-
-**Trạng thái:** Chờ trả lời.
-
-**Câu hỏi:** USD có phải luôn bật cả hai toggle hiển thị không? Giao dịch được xem là pending từ thời điểm nào để vẫn xử lý khi currency bị disable hoặc xóa?
-
-**Bằng chứng / giới hạn:** Trang 57–59 mô tả pending vẫn dùng currency, chặn checkout mới và câu USD “cannot be deleted and Inactive 2 toggle”.
-
-**Rủi ro và đề xuất:** Một thao tác quản trị có thể làm gián đoạn checkout hoặc khóa USD; đề xuất: quy định trạng thái chuyển tiếp và test tình huống đồng thời.
-
-**AC liên quan:** [AC-17-03](#ac-17-03), [AC-17-04](#ac-17-04), [AC-17-05](#ac-17-05), [AC-17-06](#ac-17-06).
-
-<a id="q-09"></a>
-
-### Q-09 — Lưu Supported Currency
-
-**Trạng thái:** Chờ trả lời.
-
-**Câu hỏi:** Khi Add Currency cho package, “create a record” là tạo bản nháp trong FE hay ghi DB ngay? Việc Edit FE-only chỉ được persist khi Save package đúng không?
-
-**Bằng chứng / giới hạn:** Trang 64–66, 68–69 và 71–73 mô tả Add, Edit chỉ FE và Save package cùng lúc.
-
-**Rủi ro và đề xuất:** Nhấn Cancel hoặc lỗi Save có thể để lại dữ liệu dở dang; đề xuất: xác nhận vòng đời nháp và giao dịch lưu package.
-
-**AC liên quan:** [AC-19-02](#ac-19-02), [AC-19-03](#ac-19-03), [AC-19-04](#ac-19-04), [AC-20-02](#ac-20-02), [AC-20-03](#ac-20-03), [AC-20-04](#ac-20-04), [AC-21-03](#ac-21-03), [AC-21-04](#ac-21-04), [AC-21-05](#ac-21-05).
-
-<a id="q-10"></a>
-
-### Q-10 — Group khi nâng phase
-
-**Trạng thái:** Chờ trả lời.
-
-**Câu hỏi:** Khi currency đã bị xóa khỏi cấu hình, group nào phải được lưu và dùng lại cho phase tiếp theo: group tại thời điểm mua, tại phase trước, hay group khác?
-
-**Bằng chứng / giới hạn:** Trang 40–41, 43 ghi “stored and use this group” nhưng không xác định nơi lưu và thời điểm chốt.
-
-**Rủi ro và đề xuất:** Tài khoản mới có thể được tạo sai group hoặc không tạo được; đề xuất: xác nhận nguồn snapshot và cách xử lý thiếu group.
-
-**AC liên quan:** [AC-11-01](#ac-11-01), [AC-12-02](#ac-12-02).
-
-<a id="q-11"></a>
-
-### Q-11 — Phiên bản, đánh số và tài liệu phụ thuộc
-
-**Trạng thái:** Chờ trả lời.
-
-**Câu hỏi:** Bìa ghi version 1.0 nhưng revision có 1.1; bản nào là căn cứ? Vui lòng xác nhận các tiểu mục lệch số 7.22/7.25/7.28 và nội dung hiện hành trong FRD/thiết kế được tham chiếu.
-
-**Bằng chứng / giới hạn:** Trang 1–2, 70–74, 81–82, 87; nhiều AC tham chiếu tài liệu, Figma và spreadsheet ngoài PDF chưa được kiểm tra.
-
-**Rủi ro và đề xuất:** Áp dụng nhầm phiên bản hoặc thiếu quy tắc kế thừa; đề xuất: BA cung cấp bản được duyệt và các phụ thuộc cần thiết khi triển khai thật.
-
-**AC liên quan:** [AC-01-03](#ac-01-03), [AC-02-03](#ac-02-03), [AC-03-01](#ac-03-01), [AC-03-03](#ac-03-03), [AC-04-01](#ac-04-01), [AC-05-01](#ac-05-01), [AC-06-01](#ac-06-01), [AC-07-01](#ac-07-01), [AC-08-08](#ac-08-08), [AC-09-07](#ac-09-07), [AC-10-07](#ac-10-07), [AC-10-08](#ac-10-08), [AC-11-01](#ac-11-01), [AC-11-02](#ac-11-02), [AC-12-01](#ac-12-01), [AC-12-02](#ac-12-02), [AC-12-03](#ac-12-03), [AC-13-01](#ac-13-01), [AC-13-02](#ac-13-02), [AC-14-01](#ac-14-01), [AC-14-02](#ac-14-02), [AC-14-03](#ac-14-03), [AC-16-04](#ac-16-04), [AC-16-05](#ac-16-05), [AC-17-01](#ac-17-01), [AC-19-02](#ac-19-02), [AC-20-02](#ac-20-02), [AC-21-01](#ac-21-01), [AC-21-02](#ac-21-02), [AC-21-03](#ac-21-03), [AC-21-04](#ac-21-04), [AC-21-05](#ac-21-05), [AC-21-06](#ac-21-06), [AC-21-07](#ac-21-07), [AC-22-02](#ac-22-02), [AC-22-03](#ac-22-03), [AC-22-05](#ac-22-05), [AC-22-06](#ac-22-06), [AC-22-07](#ac-22-07), [AC-22-08](#ac-22-08), [AC-22-09](#ac-22-09), [AC-22-10](#ac-22-10), [AC-22-11](#ac-22-11), [AC-23-02](#ac-23-02), [AC-23-03](#ac-23-03), [AC-24-01](#ac-24-01), [AC-24-02](#ac-24-02), [AC-24-03](#ac-24-03), [AC-25-05](#ac-25-05), [AC-26-02](#ac-26-02), [AC-27-01](#ac-27-01), [AC-27-02](#ac-27-02), [AC-31-02](#ac-31-02), [AC-31-03](#ac-31-03).
-
-<a id="q-12"></a>
-
-### Q-12 — Clone cấu hình USD sang currency mới
-
-**Trạng thái:** Chờ trả lời.
-
-**Câu hỏi:** Khi clone cấu hình USD sang currency mới, giữ nguyên các giá trị số hay quy đổi các trường tiền theo tỷ giá; những trường nào cần admin kiểm tra lại?
-
-**Bằng chứng / giới hạn:** Trang 74, 78 và 81 yêu cầu clone cấu hình USD nhưng không quy định chuyển đổi các giá trị tiền.
-
-**Rủi ro và đề xuất:** Giới hạn và phí có thể sai theo đơn vị mới; đề xuất: BA/Finance chỉ rõ từng loại trường và ví dụ khởi tạo.
-
-**AC liên quan:** [AC-22-01](#ac-22-01), [AC-23-01](#ac-23-01), [AC-24-01](#ac-24-01).
-
-## 7. Phạm vi kiểm tra và giới hạn
-
-- Đã trích xuất văn bản theo từng trang của cả 97 trang. Trang 47 là sơ đồ nằm trong ảnh, đã đọc trực quan; trang 97 được render và xác nhận trắng.
-- Đã xem 12 hình nhúng trên 11 trang: 5, 9, 12, 15, 19, 20, 24, 47, 50, 51 và 89. Bảng ví dụ trang 92 đã được render để đối chiếu bố cục.
-- FRD có những tiểu mục đánh số trùng/lệch: 7.22 dưới chủ đề 7.21, 7.25 dưới chủ đề 7.24, và 7.28.4.1 dưới chủ đề 7.27. Báo cáo giữ số gốc và phân nhóm theo vị trí thực tế; Q-11 chờ BA xác nhận.
-- Trích xuất PDF có thể thay đổi bullet/xuống dòng hoặc tách bảng; báo cáo cung cấp liên kết tới trang nguồn. Nội dung trong hình và các tài liệu bên ngoài chưa được biến thành AC mới nếu FRD không nêu rõ.
-- Không có code, schema, hợp đồng API, môi trường chạy hay bằng chứng dữ liệu ứng dụng WeMasterTrade trong phạm vi ví dụ. Không thể kết luận hiện trạng đã đáp ứng/chưa đáp ứng các AC hoặc xác nhận owner.
-- Đề xuất: khi áp dụng vào project thật, liên kết repo/contract liên quan, giải đáp các câu hỏi, rồi cập nhật cả báo cáo Markdown và HTML.
+[Về mục lục AC](#tieu-chi)

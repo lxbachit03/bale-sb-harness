@@ -41,8 +41,8 @@ of defining their own gates.
   authorizes that scoped change through `improve-harness` and `writing-for-agents`;
   ordinary tasks do not authorize self-improvement.
 - A skill inherits this policy and keeps its narrower workflow: intake is not
-  solving, a review is read-only, `domain-audit` records only what the User
-  confirmed, and a draft goal does not start autonomous goal state.
+  solving, a review is read-only, a kept business rule changes only when the User
+  approves, and a draft goal does not start autonomous goal state.
 - Preserve existing changes and use recoverable operations. A read-only task reports
   drift without normalizing metadata or repairing routing.
 

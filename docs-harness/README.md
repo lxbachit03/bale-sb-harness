@@ -83,3 +83,5 @@ The following material is deliberately outside the default installation:
 Selecting the optional CLI profile installs the compatibility material required
 to operate that surface. Historical and upstream-only material remains in the
 source repository and Git history.
+
+See [business verification](business-verification/README.md) for kept rules and drift.

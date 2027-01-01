@@ -49,8 +49,8 @@ in the verified owner's research directory and index. Use R&D/ for SBH and its
 projects, even during discovery. For the printing website resolve BIZ-002 / PRJ-001
 through SBH first. Its tool selection study belongs there. Read legacy projects with
 only research-history/ in place. Resolve ambiguous dual histories before writing.
-Do not create tickets from research without approval. BASE's standing
-research-history permission applies solely to general technology research.
+Do not create tickets from research without approval. For general technology
+research only, use BASE's R&D/ and keep attribution with the report.
 Keep ordinary reviews in chat, honor no-save requests and inspect the final diff.
 Access to an external project, changes outside the assigned workspace and remote
 actions require separate explicit scope. A pointer is never that authority.

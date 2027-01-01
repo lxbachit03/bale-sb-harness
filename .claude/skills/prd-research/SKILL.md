@@ -42,10 +42,12 @@ not receive global Harness IDs.
 
 Account for every page or section, including footnotes and continuations.
 For a PDF, follow [PDF evidence](references/pdf-evidence.md#read-the-source)
-and use the PDF skill when available. Read all page text once. Inspect flagged
-pages, tables, images, diagrams and any other material visual regions against
-the rendered source. Record the page count and one-based references. Tool
-installation and uploads need their own authority.
+and use the PDF skill when available. Read all page text once. Use local
+MarkItDown when available to locate wording, then verify each passage on
+its PDF page. Inspect flagged pages, tables, images, diagrams and other
+material visual regions against the rendered source. Record the page count
+and one-based references. Tool installation and uploads need their own
+authority.
 
 If any page or region cannot be read, record its location, reason, affected
 coverage and next investigation. Do not call the analysis complete or invent
@@ -113,8 +115,19 @@ uncertainties and questions:
 - Open questions and `Cần User xác nhận` items. Pair each identified risk with
   a proposed mitigation or investigation; proposals remain unapproved.
 
-Highlight an unclear AC where it appears, including its question and pending
-status; do not bury the question only in a summary. After producing the
+Shorten commentary only. Keep the quote verbatim, with strike notes and
+interpretation outside the fence and HTML preformatted block.
+Group ACs by story. State shared context, ownership rationale and project
+gaps once per topic or layer. Give each AC a short title, its source links,
+proposed layers, specific reason or exception, and the complete BA quotation.
+Keep the full question and answer once under its stable ID. At each affected
+AC show its current status. Use only the ID as the link label and put
+the short prompt after the link, e.g. `[Q-01](#q-01) Ai phụ trách?`.
+Retain conditions, outcomes, visual corrections and any conflicting evidence
+where they apply. On reruns reconcile every previous AC and question ID,
+citation and answer against the source before removing repeated prose.
+
+Highlight each unclear AC where it appears. After producing the
 reports and step 5, ask the User the outstanding questions with their
 AC/question IDs and `U<n>` IDs.
 Group repeated questions when useful. The User may answer later; unanswered

@@ -52,14 +52,21 @@ prepared inputs, name the missing prerequisite and offer the
 | --- | --- | --- |
 | 0 | TLC completed the search | Check coverage before reporting that no counterexample was found within the bounds. |
 | 1 | TLC reported a violation | Read the first failing property and the trace. Identify the action and state changes that broke it. |
-| 2 | Inconclusive | Inspect errors, timeout or missing setup. Preserve the failed run separately. |
+| 2 | Inconclusive | Read `reason` and `diagnostics`: an error, a timeout, missing setup or a vacuous run. Preserve the failed run separately. |
 
-Establish that a useful outcome is reachable. For example, check a disposable
+A clean search is vacuous, exit 2, when the configuration names no `INVARIANT` or
+`PROPERTY`, or when no step reaches a state beyond the initial ones. Repair the model or
+configuration and rerun. For a deadlock-only check, name `TypeOK` as an invariant. A model
+that only enumerates initial states stays exit 2: report its claim from the counts in
+`summary.json` and say that no transition was checked.
+
+The runner cannot see a partly vacuous model, so establish that a useful outcome is reachable. For example, check a disposable
 copy with an extra invariant saying that outcome never occurs. A violating
 trace reaching it is the witness. In a second copy remove one relevant guard
 and require a counterexample to the named property. If another check fires
-first, isolate the intended property in that copy. Restore the guard and
-rerun. Mark untested or vacuous claims inconclusive. Preserve the bounds,
+first, isolate the intended property in that copy. For a registered check
+store both edits as [controls](../../../../docs-harness/formal-verification/README.md#controls).
+Restore the guard and rerun. Mark untested or vacuous claims inconclusive. Preserve the bounds,
 assumptions, inputs, command, counts, evidence paths and remaining gaps.
 A model trace becomes an implementation finding only with matching observations.
 

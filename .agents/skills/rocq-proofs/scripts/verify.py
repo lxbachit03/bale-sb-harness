@@ -1,5 +1,6 @@
 """Compile a reviewed flat Rocq project and audit named claims, optionally extracting OCaml."""
 import argparse
+import json
 import os
 from pathlib import Path
 import re
@@ -18,12 +19,72 @@ def run(argv, work, timeout):
     return proc.stdout.strip()
 
 
+def statements(args, work, modules):
+    """Print each claim and every supplied definition its meaning rests on, without proofs."""
+    header = ("Require " + " ".join(modules) + ".\nSet Printing All.\nSet Printing Fully Qualified.\n"
+              "Set Printing Width 1000000.\nSet Printing Depth 1000000.\n")
+    name_in = re.compile(r"(?<![\w.'])(?:" + "|".join(modules) + r")(?:\.[A-Za-z_][\w']*)+")
+
+    def ask(queries):
+        # A marker before each answer keeps the replies apart.
+        text = "".join(f'Goal True. idtac "@@{i}". exact I. Qed.\n{q}\n' for i, q in enumerate(queries))
+        (work / "ReadClaims.v").write_text(header + text, encoding="utf-8")
+        out = run([args.rocq, "compile", "-q", "ReadClaims.v"], work, args.timeout)
+        replies = re.split(r"^@@\d+$", out, flags=re.M)[1:]
+        if len(replies) != len(queries):
+            raise ValueError("could not separate the printed statements")
+        return [" ".join(r.split()) for r in replies]
+
+    texts, pending = {}, list(args.theorems)
+    while pending:
+        about = ask([f"About {n}." for n in pending])
+        # A claim or an opaque proof counts by its type, anything else by its body too.
+        closed = [n in args.theorems or " is opaque" in a or " is an axiom" in a
+                  for n, a in zip(pending, about)]
+        for n, reply in zip(pending, ask([f"Check @{n}." if c else f"Print {n}."
+                                          for n, c in zip(pending, closed)])):
+            texts[n] = reply
+        pending = sorted({m for n in pending for m in name_in.findall(texts[n])} - texts.keys())
+    claims = {}
+    for target in args.theorems:
+        reach, queue = {}, [target]
+        while queue:
+            n = queue.pop()
+            if n not in reach:
+                reach[n] = texts[n]
+                queue.extend(name_in.findall(texts[n]))
+        claims[target] = reach
+    return claims
+
+
+def compare_statements(saved, tool, version, found):
+    """Return an exit code after comparing named claims with an earlier --save-statements file."""
+    if saved.get("tool") != tool or not isinstance(saved.get("claims"), dict):
+        raise ValueError(f"expected a {tool} file from --save-statements")
+    absent = [name for name in found if name not in saved["claims"]]
+    if absent:
+        raise ValueError(f"no saved statement for {absent}")
+    changed = False
+    for name, parts in found.items():
+        before = saved["claims"][name]
+        for part in sorted(before.keys() | parts.keys()):
+            if before.get(part) != parts.get(part):
+                changed = True
+                print(f"statement changed: {name}, in {part}\n  before: {before.get(part, 'absent')[:600]}"
+                      f"\n  after:  {parts.get(part, 'absent')[:600]}", file=sys.stderr)
+    if changed and saved.get("version") != version:
+        raise ValueError(f"saved with {saved.get('version')}, now {version}; save again with one version")
+    if not changed:
+        print(f"statements unchanged: {len(found)}")
+    return int(changed)
+
+
 def verify(args, work):
     modules = []
     for path in args.files:
         if path.suffix != ".v" or not re.fullmatch("[A-Za-z][A-Za-z0-9_]*", path.stem):
             raise ValueError(f"expected a simple Rocq filename: {path}")
-        if path.stem in modules + ["AuditTargets", "ExportCode"]:
+        if path.stem in modules + ["AuditTargets", "ExportCode", "ReadClaims"]:
             raise ValueError(f"duplicate or reserved module: {path.stem}")
         modules.append(path.stem)
         shutil.copyfile(path, work / path.name)
@@ -37,9 +98,16 @@ def verify(args, work):
     def compile_file(name):
         return run([args.rocq, "compile", "-q", name], work, args.timeout)
 
-    print(run([args.rocq, "--version"], work, args.timeout))
+    version = run([args.rocq, "--version"], work, args.timeout)
+    print(version)
     for path in args.files:
         compile_file(path.name)
+    if args.save_statements:
+        claims = statements(args, work, modules)
+        with args.save_statements.open("x", encoding="utf-8") as out:
+            json.dump({"tool": "rocq", "version": version, "claims": claims}, out, ensure_ascii=False, indent=1)
+        print(f"saved {len(claims)} statements in {args.save_statements}, no proof checked")
+        return 0
     header = "Require " + " ".join(modules) + ".\n"
     audit = [header]
     for name in targets:
@@ -54,6 +122,10 @@ def verify(args, work):
     if output.splitlines().count("Closed under the global context") != len(targets):
         raise ValueError("expected one closed assumption report per target")
 
+    if args.statements:
+        saved = json.loads(args.statements.read_text(encoding="utf-8-sig"))
+        if compare_statements(saved, "rocq", version, statements(args, work, modules)):
+            return 1
     if args.kernel:
         print(run([args.rocq, "check", "-silent", "-o", *modules], work, args.timeout))
     if args.extract:
@@ -68,6 +140,7 @@ def verify(args, work):
         for name in files:
             shutil.copyfile(work / name, args.out / name)
         print(f"OCaml compiled, sources in {args.out}")
+    return 0
 
 
 def main():
@@ -79,6 +152,11 @@ def main():
     parser.add_argument("--kernel", action="store_true", help="also recheck compiled modules")
     parser.add_argument("--rocq", default=os.getenv("ROCQ", "rocq"))
     parser.add_argument("--timeout", type=int, default=60, help="seconds per process")
+    lock = parser.add_mutually_exclusive_group()
+    lock.add_argument("--save-statements", type=Path, metavar="FILE",
+                      help="record the claims and stop; unfinished proofs are allowed")
+    lock.add_argument("--statements", type=Path, metavar="FILE",
+                      help="also require the claims recorded by --save-statements")
     args = parser.parse_args()
     if args.timeout < 1 or bool(args.extract) != bool(args.out):
         parser.error("use a positive timeout and specify --extract and --out together")
@@ -88,14 +166,13 @@ def main():
         if Path(args.rocq).is_file():
             args.rocq = str(Path(args.rocq).resolve())
         with tempfile.TemporaryDirectory(prefix="rocq-check-") as folder:
-            verify(args, Path(folder))
+            return verify(args, Path(folder))
     except ValueError as exc:
         print(f"not verified: {exc}", file=sys.stderr)
         return 1
     except (OSError, subprocess.TimeoutExpired) as exc:
         print(f"inconclusive: {exc}", file=sys.stderr)
         return 2
-    return 0
 
 
 if __name__ == "__main__":

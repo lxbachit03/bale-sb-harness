@@ -17,7 +17,7 @@ PLAN_DIRS = ("docs-harness/plans/active", "docs-harness/plans/completed")
 GUIDES = {path + "/README.md" for path in STORES}
 MARKER = "docs-harness/.base-revision"
 SKILLS = (".agents/skills/", ".claude/skills/")
-PROJECT_FOLDERS = ("domain", "onboarding", "project-constraints", "proposed-constraints",
+PROJECT_FOLDERS = ("business-verification", "domain", "onboarding", "project-constraints", "proposed-constraints",
                    "tickets/active", "tickets/completed")
 
 

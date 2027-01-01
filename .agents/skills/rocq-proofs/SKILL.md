@@ -40,8 +40,8 @@ Resolve paths relative to this skill.
 - **Counterexample.** Negate the exact claim. For a universal claim give
   a checked input that satisfies the premises and violates the conclusion.
 - **Audit or repair.** Establish the expected theorem names and statements
-  first. Keep reviews read-only. For a repair preserve the contract and
-  rerun every affected assumption check.
+  first. Keep reviews read-only. Before a repair [save the statements](references/proving.md#keep-the-claim-fixed-during-a-repair),
+  then rerun every affected assumption check against that file.
 - **Extraction.** Identify the functions and their correctness theorems.
   Audit them before exporting and exercise the compiled result.
 - **Comparison.** Use supplied observations. If the evidence is unspecified,

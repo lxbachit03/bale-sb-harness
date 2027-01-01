@@ -7,8 +7,6 @@ any manual gaps. For reporting and requirements comparison, return to
 
 | Check | Verifies | Rule owner |
 | :--- | :--- | :--- |
-| `registry` | Check unique aliases, paths, approved roots and startup links. For full checks verify both router copies and the guide. | harness-routing/README.md |
-| `source`, `source-unavailable` | For deep or targeted checks verify identity, revision, worktree state, entry files and required skill links without running source code. Report unavailable targets separately. | harness-routing/README.md |
 | `routing` | Every `docs-harness/` file with an `ID:` line is linked from INDEX, directly or through a folder README.md that INDEX links (templates excluded) | INDEX.md > Session retrieval |
 | `guide-routes` | Enumerate unnumbered shared guides on disk, including disabled hooks. Check links both ways with INDEX or the owning README, and follow owner links to detect missing children. See [scope](../../../../docs-harness/templates/README.md#routing-and-proof). | templates/README.md > Routing and proof |
 | `index-links` | Every local INDEX link and anchor resolves; in a consumer repository (git does not track `docs-harness/`) a missing target under a base-only path (`harness-improvements`, `docs/raw-requirements`, `docs/tools`, `Lessons`, `R&D`) is `info` | INDEX.md > Session retrieval |
@@ -17,14 +15,17 @@ any manual gaps. For reporting and requirements comparison, return to
 | `base-revision` | In a consumer only, an `info` row: the first line of `docs-harness/.base-revision` that the last sync wrote, or "base revision unknown" | harness-retro LOOP.md > 5. Sync to the consumer |
 | `ids` | IDs are unique, sequence numbers unreused, and the name prefix and CREATED match the ID date | templates/README.md > Immutable identity |
 | `metadata` | Required fields, PRIORITY, plan lifecycle, ticket identity, creation date, source and status in active and completed folders. Scoped checks show `ticket-lifecycle`. | templates/README.md > Common metadata and tickets/README.md > Work and lifecycle |
-| `domain-metadata`, `domain-freshness` | Canonical paths, both classifications, identity, evidence fields and recorded validation state | domain/README.md > Check metadata and change impact |
-| `domain-impact`, `domain-review` | Changed paths, dependent domains and manual review gaps. A match selects claims to inspect. | domain/README.md > Freshness after changes |
+| `business-records` | Each area folder has numbered rules, its `Code compared` rows and the rows of `decisions.md` can be read | business-verification/README.md > What the check reads |
+| `business-code` | No commit since the recorded one changed a path that a kept rule lists. Compare with `git log <commit>..HEAD -- <paths>`. | business-verification/README.md > Drift |
+| `business-decisions` | No reviewed ticket decision was reworded, withdrawn or removed, and its rule still exists | business-verification/README.md > Drift |
+| `business-review` | Informational: settled ticket decisions not compared yet, rules without listed code, uncommitted changes in listed code | business-verification/README.md > Drift |
+| `business-log` | Informational: open drift and whether `drift-log.md` was saved | business-verification/README.md > Drift |
 | `ticket-records` | Ticket links, folder README, decision index and dated records, applicable artifact manifests, populated Acceptance Criteria and Validation for resolution and completion | tickets/README.md > Ticket records and decision history |
 | `ticket-dod` | Unique User item IDs, open priorities and defaults, closed outcomes and dates, required blockers and optional closeout | tickets/README.md > Ticket DoD |
 | `ticket-prd`, `prd-review` | Paired report entries, quoted AC text, question links and pending questions against open User items. Scope notes identify any excluded reports or missing ticket. | tickets/README.md > PRD report consistency |
 | `ticket-review` | Informational IDs, recorded defaults and unchecked criteria that need review. Check what the evidence establishes. | tickets/README.md > Evidence and handoff |
 | `index-entries` | Each ID entry in INDEX and in the folder READMEs it links matches its file's ID and PRIORITY, once per route | templates/README.md > Routing and proof |
-| `links` | Local links and anchors in Markdown resolve, with exact letter case. Skip `.claude/skills`, `docs-harness/templates`, `mock-sources` `harness-vault/10 - Harnesses/*/docs-harness/templates` and personal formal and runtime data. Treat base-only targets as in `index-links`. For a consumer, list each missing target outside `docs-harness/` linked from inside it with `file:line` in an `info` row. | templates/README.md > Routing and proof |
+| `links` | Local links and anchors in Markdown resolve, with exact letter case. Skip `.claude/skills`, `docs-harness/templates`, `mock-sources` and `harness-vault/10 - Harnesses/*/docs-harness/templates` and personal formal and runtime data. Treat base-only targets as in `index-links`. For a consumer, list each missing target outside `docs-harness/` linked from inside it with `file:line` in an `info` row. | templates/README.md > Routing and proof |
 | `skill-mirror` | `.agents/skills` and `.claude/skills` are byte-identical | docs/tools/claude/README.md > 7.1 |
 | `folder-readmes` | Every `docs-harness/` folder outside template scaffolds has README.md; a folder that a ticket `docs/README.md` manifest links, and every folder inside it, is exempt and listed in an `info` row | docs/raw-requirements/skills/init-harness-repo.json > Yêu cầu 1.6 |
 | `formal` | With `--formal`, check registered inputs and recorded verdicts. List exceptions, or all checks with `--full`. | docs-harness/formal-verification/README.md > Harness status |

@@ -1,6 +1,7 @@
 # Onboarding Workspace
 
 This folder owns exploratory evidence for named business/data flows.
+Business rules to keep after onboarding go to [business verification](../business-verification/README.md#keep-a-rule).
 
 Read only the target flow and its relevant dependencies. Discover flow names
 without loading every flow body at session start. Keep different flows in
@@ -115,9 +116,11 @@ Use docs-harness/templates/activity-diagram.md for the overview and step
 diagrams. An external actor without local implementation should be marked
 external, not assigned an invented source range.
 
+A walkthrough describes the code at the revision it names. Read the current code
+before relying on an older one.
 Keep explicitly synthetic examples identified as examples, not real project
-domain facts. Preserve exploration artifacts here; confirmation of domain policy
+facts. Preserve exploration artifacts here; confirming business policy
 is a separate User decision. A directory or an artifact count does not prove
 the flow is understood.
 
-[Harness index](../INDEX.md)
+[Harness Index](../INDEX.md)

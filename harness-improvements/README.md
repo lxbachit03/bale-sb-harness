@@ -33,3 +33,4 @@ belong to the owning harness. Keep personal feedback in the private Vault.
 - [Route printing research to its project](1226-printing-research.md) — `#167_IMPROVE_HARNESS_1226`, `PRIORITY: [MEDIUM]`
 
 - [Route Printing Platform engineering](1226-pph-routing.md) — `#168_IMPROVE_HARNESS_1226`, `PRIORITY: [MEDIUM]`
+- [Sync Vault BASE into the five consumer Harnesses](0101-sync-vault-base.md) — `#169_IMPROVE_HARNESS_0101`, `PRIORITY: [MEDIUM]`

@@ -30,7 +30,7 @@ The active Jev transport resides in `.agents/skills/typesafe-ai/scripts/`.
 The `jev-hook` checkbox controls automatic consultation. The User retired the
 dedicated authority, ticket-triage, domain-freshness, and skill-routing Jev
 helpers. Apply #009 task authority, use native agent skill selection, and follow
-the relevant ticket/domain workflows directly. Beyond the jev-hook, consult
+the relevant ticket workflow directly. Beyond the jev-hook, consult
 Jev only when the User asks for it, for example by naming Jev.
 
 ---
@@ -80,4 +80,4 @@ Jev only when the User asks for it, for example by naming Jev.
   ```
 - **Decision Logic**: Act on `Answers.gate_decision.choice` per the hook's Verdict handling; `Fallback = $true` means the hook's bypass rule applies.
 
-[Harness index](INDEX.md)
+[Harness Index](INDEX.md)

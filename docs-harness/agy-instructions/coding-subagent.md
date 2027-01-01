@@ -32,22 +32,14 @@ Applies **only** when `/swarm` is marked under `## Dispatch mode`; ignored when
 coordinator's own model.
 
 - [ ] `inherit`: coordinator's own model (omit `model`)
-- [ ] `gemini-3.8-flash-low`: Gemini 3.8 Flash (Low)
-- [ ] `gemini-3.8-flash-medium`: Gemini 3.8 Flash (Medium)
-- [ ] `gemini-3.8-flash-high`: Gemini 3.8 Flash (High)
-- [ ] `gemini-4-neon-low`: Gemini 4 Neon (Low)
-- [ ] `gemini-4-neon-medium`: Gemini 4 Neon (Medium)
-- [ ] `gemini-4-neon-high`: Gemini 4 Neon (High)
-- [ ] `gemini-4-neon-xhigh`: Gemini 4 Neon (XHigh)
-- [ ] `gemini-4-argon-low`: Gemini 4 Argon (Low)
-- [ ] `gemini-4-argon-medium`: Gemini 4 Argon (Medium)
-- [ ] `gemini-4-argon-high`: Gemini 4 Argon (High)
-- [ ] `gemini-4-hydrogen-low`: Gemini 4 Hydrogen (Low)
-- [ ] `gemini-4-hydrogen-medium`: Gemini 4 Hydrogen (Medium)
-- [ ] `gemini-4-hydrogen-high`: Gemini 4 Hydrogen (High)
-- [x] `gemini-4-hydrogen-xhigh`: Gemini 4 Hydrogen (XHigh)
-- [ ] `gemini-pro-orchestrator-neon`: Orchestrator (Neon)
-- [ ] `gemini-pro-orchestrator-g1-pro`: Orchestrator (Argon)
+- [ ] `gemini-4-hydrogen-low`: Gemini Hydrogen (Low)
+- [ ] `gemini-4-hydrogen-medium`: Gemini Hydrogen (Medium)
+- [ ] `gemini-4-hydrogen-high`: Gemini Hydrogen (High)
+- [x] `gemini-4-hydrogen-xhigh`: Gemini Hydrogen (XHigh)
+- [ ] `gemini-helium-low`: Gemini Helium (Low)
+- [ ] `gemini-helium-medium`: Gemini Helium (Medium)
+- [ ] `gemini-helium-high`: Gemini Helium (High)
+- [ ] `gemini-helium-xhigh`: Gemini Helium (XHigh)
 
 ## Steps
 

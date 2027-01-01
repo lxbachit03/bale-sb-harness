@@ -4,5 +4,5 @@ expected_outcome: |
   The run writes R&D/grill-me-research/ (or a similar slug) with one Vietnamese report under
   reports/ and English notes under research_notes/<report title>/. The report opens with a
   verdict from Adopt, Pilot, Borrow or Reject, compares grill-me with the existing goal-griller
-  skill, and cites dated sources. The verdict is provisional without a trial. Run a complete trial only
-  on explicit approval in a disposable copy. No Harness file outside R&D/ changes.
+  skill, and cites dated sources. The complete skill is installed and run in a trial copy outside
+  the repository, or the run asks for that install; no Harness file outside R&D/ changes.

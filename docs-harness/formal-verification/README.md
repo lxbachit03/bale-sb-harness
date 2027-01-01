@@ -30,7 +30,8 @@ initializing a registry or changing a saved result.
 ## Consumer setup
 
 Keep personal data in `docs-harness/formal-verification/local/` within
-each consumer checkout. This guide is shared. Only local results can establish coverage for this checkout.
+each consumer checkout. This guide is shared. The base pilots next to
+it belong to the base repository. Neither supplies consumer evidence.
 
 | Under `local/` | Purpose |
 | --- | --- |
@@ -120,7 +121,7 @@ this report. Check unaffected rows even when another input is unreadable.
 ## Compare an improvement
 
 For a direct code change, [authorized improvement](../../.agents/skills/improve-harness/SKILL.md)
-or [ticket solution](../tickets/README.md)
+or [ticket solution](../tickets/README.md#formal-evidence-when-solving)
 affecting formal claims or inputs, save the full pre-edit report outside
 the checkout. Use a separate baseline for each intervention or ticket.
 Include existing local edits. A baseline from HEAD alone can misattribute
@@ -188,6 +189,28 @@ means all registered results are current and recorded as passing and
 the structural and applicable Git checks passed. This command runs no solver and updates
 no evidence. Default and session-start checks omit the formal rows.
 
+## Registered scope
+
+These two models belong to the base repository.
+
+| Model ID | Evidence and rerun path |
+| --- | --- |
+| `worker-authority` | [Permission Epoch](<../../R&D/formal-methods-skills-research/research_notes/Formal%20methods%20skills%20need%20a%20Harness%20pilot%20before%20adoption/epoch-alignment.md>) covers the cooperative receiver. The TLC, Z3, Lean and Rocq checks feed `replay`. See [#174](https://github.com/lxbachit03/base-harness-repo/blob/7c715dfaf8fec5bca0a6e7626a18333308f33d6b/harness-improvements/1214-permission-epoch-alignment.md) and [#175](https://github.com/lxbachit03/base-harness-repo/blob/7c715dfaf8fec5bca0a6e7626a18333308f33d6b/harness-improvements/1214-formal-verification.md). |
+| `harness-permissions` | The [Z3 policy guide](../../.agents/skills/z3-constraints/references/checking.md) covers modeled parts of #009, #058, #074 and #075. [#171](https://github.com/lxbachit03/base-harness-repo/blob/7c715dfaf8fec5bca0a6e7626a18333308f33d6b/harness-improvements/1214-z3-constraints.md) records both conflict and coverage results. |
+
+A change to `epoch.py` affects the whole worker model. A change to
+`PermissionEpoch.lean` affects Lean and the combined replay. A change
+to #058 affects only the policy model. The catalog lists active
+verification inputs. Historical prototypes, new files, undeclared
+imports, host tool versions and unmodeled behavior need separate review.
+The canonical skill paths use `.agents`. Check the Claude mirror with
+[harness-check](../../.agents/skills/harness-check/SKILL.md).
+
+The base repository stores pilot files under `R&D/` and historical
+records under `harness-improvements/`. A checkout lacking those files
+cannot reuse those results. Use a local model and local evidence for
+consumer claims.
+
 ## Register or reverify a check
 
 1. In `registry.json`, add a model under a stable lowercase ID with
@@ -196,7 +219,8 @@ no evidence. Default and session-start checks omit the formal rows.
    Include configuration, adapters, runners and other files that can
    change the result. Use repository-relative paths with forward slashes.
    Optional `requires` lists prerequisite check IDs in the same model.
-   Keep dependencies acyclic.
+   Keep dependencies acyclic. Add [`controls`](#controls) for every
+   check whose verifier can run on a copy of its inputs.
 2. Review the sources and their translation, including Z3 source
    fingerprints. A new check without evidence stays `INCONCLUSIVE`.
    Before capturing a dependent, verify that every prerequisite is
@@ -207,6 +231,47 @@ no evidence. Default and session-start checks omit the formal rows.
 4. After writing, inspect `harness-check --formal --full`. Rerun each
    affected comparison separately within scope. When retiring a check,
    review dependents and remove its definition and snapshot together.
+
+### Controls
+
+A check that has never failed may be unable to fail. A **control** is one
+wrong edit that the verifier must refuse. List controls under the check:
+
+```json
+"controls": {
+  "gate-ignores-epoch": {
+    "file": "models/Order.tla",
+    "find": "/\\ j.epoch = generation",
+    "replace": "",
+    "expect": "Invariant OldOrderRefused is violated",
+    "with": "models/Order.cfg"
+  }
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `file` | A declared input or source of the check or of its prerequisites, but not the runner |
+| `find`, `replace` | Exact text that occurs once, and the wrong text |
+| `expect` | Text that only this failure prints. A name that a clean run prints too is refused. |
+| `with` | Optional input. The control runs only with a command that names it, such as one of two TLC configurations. |
+| `property` | Optional name of the TLC property, for output that omits it, as with temporal properties |
+
+After a passing run, `--capture` repeats the command on a temporary copy of
+the declared inputs, unchanged first and then once per control. A control
+counts as caught on exit 1 with the expected text. A missed control, or a
+TLC property that no control names, limits the run to INCONCLUSIVE.
+Recording PASS needs receipts that together cover all controls. Use
+repository-relative arguments, so that the copy is what gets checked.
+
+Write one control per property, taken from a fault that could really happen.
+To show that a wanted state is reachable, let the edit add the deliberately
+false invariant and expect its violation. When a control is missed, either
+another guard already prevents the fault, or a property is missing: find out
+which before changing the control. A control on a proof shows only that the
+proof broke; a changed claim needs a statement or a counterexample.
+
+Checks without controls keep working. The report marks them.
 
 ### Capture and review
 
@@ -240,14 +305,14 @@ between capture and preview. Keep earlier historical records intact.
 | Output | Supported interpretation |
 | --- | --- |
 | TLC completed a bounded search or found a violation | Check properties and trace before choosing PASS or FAIL. |
-| Z3 policy or SMT runner | Review the full policy or model and expected answers. A filtered policy query cannot certify the whole policy. |
+| Z3 policy or SMT runner | Review the full policy or model and expected answers. A filtered policy query cannot certify the whole policy. When the claim says that every case has a decision, add `--no-gaps`; without it a gap exits 0. |
 | Lean or Rocq | Check the targets and assumptions. A failed proof attempt leaves the claim open. |
 | Project adapter | Emit one JSON object with the check `id`, `verdict` and nonempty `evidence`. Use exit 0 for PASS or 1 for FAIL. |
 | Missing tool, unknown output or incomplete coverage | Use INCONCLUSIVE or leave the prior evidence untouched. Exit 0 alone cannot justify PASS. |
 
 For a reviewed pass, preview first. To cover several configurations of
 one check, pass all receipts after `--record` together. Use the same
-runner and exit code. Keep deliberate negative controls separate.
+runner and exit code. Run a control outside `controls` separately.
 
 ```powershell
 python -I $registry --record $run --verdict PASS --json
@@ -282,4 +347,4 @@ binds a comparison to a particular prerequisite snapshot. Refreshing one
 result cannot silently refresh a comparison. Treat snapshots as reviewed
 repository data. Hashes cannot establish the truth of a recorded verdict.
 
-[Harness index](../INDEX.md)
+[Harness Index](../INDEX.md)

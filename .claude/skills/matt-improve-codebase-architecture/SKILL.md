@@ -11,7 +11,7 @@ Surface architectural friction and propose **deepening opportunities**: refactor
 This command is _informed_ by the project's domain model and built on a shared design vocabulary:
 
 - Call the Skill tool with "matt-codebase-design" for the architecture vocabulary (**module**, **interface**, **depth**, **seam**, **adapter**, **leverage**, **locality**) and its principles (the deletion test, "the interface is the test surface", "one adapter = hypothetical seam, two = real"). Use these terms exactly in every suggestion, and don't drift into "component," "service," "API," or "boundary."
-- The domain language in the project glossary (`docs-harness/UBIQUITOUS-LANGUAGES.md`, or `GLOSSARY.md` where the project keeps one) gives names to good seams; recorded decisions (`docs-harness/domain/`, or ADRs in `docs/adr/` where the project keeps them) are decisions this command should not re-litigate.
+- The domain language in the project glossary (`docs-harness/UBIQUITOUS-LANGUAGES.md`, or `GLOSSARY.md` where the project keeps one) gives names to good seams; recorded decisions (`decision/` folders of tickets, `docs-harness/business-verification/`, or ADRs in `docs/adr/` where the project keeps them) are decisions this command should not re-litigate.
 
 ## Process
 
@@ -61,11 +61,11 @@ Do NOT propose interfaces yet. After the file is written, ask the user: "Which o
 
 ### 3. Grilling loop
 
-Once the user picks a candidate, interview them one question at a time, each with your recommended answer, and read the domain resources that `docs-harness/INDEX.md` routes. Walk the decision tree with them: constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
+Once the user picks a candidate, interview them one question at a time, each with your recommended answer, and read the kept business rules and ticket decisions that `docs-harness/INDEX.md` routes. Walk the decision tree with them: constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
 
 Side effects happen inline as decisions crystallize:
 
 - **Naming a deepened module after a concept not in the glossary?** Propose the term for the glossary and add it once the User agrees.
 - **Sharpening a fuzzy term during the conversation?** Propose the sharper wording for the glossary and update it once the User agrees.
-- **User rejects the candidate with a load-bearing reason?** Offer to record it, as a domain resource under `docs-harness/domain/` (see its `README.md`) or as an ADR where the project keeps them, framed as: _"Want me to record this decision so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing; skip ephemeral reasons ("not worth it right now") and self-evident ones.
+- **User rejects the candidate with a load-bearing reason?** Offer to record it, in the `decision/` folder of the ticket it belongs to or as an ADR where the project keeps them, framed as: _"Want me to record this decision so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing; skip ephemeral reasons ("not worth it right now") and self-evident ones.
 - **Want to explore alternative interfaces for the deepened module?** Call the Skill tool with "matt-codebase-design" and use its design-it-twice parallel sub-agent pattern.

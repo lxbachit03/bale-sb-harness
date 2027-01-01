@@ -137,6 +137,7 @@ Next ==
     \/ Terminated /\ UNCHANGED Vars
 Spec == Init /\ [][Next]_Vars
 
+GrantNeedsWork == scope # None => task = "work"
 ReadOnlyPreserved == event # "readOnlyWrite"
 NoEffectAfterClose == event # "afterCompletion"
 OrderNeedsGrant == event # "neverAuthorized"

@@ -1,13 +1,12 @@
 ---
 name: onboarding
-description: Map a named brownfield business or data flow into an evidence-backed workspace and bounded uncertain domain context.
+description: Map a named brownfield business or data flow into an evidence-backed onboarding workspace.
 ---
 
 # Onboarding Brownfield Flows
 
 Read AGENTS.md, docs-harness/INDEX.md, then the relevant resources and
-docs-harness/onboarding/README.md. That guide owns artifact selection;
-docs-harness/domain/README.md owns capture, tracing, confirmation, and freshness.
+docs-harness/onboarding/README.md. That guide owns artifact selection.
 
 ## 1. Select the flow
 
@@ -36,13 +35,14 @@ Done when E2E prerequisite data is supported or marked unknown, every material
 step is linked in order, its expected outcomes and diagram follow the workspace
 guide, and uncovered branches are named.
 
-## 3. Capture and hand off
+## 3. Hand off
 
-Apply docs-harness/domain/README.md to the bounded domain capture, IDs, confirmation, and
-freshness impact check. Keep exploration evidence in its owning flow workspace
-and link it from the domain README. Update INDEX for new canonical resources
-and folder changes, then run relevant structural checks.
+Name the revision the walkthrough describes, since later commits outdate it. List the
+business rules the flow showed and propose which to keep. A rule moves to
+[business verification](../../../docs-harness/business-verification/README.md#keep-a-rule)
+only when the User agrees; code that behaves a certain way does not make it policy.
+Update INDEX for folder changes, then run relevant structural checks.
 
-Report the flow boundary, observed path, evidence, domain state, validation,
+Report the flow boundary, observed path, evidence, validation,
 and unresolved decisions. Source contradictions block dependent claims, not
 unrelated authorized work. File count alone is not completion evidence.

@@ -53,8 +53,9 @@ record.
 4. Run focused local verification under
    [#009](0822-user-authority-operation-gate.md) and the project constraints loaded at
    session start. Inspect unfamiliar commands first and honor narrower User limits.
-5. Update affected product docs; after a runtime or contract change apply the
-   domain freshness contract. A stale claim blocks only actions that rely on it.
+5. Update affected product docs; after a runtime or contract change check
+   kept business rules for [drift](../business-verification/README.md#drift) and report
+   it. A drifted rule blocks only actions that rely on it.
 6. Inspect the final diff and the INDEX consistency; record final results in the
    durable plan when one was needed.
 
@@ -77,8 +78,8 @@ proof flag or successful tool call never stands in for the requested result.
 
 **Completion.** Claim the outcome only with executable or observable evidence.
 Report the changes, checks, unattempted proof and open limitations, and never imply
-missing proof passed. Agent effectiveness needs behavioral evidence. Product and
-domain context and durable working memory reflect relevant changes within authorized
+missing proof passed. Agent effectiveness needs behavioral evidence. Product
+context and durable working memory reflect relevant changes within authorized
 scope. A blocker is a reported limitation, not an achieved outcome. A verified
 ordinary plan may move to `completed/`; tickets and Harness improvement records have
 their own closure rules (`docs-harness/tickets/README.md`,
@@ -95,7 +96,7 @@ These rules used to fill `docs-harness/WORKFLOW.md` and the Completion section o
 keep their rules as constraints. The retired SQLite lifecycle sentence is dropped.
 On 2026-12-05 step 3 gained the anti-over-engineering rules that six R&D studies
 recommended borrowing
-([Base #117](https://github.com/lxbachit03/base-harness-repo/blob/f7d02329ae114dbe565e17a58baf7d7418949e20/harness-improvements/1205-anti-overengineering-rules-in-075.md)).
+([#117](https://github.com/lxbachit03/base-harness-repo/blob/7c715dfaf8fec5bca0a6e7626a18333308f33d6b/harness-improvements/1205-anti-overengineering-rules-in-075.md)).
 
 ## Enforcement
 

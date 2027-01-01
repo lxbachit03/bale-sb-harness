@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Harness Check
 
-Keep reviews read-only. For general status, run the full structural check.
+Keep reviews read-only, except for the drift log that the script writes. For general status, run the full structural check.
 Add formal status or compare raw requirements only when requested.
 
 ## 1. Run the script
@@ -40,9 +40,24 @@ Use the matching mode for a scoped task. Each runs separately.
 | Session alignment | `--quick`. For the read list, add `--session --model <id>` with the applicable `--host` and workflow `--intent` flags per [INDEX](../../../docs-harness/INDEX.md#session-retrieval). The list leaves RESULT unchanged. |
 | One ticket | `--ticket "<path>"` accepts the folder or `ticket.md`. Add `--check-resolution` before resolution. Report blocking IDs, optional defaults and evidence gaps under the [ticket rules](../../../docs-harness/tickets/README.md#automated-ticket-checks). Leave acceptance, status and closure to the authorized workflow. |
 | PRD or FRD | `--prd "<ticket-folder>"` compares [reports and open items](../../../docs-harness/tickets/README.md#prd-report-consistency). Identify the report, AC, question and DoD IDs. Note skipped comparisons. Verify source coverage separately. Full and ticket checks include research on the ticket. |
-| Domain | `--domain` with [change selection](../../../docs-harness/domain/README.md#check-metadata-and-change-impact). Separate invalid records, stale claims and review candidates. Name the source or dependency and claim to check. |
+| Business drift | `--business` scans the commits since each kept business rule was checked, and the settled decisions of active and completed tickets. It is part of the full check. See [Business drift](#business-drift). |
 | New resource | `--next-id KIND [--slug SLUG]` checks IDs and proposes an identity. |
 | Improvement | `--record PATH` checks one record. Use `--findings` separately with review findings on stdin. |
+
+### Business drift
+
+The full check and `--business` compare
+[kept business rules](../../../docs-harness/business-verification/README.md#drift)
+with the project and save what they find in
+`docs-harness/business-verification/drift-log.md`. The User approved saving this log on
+every run, read-only requests included, so run without `--no-save`. That flag is for a
+User who asks to leave all files alone. `--root` never writes to another checkout.
+
+With any open finding, do steps 2 and 3 of
+[Review drift](../formal-verification/SKILL.md#review-drift) before you report: read every
+listed commit and every decision, `unreviewed` ones included, and compare them with the
+kept rules. A count alone hides a decision that contradicts a rule. **Update nothing
+else** until the User names the findings to update.
 
 ### Formal evidence on request
 
@@ -62,9 +77,7 @@ without changing tracked files or the Git index.
 ## 2. Compare the raw requirements when asked
 
 For a requirements comparison, add `--requirements` to the full check.
-Use the User's requirements in `docs/raw-requirements/` in the target checkout.
-If absent, report the comparison as unattempted and request the source.
-Never substitute the Base Harness requirements for the project's own.
+Use the User's local docs/raw-requirements/README.md when present. Report missing inputs.
 For every node that requires a behavior or resource, find implementation
 evidence or cite the mismatch with file, node title and quoted text.
 Parsing alone cannot establish compliance.
