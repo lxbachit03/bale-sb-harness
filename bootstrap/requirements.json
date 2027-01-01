@@ -1,0 +1,25 @@
+{
+  "root": "lxbachit03/bale-sb-harness",
+  "vault": "lxbachit03/harness-vault",
+  "required": {
+    "git": {
+      "minimum": "2.30",
+      "winget": "Git.Git"
+    },
+    "python": {
+      "minimum": "3.10",
+      "winget": "Python.Python.3.14"
+    }
+  },
+  "optional": {
+    "node": "Visual Explainer and JS skills",
+    "npm": "Visual Explainer installation",
+    "pnpm": "Project builds",
+    "docker": "n8n and containers",
+    "agent-desktop": "Desktop control",
+    "codex": "Codex CLI",
+    "claude": "Claude Code",
+    "Obsidian": "Vault editor",
+    "brave": "Browser"
+  }
+}

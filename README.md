@@ -7,6 +7,9 @@ tracks its pointer, not the Vault's note contents.
 
 ## Start here
 
+Moving machines? Follow [Windows setup and migration](docs-harness/MACHINE-SETUP.md).
+From a trusted clone, run `.\bootstrap\setup.ps1` in PowerShell.
+
 1. Read [AGENTS.md](AGENTS.md), then [the task index](docs-harness/INDEX.md).
 2. Follow only the route needed for the current task.
 3. For a named skill such as `BASE/desktop-control`, a domain task or combined

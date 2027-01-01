@@ -109,6 +109,8 @@ In study mode, it reads the course-root `MENTOR.md` before teaching and uses
 
 ## Root resources
 
+- [Machine setup](MACHINE-SETUP.md) for Windows bootstrap, diagnostics, sync, backup and restore.
+
 - [Retrospective handoff](harness-handoff.md) for the current session review.
 - [README.md](README.md)
 - For cross-provider code review, see [outside reviewers](AGENTS-CODE-REVIEW.md).
